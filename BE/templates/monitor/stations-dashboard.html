@@ -1,0 +1,434 @@
+{% extends "layouts/base.html" %}
+
+{% block title %} Monitor Dashboard - Giám sát trạm {% endblock %}
+
+{% block stylesheets %}
+<style>
+    .station-card {
+        transition: all 0.3s ease;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    .station-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 40px rgba(0,0,0,0.15) !important;
+    }
+    .status-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 6px;
+        animation: pulse 2s infinite;
+    }
+    .status-indicator.online { background: #10b981; }
+    .status-indicator.warning { background: #f59e0b; }
+    .status-indicator.offline { background: #ef4444; }
+    
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+    
+    .stat-card {
+        border-radius: 12px;
+        border: none;
+    }
+    .stat-card .icon-shape {
+        width: 56px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+    }
+    
+    .sensor-mini {
+        background: #e2e8f0;
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-bottom: 8px;
+        border-left: 3px solid #94a3b8;
+    }
+    .sensor-mini:nth-child(odd) {
+        background: #f1f5f9;
+        border-left-color: #3b82f6;
+    }
+    .sensor-mini:nth-child(even) {
+        background: #e2e8f0;
+        border-left-color: #10b981;
+    }
+    .sensor-mini:last-child {
+        margin-bottom: 0;
+    }
+    .sensor-value {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1e293b;
+    }
+    .sensor-time {
+        color: #3b82f6;
+        font-weight: 500;
+        font-size: 0.8rem;
+    }
+    .sensor-time i {
+        color: #60a5fa;
+    }
+
+    /* Console log style */
+    .station-console {
+        background: #1e1e2e;
+        color: #cdd6f4;
+        font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+        font-size: 12px;
+        line-height: 1.6;
+        height: 220px;
+        overflow-y: auto;
+        padding: 10px 12px;
+        border-radius: 0 0 8px 8px;
+        border-top: 2px solid #313244;
+    }
+    .station-console::-webkit-scrollbar { width: 6px; }
+    .station-console::-webkit-scrollbar-track { background: #1e1e2e; }
+    .station-console::-webkit-scrollbar-thumb { background: #45475a; border-radius: 3px; }
+
+    .console-line {
+        white-space: nowrap;
+        padding: 1px 0;
+    }
+    .console-line.new { animation: consolePop 0.4s ease; }
+    @keyframes consolePop {
+        0% { background: #313244; }
+        100% { background: transparent; }
+    }
+    .c-ts { color: #6c7086; }
+    .c-ch { color: #89b4fa; font-weight: 600; }
+    .c-raw { color: #fab387; }
+    .c-arrow { color: #6c7086; }
+    .c-real { color: #a6e3a1; font-weight: 600; }
+    .c-unit { color: #9399b2; }
+    .c-type { color: #74c7ec; }
+    
+    .station-card {
+        cursor: pointer;
+    }
+    .station-card .card-body:hover {
+        background: #f8fafc;
+    }
+    
+    .province-section {
+        margin-bottom: 2rem;
+    }
+    .province-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .stations-scroll {
+        display: flex;
+        overflow-x: auto;
+        padding-bottom: 1rem;
+        gap: 1rem;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+    }
+    .stations-scroll::-webkit-scrollbar {
+        height: 8px;
+    }
+    .stations-scroll::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 4px;
+    }
+    .stations-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+    }
+    .stations-scroll::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+    .stations-scroll .station-card-wrapper {
+        flex: 0 0 450px;
+        scroll-snap-align: start;
+    }
+    .stations-scroll .station-card {
+        height: 100%;
+    }
+    
+    .station-grid-item {
+        max-width: 480px;
+    }
+    @media (min-width: 992px) {
+        .station-grid-item {
+            flex: 0 0 450px;
+            max-width: 450px;
+        }
+    }
+    
+    .filter-btn {
+        border-radius: 20px;
+        padding: 6px 16px;
+        font-size: 0.85rem;
+        border: 1px solid #e2e8f0;
+        background: white;
+        color: #64748b;
+        transition: all 0.2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+        background: #262b40;
+        color: white;
+        border-color: #262b40;
+    }
+    
+    .card-header-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1rem 1.25rem;
+    }
+    .card-header-gradient.online {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+    .card-header-gradient.warning {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+    .card-header-gradient.offline {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    }
+    
+    .view-toggle .btn.active {
+        background: #262b40;
+        color: white;
+    }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+
+<main class="content">
+
+    {% include 'includes/navigation.html' %}
+
+    <div class="py-4">
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="row mb-4">
+        <div class="col-12 col-sm-6 col-xl-3 mb-4">
+            <div class="card stat-card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="icon-shape icon-shape-primary rounded mr-3">
+                            <span class="fas fa-broadcast-tower text-white"></span>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 text-muted">Tổng số trạm</h6>
+                            <h3 class="mb-0">{{ total_stations }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3 mb-4">
+            <div class="card stat-card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="icon-shape rounded mr-3" style="background: #10b981;">
+                            <span class="fas fa-check-circle text-white"></span>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 text-muted">Online</h6>
+                            <h3 class="mb-0 text-success">{{ total_online }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3 mb-4">
+            <div class="card stat-card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="icon-shape rounded mr-3" style="background: #f59e0b;">
+                            <span class="fas fa-exclamation-triangle text-white"></span>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 text-muted">Cảnh báo</h6>
+                            <h3 class="mb-0 text-warning">{{ total_warning }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3 mb-4">
+            <div class="card stat-card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="icon-shape rounded mr-3" style="background: #ef4444;">
+                            <span class="fas fa-times-circle text-white"></span>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 text-muted">Offline</h6>
+                            <h3 class="mb-0 text-danger">{{ total_offline }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="mb-4 d-flex gap-2 flex-wrap">
+        <button class="filter-btn active" data-filter="all">Tất cả</button>
+        <button class="filter-btn" data-filter="online">Online</button>
+        <button class="filter-btn" data-filter="warning">Cảnh báo</button>
+        <button class="filter-btn" data-filter="offline">Offline</button>
+    </div>
+
+    <!-- Station Cards by Province -->
+    {% for province in provinces %}
+    <div class="province-section">
+        <h5 class="province-title">
+            <i class="fas fa-map-marker-alt mr-2"></i>{{ province.name }} ({{ province.stations|length }} trạm)
+        </h5>
+        
+        {% if province.stations|length > 3 %}
+        <!-- Horizontal scroll for many stations -->
+        <div class="stations-scroll">
+            {% for station in province.stations %}
+            <div class="station-card-wrapper station-item" data-status="{{ station.status }}" data-station-id="{{ station.id }}">
+                <div class="card station-card shadow-sm" data-station-id="{{ station.id }}">
+                    <div class="card-header-gradient {{ station.status }}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h5 class="mb-1 text-white font-weight-bold">{{ station.name }}</h5>
+                                <small class="text-white-50">
+                                    <i class="fas fa-microchip mr-1"></i>{{ station.device_id }}
+                                </small>
+                            </div>
+                            <div class="text-right">
+                                <span class="badge badge-light">
+                                    <span class="status-indicator {{ station.status }}" style="animation: none;"></span>
+                                    {{ station.status_label }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-3">
+                            <div>
+                                <small class="text-muted d-block">Vị trí</small>
+                                <span class="font-weight-bold">{{ station.plant_code|default:station.province }}</span>
+                            </div>
+                            <div class="text-right">
+                                <small class="text-muted d-block">Cảm biến</small>
+                                <span class="font-weight-bold">
+                                    <span class="text-success">{{ station.sensors_online }}</span>/{{ station.total_sensors }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="station-console" id="console-{{ station.id }}">
+                            {% for reading in station.sensor_readings %}
+                            <div class="console-line"><span class="c-ts">{{ reading.last_update|date:"H:i:s" }}</span> <span class="c-type">{{ reading.type }}</span>/<span class="c-ch">{{ reading.code }}</span> <span class="c-raw">raw={{ reading.raw_value }}</span> <span class="c-arrow">→</span> <span class="c-real">{{ reading.value }}</span> <span class="c-unit">{{ reading.unit }}</span></div>
+                            {% empty %}
+                            <div class="console-line" style="color:#6c7086">Chờ dữ liệu...</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-top d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-terminal mr-1"></i>
+                            Console realtime
+                        </small>
+                        <a href="{% url 'station-workbench' pk=station.id %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-cog"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Grid for <= 3 stations -->
+        <div class="row">
+            {% for station in province.stations %}
+            <div class="col-12 col-md-6 mb-4 station-item station-grid-item" data-status="{{ station.status }}" data-station-id="{{ station.id }}">
+                <div class="card station-card shadow-sm h-100" data-station-id="{{ station.id }}">
+                    <div class="card-header-gradient {{ station.status }}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h5 class="mb-1 text-white font-weight-bold">{{ station.name }}</h5>
+                                <small class="text-white-50">
+                                    <i class="fas fa-microchip mr-1"></i>{{ station.device_id }}
+                                </small>
+                            </div>
+                            <div class="text-right">
+                                <span class="badge badge-light">
+                                    <span class="status-indicator {{ station.status }}" style="animation: none;"></span>
+                                    {{ station.status_label }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-3">
+                            <div>
+                                <small class="text-muted d-block">Vị trí</small>
+                                <span class="font-weight-bold">{{ station.plant_code|default:station.province }}</span>
+                            </div>
+                            <div class="text-right">
+                                <small class="text-muted d-block">Cảm biến</small>
+                                <span class="font-weight-bold">
+                                    <span class="text-success">{{ station.sensors_online }}</span>/{{ station.total_sensors }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="station-console" id="console-{{ station.id }}">
+                            {% for reading in station.sensor_readings %}
+                            <div class="console-line"><span class="c-ts">{{ reading.last_update|date:"H:i:s" }}</span> <span class="c-type">{{ reading.type }}</span>/<span class="c-ch">{{ reading.code }}</span> <span class="c-raw">raw={{ reading.raw_value }}</span> <span class="c-arrow">→</span> <span class="c-real">{{ reading.value }}</span> <span class="c-unit">{{ reading.unit }}</span></div>
+                            {% empty %}
+                            <div class="console-line" style="color:#6c7086">Chờ dữ liệu...</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-top d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-terminal mr-1"></i>
+                            Console realtime
+                        </small>
+                        <a href="{% url 'station-workbench' pk=station.id %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-cog"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% empty %}
+    <div class="text-center py-5">
+        <div class="mb-4">
+            <i class="fas fa-broadcast-tower fa-4x text-muted"></i>
+        </div>
+        <h4 class="text-muted">Chưa có trạm nào</h4>
+        <p class="text-muted">Hãy thêm trạm mới để bắt đầu giám sát.</p>
+        <a href="{% url 'station-list-page' %}" class="btn btn-primary">
+            <i class="fas fa-plus mr-2"></i>Thêm trạm
+        </a>
+    </div>
+    {% endfor %}
+
+</main>
+
+{% endblock content %}
+
+{% load static %}
+{% block javascripts %}
+<script src="{% static 'assets/js/stations-dashboard.js' %}"></script>
+{% endblock javascripts %}

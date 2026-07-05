@@ -1,0 +1,40 @@
+# ── Core Django ───────────────────────────────────────────
+Django==4.2.29
+asgiref==3.11.1
+sqlparse==0.5.3
+
+# ── ASGI / WebSocket (Django Channels + Daphne) ───────────
+daphne==4.2.1
+channels==4.3.2
+channels_redis==4.3.0
+Twisted==25.5.0
+autobahn==24.4.2
+cryptography==3.4.8
+
+# ── Redis client ──────────────────────────────────────────
+redis==7.4.0
+
+# ── Celery + Beat scheduler ───────────────────────────────
+celery==5.4.0
+django-celery-beat==2.7.0
+
+# ── MQTT ─────────────────────────────────────────────────
+paho-mqtt==2.1.0
+
+# ── Production server ─────────────────────────────────────
+gunicorn==25.1.0
+whitenoise==6.12.0
+
+# ── MySQL (production / Docker) ───────────────────────────
+# Uncomment khi build Docker (thay thế SQLite)
+# mysqlclient>=2.2.0
+
+pytz==2022.1
+
+# ── REST API / Auth / CORS ────────────────────────────────
+djangorestframework>=3.15.0
+djangorestframework-simplejwt>=5.5.0
+django-cors-headers>=4.9.0
+
+# ── Simulator (Flask app riêng biệt) ──────────────────────
+Flask==3.1.3

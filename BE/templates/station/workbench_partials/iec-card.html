@@ -1,0 +1,69 @@
+<div class="card sensor-card {% if not sensor.is_active %}inactive{% endif %}">
+    <div class="sensor-card-header">
+        <span class="code"><span class="badge badge-primary mr-1">{{ sensor.channel_code }}</span> {{ sensor.sensor_name|default:sensor.obis_code }}</span>
+        <div class="d-flex align-items-center" style="gap: 8px;">
+            <input type="text" class="form-control form-control-sm" name="name_{{ sensor.id }}"
+                   value="{{ sensor.sensor_name }}" placeholder="Tên sensor" style="width: 140px;">
+            <input type="text" class="form-control form-control-sm text-center" name="unit_{{ sensor.id }}"
+                   value="{{ sensor.unit }}" placeholder="đơn vị" style="width: 60px;">
+            <label class="toggle-active mb-0">
+                <input type="checkbox" name="is_active_{{ sensor.id }}" {% if sensor.is_active %}checked{% endif %}>
+                <span class="ml-1" style="font-size:0.75rem;">On</span>
+            </label>
+            <button type="button" class="btn btn-outline-danger btn-xs" style="font-size:0.7rem; padding: 1px 6px;"
+                    onclick="wbDeleteSensor({{ sensor.id }}, '{{ sensor.sensor_name|escapejs }}', 'IEC62056')">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+    </div>
+    <div class="live-values">
+        <div class="live-val">
+            <div class="lbl">Raw</div>
+            <div class="num raw" id="raw-iec62056-{{ sensor.channel_code }}">--</div>
+        </div>
+        <div class="live-val">
+            <div class="lbl">Real</div>
+            <div class="num" id="real-iec62056-{{ sensor.channel_code }}">--</div>
+        </div>
+        <div class="live-val">
+            <div class="lbl">Timestamp</div>
+            <div class="ts" id="ts-iec62056-{{ sensor.channel_code }}">--</div>
+        </div>
+    </div>
+    <div class="row mb-1" style="font-size: 0.82rem;">
+        <div class="col-5">
+            <label class="text-muted mb-0" style="font-size:0.75rem;">OBIS Code</label>
+            <input type="text" class="form-control form-control-sm" name="obis_{{ sensor.id }}"
+                   value="{{ sensor.obis_code }}" placeholder="1.0.1.8.0*255">
+        </div>
+        <div class="col-4">
+            <label class="text-muted mb-0" style="font-size:0.75rem;">Meter Address</label>
+            <input type="text" class="form-control form-control-sm" name="meter_{{ sensor.id }}"
+                   value="{{ sensor.meter_address|default:'' }}">
+        </div>
+        <div class="col-3">
+            <label class="text-muted mb-0" style="font-size:0.75rem;">Baudrate</label>
+            <input type="number" class="form-control form-control-sm" name="baud_{{ sensor.id }}"
+                   value="{{ sensor.baudrate|default:'9600' }}">
+        </div>
+    </div>
+    <div class="calc-row">
+        <label>Công thức:</label>
+        <select class="form-control form-control-sm wb-calc-mode" name="calc_mode_{{ sensor.id }}" data-sid="{{ sensor.id }}" style="width: 100px;">
+            <option value="weight" {% if sensor.calc_mode == 'weight' %}selected{% endif %}>Hệ số</option>
+            <option value="interpolation_2point" {% if sensor.calc_mode == 'interpolation_2point' %}selected{% endif %}>Nội suy 2đ</option>
+        </select>
+        <div class="wb-mode-weight {% if sensor.calc_mode == 'interpolation_2point' %}d-none{% endif %}" data-sid="{{ sensor.id }}">
+            <input type="text" class="form-control form-control-sm text-center" name="weight_{{ sensor.id }}" value="{{ sensor.weight|default_if_none:'' }}" style="width: 90px;" placeholder="hệ số">
+        </div>
+        <div class="wb-mode-interp {% if sensor.calc_mode != 'interpolation_2point' %}d-none{% endif %}" data-sid="{{ sensor.id }}" style="display:flex; align-items:center; gap:4px;">
+            <input type="text" class="form-control form-control-sm text-center" name="x1_{{ sensor.id }}" value="{{ sensor.x1|default_if_none:'' }}" style="width:65px;" placeholder="x1">
+            <span class="text-muted">→</span>
+            <input type="text" class="form-control form-control-sm text-center" name="y1_{{ sensor.id }}" value="{{ sensor.y1|default_if_none:'' }}" style="width:65px;" placeholder="y1">
+            <span class="text-muted mx-1">|</span>
+            <input type="text" class="form-control form-control-sm text-center" name="x2_{{ sensor.id }}" value="{{ sensor.x2|default_if_none:'' }}" style="width:65px;" placeholder="x2">
+            <span class="text-muted">→</span>
+            <input type="text" class="form-control form-control-sm text-center" name="y2_{{ sensor.id }}" value="{{ sensor.y2|default_if_none:'' }}" style="width:65px;" placeholder="y2">
+        </div>
+    </div>
+</div>

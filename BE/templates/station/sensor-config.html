@@ -1,0 +1,433 @@
+{% extends "layouts/base.html" %}
+
+{% block title %} Cấu hình cảm biến trạm {% endblock %}
+
+{% block stylesheets %}{% endblock stylesheets %}
+
+{% block content %}
+<main class="content">
+    {% include 'includes/navigation.html' %}
+
+    <div class="py-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb breadcrumb-dark breadcrumb-transparent">
+                <li class="breadcrumb-item"><a href="/"><span class="fas fa-home"></span></a></li>
+                <li class="breadcrumb-item"><a href="{% url 'station-list-page' %}">Trạm</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ station.device_id }}</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex justify-content-between w-100 flex-wrap">
+            <div class="mb-3 mb-lg-0">
+                <h1 class="h4 mb-2">Cấu hình cảm biến - {{ station.name }}</h1>
+                <p class="mb-0">Device ID: <strong>{{ station.device_id }}</strong> | Mã tỉnh: <strong>{{ station.province_code }}</strong>
+                    | MQTT User: <code>{{ station.device_id }}</code> / Pass: <code>{{ station.mqtt_password|default:"chưa đăng ký" }}</code>
+                    | Debug:
+                    <form method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="toggle_debug">
+                        <button type="submit" class="btn btn-sm {% if station.debug_mode %}btn-danger{% else %}btn-outline-secondary{% endif %}">
+                            <i class="fas fa-bug mr-1"></i>{% if station.debug_mode %}ON{% else %}OFF{% endif %}
+                        </button>
+                    </form>
+                </p>
+            </div>
+            <div>
+                <form method="post" style="display: inline-block;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="reregister_mqtt">
+                    <button type="submit" class="btn btn-outline-warning mr-2" onclick="return confirm('Đăng ký lại MQTT cho device {{ station.device_id }}?')">
+                        <i class="fas fa-sync-alt mr-1"></i>Re-register MQTT
+                    </button>
+                </form>
+                <a href="{% url 'interpolation-tables' %}" class="btn btn-outline-primary mr-2">
+                    <i class="fas fa-table mr-1"></i>Bảng nội suy
+                </a>
+                <a href="{% url 'calculated-values' %}" class="btn btn-success mr-2">
+                    <i class="fas fa-calculator mr-1"></i>Giá trị tính toán
+                </a>
+                <a href="{% url 'station-list-page' %}" class="btn btn-outline-gray">Quay lại</a>
+            </div>
+        </div>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="card border-light shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0">Analog (A1..A8)</h2>
+            <button type="submit" form="analog-form" class="btn btn-secondary">Lưu Analog</button>
+        </div>
+        <div class="card-body">
+            <form method="post" id="analog-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_analog">
+                {% include 'station/partials/sensor-table-form.html' with sensors=analog_sensors %}
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-light shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0">Encoder (E1..E2)</h2>
+            <button type="submit" form="encoder-form" class="btn btn-secondary">Lưu Encoder</button>
+        </div>
+        <div class="card-body">
+            <form method="post" id="encoder-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_encoder">
+                {% include 'station/partials/sensor-table-form.html' with sensors=encoder_sensors %}
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-light shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0">Rain</h2>
+            <button type="submit" form="rain-form" class="btn btn-secondary">Lưu Rain</button>
+        </div>
+        <div class="card-body">
+            <form method="post" id="rain-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_rain">
+                {% include 'station/partials/sensor-table-form.html' with sensors=rain_sensors %}
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-light shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0">Modbus RTU - Cổng RS485-1</h2>
+            <div>
+                <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#modal-add-modbus-rtu">
+                    <span class="fas fa-plus mr-2"></span>Add RTU
+                </button>
+                <button type="submit" form="modbus-rtu-form" class="btn btn-secondary">Lưu RTU</button>
+            </div>
+        </div>
+        <div class="card-body">
+            <form method="post" id="modbus-rtu-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_modbus_bus1">
+                {% include 'station/partials/modbus-sensor-table-form.html' with sensors=modbus_bus1_sensors bus_name='RS485-1' %}
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-light shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0">Modbus RTU - Cổng RS485-2</h2>
+            <div>
+                <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#modal-add-modbus-bus2">
+                    <span class="fas fa-plus mr-2"></span>Add RTU
+                </button>
+                <button type="submit" form="modbus-bus2-form" class="btn btn-secondary">Lưu RTU</button>
+            </div>
+        </div>
+        <div class="card-body">
+            <form method="post" id="modbus-bus2-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_modbus_bus2">
+                {% include 'station/partials/modbus-sensor-table-form.html' with sensors=modbus_bus2_sensors bus_name='RS485-2' %}
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-light shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0">Modbus TCP - Cổng LAN</h2>
+            <div>
+                <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#modal-add-tcp">
+                    <span class="fas fa-plus mr-2"></span>Add TCP
+                </button>
+                <button type="submit" form="modbus-tcp-form" class="btn btn-secondary">Lưu TCP</button>
+            </div>
+        </div>
+        <div class="card-body">
+            <form method="post" id="modbus-tcp-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_tcp">
+                {% include 'station/partials/tcp-sensor-table-form.html' with sensors=tcp_sensors %}
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-light shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0">RS485 Duplex - IEC 62056</h2>
+            <div>
+                <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#modal-add-iec62056">
+                    <span class="fas fa-plus mr-2"></span>Add IEC
+                </button>
+                <button type="submit" form="iec62056-form" class="btn btn-secondary">Lưu IEC</button>
+            </div>
+        </div>
+        <div class="card-body">
+            <form method="post" id="iec62056-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_iec62056">
+                {% include 'station/partials/iec62056-sensor-table-form.html' with sensors=iec62056_sensors %}
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modal-add-modbus-rtu" tabindex="-1" role="dialog" aria-labelledby="modal-add-modbus-rtu" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="h6 modal-title">Thêm cảm biến Modbus RTU (RS485-1)</h2>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_modbus">
+                    <input type="hidden" name="bus_name" value="RS485-1">
+                    <div class="modal-body">
+                        <div class="form-group mb-3">
+                            <label>Tên cảm biến</label>
+                            <input type="text" name="modbus_name" class="form-control" placeholder="Modbus mới">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>Đơn vị</label>
+                            <input type="text" name="modbus_unit" class="form-control" placeholder="m3/s hoặc mm...">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6 mb-3">
+                                <label>Slave ID</label>
+                                <input type="number" name="slave_id" class="form-control" value="1">
+                            </div>
+                            <div class="form-group col-md-6 mb-3">
+                                <label>Address</label>
+                                <input type="number" name="register_address" class="form-control" value="0">
+                            </div>
+                        </div>
+                        <small class="text-muted d-block">Mặc định: register=holding, function=3, data_type=float32, poll=60s.</small>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-secondary">Add RTU</button>
+                        <button type="button" class="btn btn-link text-gray ml-auto" data-dismiss="modal">Đóng</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modal-add-modbus-bus2" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="h6 modal-title">Thêm cảm biến Modbus RTU (RS485-2)</h2>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_modbus">
+                    <input type="hidden" name="bus_name" value="RS485-2">
+                    <div class="modal-body">
+                        <div class="form-group mb-3">
+                            <label>Tên cảm biến</label>
+                            <input type="text" name="modbus_name" class="form-control" placeholder="Modbus mới">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>Đơn vị</label>
+                            <input type="text" name="modbus_unit" class="form-control" placeholder="m3/s hoặc mm...">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6 mb-3">
+                                <label>Slave ID</label>
+                                <input type="number" name="slave_id" class="form-control" value="1">
+                            </div>
+                            <div class="form-group col-md-6 mb-3">
+                                <label>Address</label>
+                                <input type="number" name="register_address" class="form-control" value="0">
+                            </div>
+                        </div>
+                        <small class="text-muted d-block">Mặc định: register=holding, function=3, data_type=float32, poll=60s.</small>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-secondary">Add RTU</button>
+                        <button type="button" class="btn btn-link text-gray ml-auto" data-dismiss="modal">Đóng</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modal-add-tcp" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="h6 modal-title">Thêm cảm biến Modbus TCP</h2>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_tcp">
+                    <div class="modal-body">
+                        <div class="form-group mb-3">
+                            <label>Tên cảm biến</label>
+                            <input type="text" name="tcp_name" class="form-control" placeholder="Sensor TCP">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>Đơn vị</label>
+                            <input type="text" name="tcp_unit" class="form-control" placeholder="m3/s hoặc mm...">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-8 mb-3">
+                                <label>Host / IP</label>
+                                <input type="text" name="tcp_host" class="form-control" placeholder="192.168.1.100" required>
+                            </div>
+                            <div class="form-group col-md-4 mb-3">
+                                <label>Port</label>
+                                <input type="number" name="tcp_port" class="form-control" value="502">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6 mb-3">
+                                <label>Slave ID</label>
+                                <input type="number" name="slave_id" class="form-control" value="1">
+                            </div>
+                            <div class="form-group col-md-6 mb-3">
+                                <label>Address</label>
+                                <input type="number" name="register_address" class="form-control" value="0">
+                            </div>
+                        </div>
+                        <small class="text-muted d-block">Mặc định: function=3, data_type=float32, timeout=3000ms.</small>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-secondary">Add TCP</button>
+                        <button type="button" class="btn btn-link text-gray ml-auto" data-dismiss="modal">Đóng</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modal-add-iec62056" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="h6 modal-title">Thêm cảm biến IEC 62056</h2>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_iec62056">
+                    <div class="modal-body">
+                        <div class="form-group mb-3">
+                            <label>Tên cảm biến</label>
+                            <input type="text" name="iec_name" class="form-control" placeholder="Sensor IEC">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>Đơn vị</label>
+                            <input type="text" name="iec_unit" class="form-control" placeholder="kWh, V, A...">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>OBIS Code</label>
+                            <input type="text" name="obis_code" class="form-control" placeholder="1.0.1.8.0*255" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6 mb-3">
+                                <label>Meter Address</label>
+                                <input type="text" name="meter_address" class="form-control" placeholder="(để trống nếu không có)">
+                            </div>
+                            <div class="form-group col-md-6 mb-3">
+                                <label>Baudrate</label>
+                                <input type="number" name="baudrate" class="form-control" value="9600">
+                            </div>
+                        </div>
+                        <small class="text-muted d-block">Mặc định: parity=Even, stopbits=1, protocol_mode=C.</small>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-secondary">Add IEC</button>
+                        <button type="button" class="btn btn-link text-gray ml-auto" data-dismiss="modal">Đóng</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden delete form -->
+    <form method="post" id="delete-sensor-form" style="display:none;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete_dynamic">
+        <input type="hidden" name="sensor_id" value="">
+        <input type="hidden" name="bus_name" value="">
+    </form>
+
+    {% include 'includes/footer.html' %}
+</main>
+{% endblock content %}
+
+{% block javascripts %}
+<script>
+    function toggleModeFields(sensorId, modeValue) {
+        var weightDiv = document.querySelector('.mode-weight[data-sensor-id="' + sensorId + '"]');
+        var interpDiv = document.querySelector('.mode-interp[data-sensor-id="' + sensorId + '"]');
+        
+        if (modeValue === 'interpolation_2point') {
+            if (weightDiv) weightDiv.classList.add('d-none');
+            if (interpDiv) interpDiv.classList.remove('d-none');
+        } else {
+            if (weightDiv) weightDiv.classList.remove('d-none');
+            if (interpDiv) interpDiv.classList.add('d-none');
+        }
+    }
+
+    function deleteSensor(sensorId, sensorName, busName) {
+        if (!confirm('Bạn có chắc muốn xóa sensor "' + sensorName + '"?')) return;
+        var form = document.getElementById('delete-sensor-form');
+        form.querySelector('[name="sensor_id"]').value = sensorId;
+        form.querySelector('[name="bus_name"]').value = busName;
+        form.submit();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var selects = document.querySelectorAll('.calc-mode-select');
+        selects.forEach(function (selectEl) {
+            var sensorId = selectEl.getAttribute('data-sensor-id');
+            toggleModeFields(sensorId, selectEl.value);
+            selectEl.addEventListener('change', function () {
+                toggleModeFields(sensorId, selectEl.value);
+            });
+        });
+
+        /* ── AJAX save (không reload trang) ─────────────── */
+        var ajaxForms = [
+            'analog-form', 'encoder-form', 'rain-form',
+            'modbus-rtu-form', 'modbus-bus2-form',
+            'modbus-tcp-form', 'iec62056-form'
+        ];
+        ajaxForms.forEach(function (formId) {
+            var form = document.getElementById(formId);
+            if (!form) return;
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var btn = document.querySelector('[form="' + formId + '"]');
+                if (btn) btn.disabled = true;
+                fetch(window.location.href, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: new FormData(form)
+                })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    (data.messages || []).forEach(function (m) {
+                        if (m.level && m.level.indexOf('error') !== -1) {
+                            notify.error(m.text);
+                        } else {
+                            notify.success(m.text);
+                        }
+                    });
+                })
+                .catch(function () { notify.error('Lỗi kết nối server.'); })
+                .finally(function () { if (btn) btn.disabled = false; });
+            });
+        });
+    });
+</script>
+{% endblock javascripts %}

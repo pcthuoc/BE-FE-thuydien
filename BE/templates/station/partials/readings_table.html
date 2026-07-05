@@ -1,0 +1,115 @@
+<div class="card border-light shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-sm table-centered mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th style="width:40px">#</th>
+                        <th>Thời điểm đo</th>
+                        <th>Nhận lúc</th>
+                        <th>Loại</th>
+                        <th>Delay</th>
+                        <th>Khoảng cách</th>
+                        <th>Số kênh</th>
+                        <th style="width:80px">Chi tiết</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in page_obj %}
+                    <tr class="batch-row {% if b.gap and b.gap > 300 %}row-miss{% elif b.gap and b.gap > 120 %}row-warn{% endif %}" data-idx="{{ forloop.counter0 }}">
+                        <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
+                        <td><strong>{{ b.first_ts|date:"H:i:s d/m/Y" }}</strong></td>
+                        <td><small>{{ b.received|date:"H:i:s d/m/Y" }}</small></td>
+                        <td>
+                            {% if b.ingest_type == 'backfill' %}
+                            <span class="badge-backfill"><i class="fas fa-history"></i> Backfill</span>
+                            {% else %}
+                            <span class="badge-realtime"><i class="fas fa-bolt"></i> Live</span>
+                            {% endif %}
+                        </td>
+                        <td>{% if b.delay != None %}{{ b.delay }}s{% else %}—{% endif %}</td>
+                        <td>
+                            {% if b.gap == None %}
+                                <span class="text-muted">—</span>
+                            {% elif b.gap > 300 %}
+                                <span class="gap-miss">{{ b.gap|floatformat:"0" }}s</span>
+                            {% elif b.gap > 120 %}
+                                <span class="gap-warn">{{ b.gap|floatformat:"0" }}s</span>
+                            {% else %}
+                                <span class="gap-ok">{{ b.gap|floatformat:"0" }}s</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="badge bg-primary">{{ b.active_count }}</span></td>
+                        <td>
+                            <button class="btn btn-xs btn-outline-secondary btn-detail" data-idx="{{ forloop.counter0 }}">
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr class="batch-detail" id="detail-{{ forloop.counter0 }}">
+                        <td colspan="8">
+                            <div class="p-2">
+                                <table class="table table-sm table-bordered mb-0" style="font-size:0.8rem;">
+                                    <thead><tr><th>Loại</th><th>Kênh</th><th>Raw</th><th>Real</th><th>Thời gian</th></tr></thead>
+                                    <tbody>
+                                        {% for ch in b.channels %}
+                                        <tr>
+                                            <td>{{ ch.type }}</td>
+                                            <td><code>{{ ch.code }}</code></td>
+                                            <td>{% if ch.raw != None %}{{ ch.raw }}{% else %}<span class="text-danger">ERR</span>{% endif %}</td>
+                                            <td><strong>{% if ch.real != None %}{{ ch.real }}{% else %}<span class="text-danger">ERR</span>{% endif %}</strong></td>
+                                            <td>{{ ch.ts }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                                <small class="text-muted">Batch: {{ b.batch_id|default:"—" }}</small>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center text-muted py-4">Không có dữ liệu</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if paginator.num_pages > 1 %}
+    <div class="card-footer px-3 border-0 d-flex align-items-center justify-content-between">
+        <nav aria-label="Phân trang">
+            <ul class="pagination mb-0">
+                <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+                    <a class="page-link ajax-page" href="{% if page_obj.has_previous %}?page={{ page_obj.previous_page_number }}&date={{ filter_date }}&channel_type={{ filter_channel }}&ingest_type={{ filter_ingest }}{% else %}#{% endif %}">Trước</a>
+                </li>
+                {% for num in paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <a class="page-link" href="#">{{ num }}</a>
+                    </li>
+                    {% elif num > page_obj.number|add:"-4" and num < page_obj.number|add:"4" %}
+                    <li class="page-item">
+                        <a class="page-link ajax-page" href="?page={{ num }}&date={{ filter_date }}&channel_type={{ filter_channel }}&ingest_type={{ filter_ingest }}">{{ num }}</a>
+                    </li>
+                    {% elif num == 1 or num == paginator.num_pages %}
+                    <li class="page-item">
+                        <a class="page-link ajax-page" href="?page={{ num }}&date={{ filter_date }}&channel_type={{ filter_channel }}&ingest_type={{ filter_ingest }}">{{ num }}</a>
+                    </li>
+                    {% elif num == 2 and page_obj.number > 5 %}
+                    <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                    {% elif num == paginator.num_pages|add:"-1" and page_obj.number < paginator.num_pages|add:"-4" %}
+                    <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                    {% endif %}
+                {% endfor %}
+                <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+                    <a class="page-link ajax-page" href="{% if page_obj.has_next %}?page={{ page_obj.next_page_number }}&date={{ filter_date }}&channel_type={{ filter_channel }}&ingest_type={{ filter_ingest }}{% else %}#{% endif %}">Sau</a>
+                </li>
+            </ul>
+        </nav>
+        <div class="font-weight-bold small">
+            Hiển thị <b>{{ page_obj.start_index }}</b>–<b>{{ page_obj.end_index }}</b> / <b>{{ paginator.count }}</b> phiên
+        </div>
+    </div>
+    {% endif %}
+</div>

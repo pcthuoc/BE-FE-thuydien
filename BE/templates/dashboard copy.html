@@ -1,0 +1,1349 @@
+{% extends "layouts/base.html" %}
+
+{% block title %} Dashboard {% endblock %} 
+
+<!-- Specific Page CSS goes HERE  -->
+{% block stylesheets %}
+<!-- Flatpickr -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+.chart-date-wrap {
+    display: flex; align-items: center;
+    border: 1px solid var(--ops-border);
+    border-radius: 10px;
+    background: #fff;
+    padding: 0 8px;
+    height: 36px;
+    gap: 6px;
+    min-width: 230px;
+    cursor: pointer;
+}
+.chart-date-wrap .cal-icon { color: var(--ops-muted); font-size: 0.85rem; }
+.chart-date-wrap input {
+    border: none; outline: none; background: transparent;
+    font-size: 0.82rem; color: var(--ops-ink);
+    width: 100%; cursor: pointer;
+}
+.chart-date-wrap .clear-btn {
+    border: none; background: none; color: var(--ops-muted);
+    font-size: 0.75rem; padding: 0; cursor: pointer; display: none;
+}
+.chart-date-wrap.has-value .clear-btn { display: inline-flex; }
+.flatpickr-calendar { border-radius: 12px !important; box-shadow: 0 12px 32px rgba(15,23,42,.14) !important; }
+.flatpickr-day.selected, .flatpickr-day.startRange, .flatpickr-day.endRange { background: #0ea5e9 !important; border-color: #0ea5e9 !important; }
+.flatpickr-day.inRange { background: rgba(14,165,233,.15) !important; box-shadow: -5px 0 0 rgba(14,165,233,.15), 5px 0 0 rgba(14,165,233,.15) !important; border-color: transparent !important; }
+</style>
+<style>
+:root {
+    --ops-ink: #0f172a;
+    --ops-muted: #64748b;
+    --ops-border: #e2e8f0;
+    --ops-panel: #ffffff;
+    --ops-accent: #14b8a6;
+    --ops-accent-2: #f97316;
+    --ops-accent-3: #0ea5e9;
+    --ops-bg: #f8fafc;
+}
+
+.ops-dashboard {
+    font-family: "Nunito Sans", sans-serif;
+    background: radial-gradient(circle at 15% 10%, rgba(20, 184, 166, 0.08), transparent 45%),
+                radial-gradient(circle at 85% 5%, rgba(14, 165, 233, 0.08), transparent 50%),
+                linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    border: 1px solid var(--ops-border);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+}
+
+.ops-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.ops-title {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ops-name {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--ops-ink);
+}
+
+.ops-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--ops-muted);
+}
+
+.ops-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.15);
+    animation: pulse 1.8s infinite;
+}
+
+.ops-chart-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+}
+
+.ops-chart-toolbar .ops-card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ops-ink);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.ops-chart-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+.ops-chart-controls .ops-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ops-chart-controls .ops-field label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ops-muted);
+    font-weight: 600;
+}
+
+.ops-chart-controls .ops-field select {
+    font-size: 0.82rem;
+    border-radius: 10px;
+    border: 1px solid var(--ops-border);
+    background: #fff;
+    padding: 5px 8px;
+    color: var(--ops-ink);
+    min-width: 0;
+    height: 36px;
+    cursor: pointer;
+}
+
+.ops-chart-controls .ops-field select:focus {
+    border-color: var(--ops-accent-3);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12);
+}
+
+.ops-chart-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: none;
+    background: #0f172a;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.ops-chart-btn:hover {
+    background: #1e293b;
+}
+
+.ops-chart-actions {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding-bottom: 0;
+}
+
+.ops-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.ops-bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+}
+
+.ops-card {
+    background: var(--ops-panel);
+    border: 1px solid var(--ops-border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.06);
+    animation: rise 0.6s ease both;
+}
+
+.ops-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.ops-card-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ops-ink);
+}
+
+.ops-chart-body {
+    border-radius: 14px;
+    position: relative;
+    overflow: hidden;
+}
+
+.ops-kpis {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+}
+
+.ops-kpi-card {
+    background: #fff;
+    border: 1px solid var(--ops-border);
+    border-radius: 14px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 10px 20px rgba(15, 23, 42, 0.05);
+    animation: rise 0.6s ease both;
+}
+
+.ops-kpi-title {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--ops-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ops-kpi-value {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--ops-ink);
+    line-height: 1.2;
+}
+
+.ops-kpi-meta {
+    font-size: 0.65rem;
+    color: #22c55e;
+}
+
+.ops-forecast .ops-card {
+    height: 100%;
+}
+
+.ops-advice {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ops-side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ops-list {
+    display: grid;
+    gap: 8px;
+}
+
+.ops-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--ops-muted);
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--ops-border);
+}
+
+.ops-list-item:last-child {
+    border-bottom: none;
+}
+
+.ops-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    background: rgba(20, 184, 166, 0.12);
+    color: #0f766e;
+}
+
+.ops-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #0f766e;
+}
+
+.ops-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.ops-buttons .btn {
+    border-radius: 10px;
+}
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}
+
+.ops-kpi-card:nth-child(1) { animation-delay: 0.05s; }
+.ops-kpi-card:nth-child(2) { animation-delay: 0.1s; }
+.ops-kpi-card:nth-child(3) { animation-delay: 0.15s; }
+.ops-kpi-card:nth-child(4) { animation-delay: 0.2s; }
+.ops-kpi-card:nth-child(5) { animation-delay: 0.25s; }
+.ops-kpi-card:nth-child(6) { animation-delay: 0.3s; }
+
+@media (max-width: 1200px) {
+    .ops-kpis {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .ops-bottom-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+    .ops-dashboard {
+        padding: 12px;
+        border-radius: 12px;
+    }
+
+    .ops-name {
+        font-size: 1.1rem;
+    }
+
+    .ops-chart-toolbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .ops-chart-controls {
+        width: 100%;
+        gap: 8px;
+    }
+
+    .ops-chart-controls .ops-field {
+        flex: 1 1 calc(50% - 4px);
+        min-width: 0;
+    }
+
+    .ops-chart-controls .ops-field select {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .ops-chart-actions {
+        align-self: flex-end;
+    }
+
+    .ops-kpis {
+        grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .ops-bottom-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ops-kpi-value {
+        font-size: 1.05rem;
+    }
+
+    .ops-card {
+        padding: 12px;
+    }
+}
+
+/* Mobile nhỏ */
+@media (max-width: 480px) {
+    .ops-dashboard {
+        padding: 10px;
+        border-radius: 10px;
+        box-shadow: none;
+    }
+
+    .ops-chart-controls .ops-field {
+        flex: 1 1 100%;
+    }
+
+    .ops-kpis {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .ops-kpi-card {
+        padding: 10px;
+    }
+
+    .ops-kpi-title {
+        font-size: 0.72rem;
+    }
+
+    .ops-kpi-value {
+        font-size: 0.95rem;
+    }
+
+    .ops-kpi-meta {
+        font-size: 0.68rem;
+    }
+
+    .ops-list-item {
+        font-size: 0.78rem;
+    }
+}
+
+/* ── Overview Banner ─────────────────────────────────── */
+.ops-ov-main {
+    background: linear-gradient(135deg, #0f172a 0%, #0c2340 55%, #0c3460 100%);
+    padding: 20px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.06);
+    box-shadow: 0 12px 32px rgba(15,23,42,0.22);
+    width: 100%;
+}
+.ops-ov-title {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.1;
+}
+.ops-ov-subtitle {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.52);
+    line-height: 1.55;
+    max-width: 460px;
+}
+.ops-ov-kpis {
+    display: flex;
+    gap: 32px;
+    margin-top: 6px;
+}
+.ops-ov-kpi { display: flex; flex-direction: column; gap: 2px; }
+.ops-ov-kpi-label {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.42);
+}
+.ops-ov-kpi-val {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #14b8a6;
+}
+.ops-ov-kpi-unit {
+    font-size: 0.76rem;
+    font-weight: 400;
+    color: rgba(255,255,255,0.45);
+}
+.ops-ov-rain {
+    background: linear-gradient(135deg, #0c1a2e 0%, #0f2848 100%);
+    padding: 16px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.06);
+    box-shadow: 0 12px 32px rgba(15,23,42,0.22);
+    width: 100%;
+}
+.ops-ov-rain-header {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.38);
+}
+.ops-ov-rain-body {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+}
+.ops-ov-rain-info { display: flex; flex-direction: column; gap: 5px; }
+.ops-ov-rain-type {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #fff;
+}
+/* SVG Gauge */
+.ops-ov-gauge-wrap {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+.ops-ov-gauge {
+    width: 80px;
+    height: 80px;
+    transform: rotate(-90deg);
+}
+.ops-ov-gauge-track {
+    fill: none;
+    stroke: rgba(255,255,255,0.08);
+    stroke-width: 3.2;
+}
+.ops-ov-gauge-fill {
+    fill: none;
+    stroke: #14b8a6;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-dasharray: 0 100;
+    transition: stroke-dasharray 0.8s ease;
+}
+.ops-ov-gauge-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+}
+.ops-ov-gauge-pct {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #14b8a6;
+    line-height: 1;
+}
+.ops-ov-gauge-name {
+    font-size: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.4);
+}
+.ops-ov-prob {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.73rem;
+    color: rgba(255,255,255,0.5);
+}
+.ops-ov-prob-bar {
+    flex: 1;
+    height: 5px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 99px;
+    overflow: hidden;
+}
+.ops-ov-prob-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+    border-radius: 99px;
+    transition: width 0.6s ease;
+}
+.ops-ov-quote {
+    font-size: 0.71rem;
+    color: rgba(255,255,255,0.38);
+    font-style: italic;
+    line-height: 1.4;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding-top: 6px;
+}
+@media (max-width: 768px) {
+    .ops-ov-gauge-wrap { margin-left: 0; }
+}
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+
+    <main class="content">
+
+        {% include 'includes/navigation.html' %}
+
+        <!-- OVERVIEW BANNER -->
+        <div class="row mb-3">
+            <div class="col-12 col-md-8 mb-3 mb-md-0 d-flex">
+            <!-- Card 1: Tổng quan vận hành -->
+            <div class="ops-ov-main">
+                <div class="ops-ov-title">Tổng quan vận hành</div>
+                <div class="ops-ov-subtitle">
+                    Hệ thống đang hoạt động ổn định.{% with d=data.Q_vao %}{% if d %}{% if d.trend == 'down' %} Lưu lượng về hồ đang có xu hướng giảm nhẹ trong 2 giờ tới.{% elif d.trend == 'up' %} Lưu lượng về hồ đang có xu hướng tăng.{% else %} Lưu lượng về hồ đang ổn định.{% endif %}{% else %} Chưa có dữ liệu lưu lượng.{% endif %}{% endwith %}
+                </div>
+                <div class="ops-ov-kpis">
+                    {% with d=data.Q_phat %}
+                    <div class="ops-ov-kpi">
+                        <span class="ops-ov-kpi-label">Tổng Q phát</span>
+                        <span class="ops-ov-kpi-val">{% if d %}{{ d.value|floatformat:3 }}{% else %}--{% endif %} <span class="ops-ov-kpi-unit">m³/s</span></span>
+                    </div>
+                    {% endwith %}
+                    {% with d=data.Z_ho %}
+                    <div class="ops-ov-kpi">
+                        <span class="ops-ov-kpi-label">Mực nước hồ</span>
+                        <span class="ops-ov-kpi-val">{% if d %}{{ d.value|floatformat:3 }}{% else %}--{% endif %} <span class="ops-ov-kpi-unit">m</span></span>
+                    </div>
+                    {% endwith %}
+                </div>
+            </div>
+            </div><!-- /col card-1 -->
+            <div class="col-12 col-md-4 d-flex">
+            <!-- Card 2: Dự báo mưa -->
+            <div class="ops-ov-rain">
+                <div class="ops-ov-rain-header">Dự báo mưa 24h</div>
+                <div class="ops-ov-rain-body">
+                    {% with d=data.rain %}
+                    <div class="ops-ov-rain-info">
+                        <div class="ops-ov-rain-type" id="ov-rain-type">
+                            {% if d and d.value > 10 %}Nhiều mưa{% elif d and d.value > 3 %}Rải rác{% elif d and d.value > 0 %}Mưa nhỏ{% else %}Không mưa{% endif %}
+                        </div>
+                        <span class="{% if d and d.value > 10 %}fas fa-cloud-showers-heavy{% elif d and d.value > 0 %}fas fa-cloud-rain{% else %}fas fa-cloud{% endif %}" style="font-size:1.7rem;color:#0ea5e9;margin-top:4px"></span>
+                    </div>
+                    {% endwith %}
+                    <!-- Gauge hiệu suất (demo: 88%) -->
+                    <div class="ops-ov-gauge-wrap">
+                        <svg class="ops-ov-gauge" viewBox="0 0 36 36">
+                            <circle class="ops-ov-gauge-track" cx="18" cy="18" r="15.9"/>
+                            <circle class="ops-ov-gauge-fill" id="ov-gauge-fill" cx="18" cy="18" r="15.9" stroke-dasharray="0 100"/>
+                        </svg>
+                        <div class="ops-ov-gauge-text">
+                            <span class="ops-ov-gauge-pct" id="ov-gauge-pct">88%</span>
+                            <span class="ops-ov-gauge-name">Hiệu suất</span>
+                        </div>
+                    </div>
+                </div>
+                {% with d=data.rain %}
+                <div class="ops-ov-prob">
+                    <span>Xác suất mưa</span>
+                    <div class="ops-ov-prob-bar">
+                        <div class="ops-ov-prob-fill" id="ov-prob-fill" style="width:{% if d and d.value > 10 %}80{% elif d and d.value > 3 %}65{% elif d and d.value > 0 %}35{% else %}10{% endif %}%"></div>
+                    </div>
+                    <strong id="ov-prob-pct" style="color:#38bdf8;min-width:28px;text-align:right">{% if d and d.value > 10 %}80{% elif d and d.value > 3 %}65{% elif d and d.value > 0 %}35{% else %}10{% endif %}%</strong>
+                </div>
+                <div class="ops-ov-quote" id="ov-rain-quote">"Dự kiến lượng mưa {% if d and d.value %}khoảng {{ d.value|floatformat:0 }}mm{% else %}không đáng kể{% endif %} tại lưu vực thượng nguồn."</div>
+                {% endwith %}
+            </div>
+            </div><!-- /col card-2 -->
+        </div><!-- /OVERVIEW BANNER row -->
+
+        <!-- ROW 1: Biểu đồ full-width -->
+        <div class="row mb-2">
+            <div class="col-12 mb-4">
+                <div class="card border-light shadow-sm">
+                    <div class="card-header d-flex flex-row align-items-center flex-0">
+                        <div class="h5 font-weight-normal mb-0 mr-auto">Biểu đồ vận hành theo thời gian thực</div>
+                        <div class="ops-chart-controls">
+                            <div class="ops-field">
+                                <select id="chart-rain-mode">
+                                    <option value="sensor">Mưa thực đo</option>
+                                    <option value="grid">Lưới mưa (Meteoblue)</option>
+                                </select>
+                            </div>
+                            <div class="ops-field">
+                                <select id="chart-obs-hours">
+                                    <option value="1">1 giờ</option>
+                                    <option value="3">3 giờ</option>
+                                    <option value="12">12 giờ</option>
+                                    <option value="24" selected>1 ngày</option>
+                                    <option value="72">3 ngày</option>
+                                    <option value="168">7 ngày</option>
+                                </select>
+                            </div>
+                            <div class="ops-field">
+                                <select id="chart-forecast-hours">
+                                    <option value="6">6 giờ</option>
+                                    <option value="12">12 giờ</option>
+                                    <option value="24" selected>1 ngày</option>
+                                    <option value="72">3 ngày</option>
+                                    <option value="168">7 ngày</option>
+                                    <option value="240">10 ngày</option>
+                                </select>
+                            </div>
+                            <div class="ops-chart-actions">
+                                <div style="position:relative;display:inline-block;">
+                                    <button type="button" class="ops-chart-btn" id="chart-calendar-btn" title="Chọn khoảng ngày">
+                                        <span class="fas fa-calendar-alt"></span>
+                                    </button>
+                                    <input type="text" id="chart-range-input"
+                                        style="position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:1;"
+                                        readonly>
+                                </div>
+                                <button type="button" class="ops-chart-btn" id="chart-refresh-btn"><span class="fas fa-sync-alt" id="chart-refresh-icon"></span></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-2">
+                        <div id="ops-chart-combined" style="width:100%;height:380px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ROW 2: 2 cột lớn -->
+        <div class="row align-items-stretch">
+
+            <!-- ── CỘT 1 (col-xl-6): 2 hàng ── -->
+            <div class="col-12 col-xl-6 mb-4 d-flex flex-column">
+
+                <!-- Hàng 1: Số liệu quan trắc -->
+                <div class="ops-kpis mb-3" style="grid-template-columns:repeat(3,1fr);">
+                            {% with d=data.Z_ho %}
+                            <div class="ops-kpi-card">
+                                <div class="ops-kpi-title"><span class="fas fa-water mr-1"></span> Mực nước hồ</div>
+                                <div class="ops-kpi-value">{% if d %}{{ d.value|floatformat:3 }} <span class="text-muted">{{ d.unit }}</span> {% if d.trend == 'up' %}<span class="fas fa-arrow-up text-success" style="font-size:.7rem"></span>{% elif d.trend == 'down' %}<span class="fas fa-arrow-down text-danger" style="font-size:.7rem"></span>{% endif %}{% else %}<span class="text-muted">--</span>{% endif %}</div>
+                                <div class="ops-kpi-meta">{% if d %}{% if d.trend == 'up' %}Đang tăng{% elif d.trend == 'down' %}Đang giảm{% else %}Ổn định{% endif %} · {{ d.time|date:"H:i d/m" }}{% else %}Chưa có dữ liệu{% endif %}</div>
+                            </div>
+                            {% endwith %}
+                            {% with d=data.rain %}
+                            <div class="ops-kpi-card">
+                                <div class="ops-kpi-title"><span class="fas fa-cloud-rain mr-1"></span> Mưa lưu vực</div>
+                                <div class="ops-kpi-value">{% if d %}{{ d.value|floatformat:1 }} <span class="text-muted">{{ d.unit }}</span>{% else %}<span class="text-muted">--</span>{% endif %}</div>
+                                <div class="ops-kpi-meta">{% if d %}{{ d.time|date:"H:i d/m" }}{% else %}Chưa có dữ liệu{% endif %}</div>
+                            </div>
+                            {% endwith %}
+                            {% with d=data.Q_vao %}
+                            <div class="ops-kpi-card">
+                                <div class="ops-kpi-title"><span class="fas fa-sign-in-alt mr-1"></span> Q về hồ</div>
+                                <div class="ops-kpi-value">{% if d %}{{ d.value|floatformat:3 }} <span class="text-muted">{{ d.unit }}</span> {% if d.trend == 'up' %}<span class="fas fa-arrow-up text-success" style="font-size:.7rem"></span>{% elif d.trend == 'down' %}<span class="fas fa-arrow-down text-danger" style="font-size:.7rem"></span>{% endif %}{% else %}<span class="text-muted">--</span>{% endif %}</div>
+                                <div class="ops-kpi-meta">{% if d %}{% if d.trend == 'up' %}Đang tăng{% elif d.trend == 'down' %}Đang giảm{% else %}Ổn định{% endif %} · {{ d.time|date:"H:i d/m" }}{% else %}Chưa có dữ liệu{% endif %}</div>
+                            </div>
+                            {% endwith %}
+                            {% with d=data.Q_xa %}
+                            <div class="ops-kpi-card">
+                                <div class="ops-kpi-title"><span class="fas fa-sign-out-alt mr-1"></span> Tổng Q xả</div>
+                                <div class="ops-kpi-value">{% if d %}{{ d.value|floatformat:3 }} <span class="text-muted">{{ d.unit }}</span> {% if d.trend == 'up' %}<span class="fas fa-arrow-up text-success" style="font-size:.7rem"></span>{% elif d.trend == 'down' %}<span class="fas fa-arrow-down text-danger" style="font-size:.7rem"></span>{% endif %}{% else %}<span class="text-muted">--</span>{% endif %}</div>
+                                <div class="ops-kpi-meta">{% if d %}{% if d.trend == 'up' %}Đang tăng{% elif d.trend == 'down' %}Đang giảm{% else %}Ổn định{% endif %} · {{ d.time|date:"H:i d/m" }}{% else %}Chưa có dữ liệu{% endif %}</div>
+                            </div>
+                            {% endwith %}
+                            {% with d=data.Q_XTT_tt %}
+                            <div class="ops-kpi-card">
+                                <div class="ops-kpi-title"><span class="fas fa-cogs mr-1"></span> Tổng XTT</div>
+                                <div class="ops-kpi-value">{% if d %}{{ d.value|floatformat:3 }} <span class="text-muted">{{ d.unit }}</span> {% if d.trend == 'up' %}<span class="fas fa-arrow-up text-success" style="font-size:.7rem"></span>{% elif d.trend == 'down' %}<span class="fas fa-arrow-down text-danger" style="font-size:.7rem"></span>{% endif %}{% else %}<span class="text-muted">--</span>{% endif %}</div>
+                                <div class="ops-kpi-meta">{% if d %}{% if d.trend == 'up' %}Đang tăng{% elif d.trend == 'down' %}Đang giảm{% else %}Ổn định{% endif %} · {{ d.time|date:"H:i d/m" }}{% else %}Chưa có dữ liệu{% endif %}</div>
+                            </div>
+                            {% endwith %}
+                            {% with d=data.Q_phat %}
+                            <div class="ops-kpi-card">
+                                <div class="ops-kpi-title"><span class="fas fa-bolt mr-1"></span> Tổng Q phát</div>
+                                <div class="ops-kpi-value">{% if d %}{{ d.value|floatformat:3 }} <span class="text-muted">{{ d.unit }}</span> {% if d.trend == 'up' %}<span class="fas fa-arrow-up text-success" style="font-size:.7rem"></span>{% elif d.trend == 'down' %}<span class="fas fa-arrow-down text-danger" style="font-size:.7rem"></span>{% endif %}{% else %}<span class="text-muted">--</span>{% endif %}</div>
+                                <div class="ops-kpi-meta">{% if d %}{% if d.trend == 'up' %}Đang tăng{% elif d.trend == 'down' %}Đang giảm{% else %}Ổn định{% endif %} · {{ d.time|date:"H:i d/m" }}{% else %}Chưa có dữ liệu{% endif %}</div>
+                            </div>
+                            {% endwith %}
+                </div>
+
+                <!-- Hàng 2: Dự báo mưa + Khuyến nghị vận hành -->
+                <div class="row flex-grow-1">
+                    <!-- Dự báo mưa -->
+                    <div class="col-12 col-sm-6 mb-3 mb-sm-0 d-flex flex-column">
+                        <div class="card border-light shadow-sm flex-grow-1">
+                            <div class="card-header d-flex align-items-center justify-content-between py-2">
+                                <h2 class="h6 mb-0">Dự báo mưa 24h</h2>
+                                {% with d=data.rain %}
+                                <div class="ops-pill">{% if d and d.value > 0 %}Có mưa{% else %}Không mưa{% endif %}</div>
+                                {% endwith %}
+                            </div>
+                            <div class="card-body py-2">
+                                {% with d=data.rain %}
+                                <div class="text-center my-2">
+                                    {% if d and d.value > 0 %}
+                                    <span class="fas fa-cloud-rain" style="font-size:2rem;color:#0ea5e9"></span>
+                                    {% else %}
+                                    <span class="fas fa-cloud" style="font-size:2rem;color:#94a3b8"></span>
+                                    {% endif %}
+                                </div>
+                                <div class="ops-list">
+                                    <div class="ops-list-item"><span><span class="fas fa-tint mr-1"></span> Tổng lượng mưa</span><strong>{% if d %}{{ d.value|floatformat:1 }} mm{% else %}-- mm{% endif %}</strong></div>
+                                    <div class="ops-list-item"><span><span class="fas fa-clock mr-1"></span> Cập nhật lúc</span><strong>{% if d %}{{ d.time|date:"H:i d/m" }}{% else %}--{% endif %}</strong></div>
+                                </div>
+                                {% endwith %}
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Khuyến nghị vận hành -->
+                    <div class="col-12 col-sm-6 d-flex flex-column">
+                        <div class="card border-light shadow-sm flex-grow-1">
+                            <div class="card-header py-2">
+                                <h2 class="h6 mb-0"><span class="fas fa-lightbulb mr-1"></span> Khuyến nghị vận hành</h2>
+                            </div>
+                            <div class="card-body py-2">
+                                <p class="small text-muted mb-2">Dự báo 24h tới có mưa nhỏ hoặc không mưa, đề nghị vận hành cột nước cao để tích trữ nước.</p>
+                                <div class="ops-buttons">
+                                    <button class="btn btn-sm btn-outline-secondary"><span class="fas fa-thumbs-up mr-1"></span> Phù hợp</button>
+                                    <button class="btn btn-sm btn-outline-secondary"><span class="fas fa-thumbs-down mr-1"></span> Không phù hợp</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /Cột 1 -->
+
+            <!-- ── CỘT 2 (col-xl-6): [Kịch bản + Truyền dữ liệu] | [Cảnh báo] ── -->
+            <div class="col-12 col-xl-6 mb-4 d-flex flex-column">
+                <div class="row flex-grow-1">
+                    <!-- Sub-cột 1: Kịch bản + Truyền dữ liệu -->
+                    <div class="col-12 col-sm-6 d-flex flex-column mb-3 mb-sm-0">
+                        <!-- Kịch bản -->
+                        <div class="card border-light shadow-sm mb-3">
+                            <div class="card-header py-2">
+                                <h2 class="h6 mb-0">Kịch bản mô phỏng vận hành</h2>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex">
+                                    <div style="flex:1;background:rgba(20,184,166,0.1);border-radius:8px;padding:12px;text-align:center;cursor:pointer;margin-right:8px">
+                                        <div style="font-weight:600;color:#0f766e;font-size:0.85rem">Kịch bản khuyến nghị</div>
+                                        <div class="text-muted" style="font-size:0.75rem;margin-top:4px">An toàn vận hành</div>
+                                    </div>
+                                    <div style="flex:1;background:rgba(249,115,22,0.1);border-radius:8px;padding:12px;text-align:center;cursor:pointer">
+                                        <div style="font-weight:600;color:#c2410c;font-size:0.85rem">Kịch bản tùy chỉnh</div>
+                                        <div class="text-muted" style="font-size:0.75rem;margin-top:4px">Người dùng tự cấu hình</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Truyền dữ liệu -->
+                        <div class="card border-light shadow-sm flex-grow-1">
+                            <div class="card-header d-flex align-items-center justify-content-between py-2">
+                                <h2 class="h6 mb-0">Truyền dữ liệu</h2>
+                                <span class="text-muted small">Cập nhật: --:--:--</span>
+                            </div>
+                            <div class="card-body py-2">
+                                <div class="ops-list">
+                                    <div class="ops-list-item"><span>Bộ Công Thương</span><strong>10 <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-left:4px"></span></strong></div>
+                                    <div class="ops-list-item"><span>Tổng cục KTTV</span><strong>8 <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-left:4px"></span></strong></div>
+                                    <div class="ops-list-item"><span>Cục TNN</span><strong>4 <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-left:4px"></span></strong></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Sub-cột 2: Cảnh báo -->
+                    <div class="col-12 col-sm-6 d-flex flex-column">
+                        <div class="card border-light shadow-sm flex-grow-1">
+                            <div class="card-header py-2">
+                                <h2 class="h6 mb-0">Cảnh báo hoạt động</h2>
+                            </div>
+                            <div class="card-body d-flex flex-column align-items-center justify-content-center py-3">
+                                <span class="fas fa-check-circle" style="font-size:2.5rem;color:#22c55e"></span>
+                                <div style="font-weight:600;color:var(--ops-muted);margin-top:8px">Không có cảnh báo</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div><!-- /Cột 2 -->
+
+        </div>
+
+        {% include 'includes/footer.html' %}
+
+    </main>
+
+{% endblock content %}
+
+
+<!-- Specific Page JS goes HERE  -->
+{% block javascripts %}
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://npmcdn.com/flatpickr/dist/l10n/vn.js"></script>
+<script>
+(function() {
+    var API_URL  = '{% url "api-chart-series" %}';
+    var ZONE_ID  = '{{ zone_id|default:"" }}';
+    var OBS_CODES      = 'Q_vao_ho,Q_vao_tbt,Z_ho,Q_H1,Q_H2,Q_tran_td,Q_XTT_xa,Mua_cv,Mua_tong';
+    var FORECAST_CODES = 'Q_vao_dubao';
+    var ALL_CODES      = OBS_CODES + ',' + FORECAST_CODES;
+
+    var myChart          = null;
+    var lastRaw          = null;
+    var lastBucket       = 1;
+    var lastNowMs        = null;
+    var currentObsHours      = 24;
+    var currentForecastHours = 24;
+    var currentDateMode  = null;   // null = live | {from:Date, to:Date} = range
+    var currentRainMode  = 'sensor';
+
+    // ── Utility ──────────────────────────────────────────────────────────────
+    function toUTCParam(d) { return d.toISOString().slice(0, 16); }
+
+    function pts(arr) {
+        return (arr || []).map(function(p) { return [p.t, p.v]; });
+    }
+
+    function mergeAdd(arrList) {
+        var m = {};
+        arrList.forEach(function(arr) {
+            (arr || []).forEach(function(p) { m[p.t] = (m[p.t] || 0) + p.v; });
+        });
+        return Object.keys(m).map(Number).sort(function(a, b) { return a - b; })
+               .map(function(t) { return [t, +m[t].toFixed(3)]; });
+    }
+
+    function insertGaps(data, thMs) {
+        if (!data || data.length < 2) return data;
+        var r = [];
+        for (var i = 0; i < data.length; i++) {
+            if (i > 0 && data[i][0] - r[r.length - 1][0] > thMs) r.push([data[i][0] - 1, null]);
+            r.push(data[i]);
+        }
+        return r;
+    }
+
+    // Timestamp UTC ms → chuỗi VN "HH:MM DD/MM/YYYY"
+    function fmtVN(ms) {
+        var d  = new Date(ms + 7 * 3600000);
+        var hh = ('0' + d.getUTCHours()).slice(-2);
+        var mm = ('0' + d.getUTCMinutes()).slice(-2);
+        var dd = ('0' + d.getUTCDate()).slice(-2);
+        var mo = ('0' + (d.getUTCMonth() + 1)).slice(-2);
+        return hh + ':' + mm + ' ' + dd + '/' + mo + '/' + d.getUTCFullYear();
+    }
+
+    // Meteoblue time string 'YYYY-MM-DD HH:MM' (VN=UTC+7) → UTC ms
+    function vnStrToMs(s) {
+        var p = s.split(/[\s\-:]/);
+        var h = parseInt(p[3]) - 7, d = parseInt(p[2]);
+        if (h < 0) { h += 24; d -= 1; }
+        return Date.UTC(parseInt(p[0]), parseInt(p[1]) - 1, d, h, parseInt(p[4] || 0));
+    }
+
+    // ── Build data từ sensor ──────────────────────────────────────────────────
+    function buildSensorData(raw, bucketMin) {
+        var g = (bucketMin || 1) * 3 * 60000;
+        function p(arr)      { return insertGaps(pts(arr), g); }
+        function pm(arrList) { return insertGaps(mergeAdd(arrList), g); }
+        // Tính bar mưa từ hiệu số Mua_tong (Mua_cv hay bị thiếu reading)
+        var tongPts = pts(raw['Mua_tong']);
+        var rainBar = tongPts.map(function(pt, i) {
+            var prev = i > 0 ? (tongPts[i - 1][1] || 0) : 0;
+            var cur  = pt[1] || 0;
+            var delta = cur > prev ? +(cur - prev).toFixed(3) : 0;
+            return [pt[0], delta];
+        });
+        return {
+            rainBar:  rainBar,
+            rainLine: insertGaps(tongPts, g),
+            qVao:     p(raw['Q_vao_ho']),
+            qTbt:     p(raw['Q_vao_tbt']),
+            qRa:      pm([raw['Q_H1'], raw['Q_H2'], raw['Q_tran_td'], raw['Q_XTT_xa']]),
+            qDap:     p(raw['Q_tran_td']),
+            qPhat:    pm([raw['Q_H1'], raw['Q_H2']]),
+            zHo:      p(raw['Z_ho']),
+            qDubao:   p(raw['Q_vao_dubao'])
+        };
+    }
+
+    // ── Build data từ Meteoblue ───────────────────────────────────────────────
+    function buildGridData(mb) {
+        var times  = mb.time || [];
+        var precip = mb.precipitation_avg || [];
+        var bar = [], line = [], cum = 0, lastDayKey = null;
+        for (var i = 0; i < times.length; i++) {
+            var ts  = vnStrToMs(times[i]);
+            var val = precip[i] != null ? precip[i] : 0;
+            // Reset tổng khi sang ngày mới (giờ VN = UTC+7)
+            var vnD = new Date(ts + 7 * 3600000);
+            var dayKey = vnD.getUTCFullYear() * 10000
+                       + (vnD.getUTCMonth() + 1) * 100
+                       + vnD.getUTCDate();
+            if (lastDayKey !== null && dayKey !== lastDayKey) cum = 0;
+            lastDayKey = dayKey;
+            cum += val;
+            bar.push([ts, +val.toFixed(3)]);
+            line.push([ts, +cum.toFixed(3)]);
+        }
+        return { rainBar: bar, rainLine: line };
+    }
+
+    // ── xAxis label formatter (2 dòng: giờ + ngày) ───────────────────────────
+    function xFmt(ms) {
+        var d  = new Date(ms + 7 * 3600000);
+        var hh = ('0' + d.getUTCHours()).slice(-2);
+        var mi = ('0' + d.getUTCMinutes()).slice(-2);
+        var dd = ('0' + d.getUTCDate()).slice(-2);
+        var mo = ('0' + (d.getUTCMonth() + 1)).slice(-2);
+        return (hh === '00' && mi === '00') ? dd + '/' + mo : hh + ':' + mi + '\n' + dd + '/' + mo;
+    }
+
+    // ── markLine "Now" ────────────────────────────────────────────────────────
+    function nowML(nowMs) {
+        if (!nowMs) return { data: [] };
+        return {
+            silent: true, symbol: ['none', 'none'],
+            lineStyle: { color: '#ef4444', width: 1.5, type: 'dashed' },
+            label: { show: true, position: 'insideStartTop', formatter: 'Now',
+                     color: '#fff', backgroundColor: '#ef4444',
+                     padding: [2, 5], borderRadius: 3, fontSize: 10 },
+            data: [{ xAxis: nowMs }]
+        };
+    }
+
+    // ── Màu sắc ───────────────────────────────────────────────────────────────
+    var CR_BAR  = '#0ea5e9';
+    var CR_LINE = '#38bdf8';
+    var CM      = ['#22c55e', '#ef4444', '#64748b', '#eab308', '#8b5cf6', '#3b82f6', '#f97316'];
+
+    // ── Build ECharts option đầy đủ ───────────────────────────────────────────
+    function buildOption(d, nowMs) {
+        var ml = nowML(nowMs);
+        return {
+            animation: false,
+            backgroundColor: 'transparent',
+            axisPointer: {
+                link: [{ xAxisIndex: 'all' }],
+                label: { backgroundColor: '#64748b', fontSize: 10 }
+            },
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: { type: 'cross', crossStyle: { color: '#94a3b8' } },
+                backgroundColor: '#fff', borderColor: '#e2e8f0', borderWidth: 1,
+                extraCssText: 'box-shadow:0 4px 16px rgba(15,23,42,.1);border-radius:8px;',
+                textStyle: { color: '#0f172a', fontSize: 11 },
+                formatter: function(params) {
+                    if (!params || !params.length) return '';
+                    var ms = params[0].value && params[0].value[0];
+                    var out = ms ? '<b>' + fmtVN(ms) + '</b><br>' : '';
+                    // Lookup theo tên series
+                    var byName = {};
+                    params.forEach(function(p) { if (p.seriesName) byName[p.seriesName] = p; });
+                    // Thứ tự cố định — luôn hiển thị đủ, thiếu data thì ghi 0
+                    var ROWS = [
+                        { name: 'Lượng mưa',      color: CR_BAR  },
+                        { name: 'Tổng lượng mưa', color: CR_LINE },
+                        { name: 'Q vào',          color: CM[0]   },
+                        { name: 'Q vào tbt',      color: CM[1]   },
+                        { name: 'Q ra',           color: CM[2]   },
+                        { name: 'Q đập',          color: CM[3]   },
+                        { name: 'Q phát',         color: CM[4]   },
+                        { name: 'Mực nước hồ',   color: CM[5]   },
+                        { name: 'Q vào dự báo',  color: CM[6]   }
+                    ];
+                    function dot(c) {
+                        return '<span style="display:inline-block;margin-right:4px;border-radius:50%;width:8px;height:8px;background:' + c + '"></span>';
+                    }
+                    ROWS.forEach(function(s) {
+                        var p   = byName[s.name];
+                        var val = (p && p.value && p.value[1] != null) ? p.value[1] : 0;
+                        out += dot(s.color) + s.name + ': <b>' + Number(val).toFixed(2) + '</b><br>';
+                    });
+                    return out;
+                },
+                confine: true,
+                position: function(pos, params, el, elRect, size) {
+                    var tw = size.contentSize[0] || 160, th = size.contentSize[1] || 80;
+                    var x = pos[0] < size.viewSize[0] / 2 ? pos[0] + 16 : pos[0] - tw - 16;
+                    var y = Math.max(4, Math.min(pos[1] - th / 2, size.viewSize[1] - th - 4));
+                    return [Math.max(4, x), y];
+                }
+            },
+            // Bố cục 2 grid: main(top, lớn) + rain(bottom, nhỏ)
+            // Container 380px: main grid 0: 8→205, legend 210, rain grid 1: 245→325, zoom 347→375
+            grid: [
+                { left: 72, right: 72, top:   8, bottom: 178 },
+                { left: 72, right: 72, top: 245, height:  80 }
+            ],
+            xAxis: [
+                { type: 'time', gridIndex: 0,
+                  axisLabel: { show: false }, axisLine: { lineStyle: { color: '#e2e8f0' } },
+                  axisTick: { show: false }, splitLine: { show: false } },
+                { type: 'time', gridIndex: 1,
+                  axisLabel: { fontSize: 10, color: '#64748b', formatter: xFmt },
+                  axisLine: { lineStyle: { color: '#e2e8f0' } },
+                  splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } } }
+            ],
+            yAxis: [
+                // Grid 0 — Vận hành
+                { gridIndex: 0, position: 'left',  min: 0,
+                  max: function(value) { return value.max <= 30 ? 25 : Math.ceil(value.max / 10) * 10; },
+                  name: 'Lưu lượng (m³/s)', nameLocation: 'middle', nameRotate: 90, nameGap: 52,
+                  nameTextStyle: { fontSize: 10, color: '#64748b' },
+                  axisLabel: { fontSize: 9, color: '#64748b', width: 60, overflow: 'truncate',
+                               formatter: function(v) { return v != null ? v.toFixed(1) : ''; } },
+                  axisLine: { show: true, lineStyle: { color: '#64748b' } },
+                  splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } } },
+                { gridIndex: 0, position: 'right',
+                  name: 'Mực nước (m)', nameLocation: 'middle', nameRotate: -90, nameGap: 44,
+                  scale: true,
+                  nameTextStyle: { fontSize: 10, color: '#3b82f6' },
+                  axisLabel: { fontSize: 9, color: '#3b82f6', width: 60, overflow: 'truncate',
+                               formatter: function(v) { return v != null ? v.toFixed(2) : ''; } },
+                  axisLine: { show: true, lineStyle: { color: '#3b82f6' } },
+                  splitLine: { show: false } },
+                // Grid 1 — Mưa
+                { gridIndex: 1, position: 'left',  min: 0,
+                  name: 'Lượng mưa (mm)', nameLocation: 'middle', nameRotate: 90, nameGap: 48,
+                  nameTextStyle: { fontSize: 10, color: CR_BAR },
+                  axisLabel: { fontSize: 9, color: CR_BAR,  width: 60, overflow: 'truncate',
+                               formatter: function(v) { return v != null ? v.toFixed(1) : ''; } },
+                  axisLine: { show: true, lineStyle: { color: CR_BAR } },
+                  splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } } },
+                { gridIndex: 1, position: 'right', min: 0,
+                  name: 'Tổng lượng mưa (mm)', nameLocation: 'middle', nameRotate: -90, nameGap: 52,
+                  nameTextStyle: { fontSize: 10, color: CR_LINE },
+                  axisLabel: { fontSize: 9, color: CR_LINE, width: 60, overflow: 'truncate',
+                               formatter: function(v) { return v != null ? v.toFixed(1) : ''; } },
+                  axisLine: { show: true, lineStyle: { color: CR_LINE } },
+                  splitLine: { show: false } }
+            ],
+            dataZoom: [
+                { type: 'inside', xAxisIndex: [0, 1], filterMode: 'none' },
+                { type: 'slider', xAxisIndex: [0, 1], filterMode: 'none',
+                  bottom: 5, height: 22,
+                  borderColor: '#e2e8f0', fillerColor: 'rgba(14,165,233,0.08)',
+                  handleStyle: { color: '#0ea5e9' }, moveHandleStyle: { color: '#0ea5e9' },
+                  textStyle: { fontSize: 9, color: '#64748b' },
+                  labelFormatter: function(v) { return fmtVN(v); } }
+            ],
+            legend: {
+                top: 210, left: 'center',
+                data: ['Q vào', 'Q vào tbt', 'Q ra', 'Q đập', 'Q phát', 'Mực nước hồ', 'Q vào dự báo'],
+                textStyle: { fontSize: 10, color: '#64748b' },
+                itemWidth: 14, itemHeight: 4, itemGap: 14
+            },
+            series: [
+                // Grid 0 — Vận hành
+                { name: 'Q vào',          type: 'line',
+                  xAxisIndex: 0, yAxisIndex: 0,
+                  lineStyle: { color: CM[0], width: 2 },
+                  symbol: 'none', connectNulls: false, data: d.qVao, markLine: ml },
+                { name: 'Q vào tbt',      type: 'line',
+                  xAxisIndex: 0, yAxisIndex: 0,
+                  lineStyle: { color: CM[1], width: 2.5 },
+                  symbol: 'none', connectNulls: false, data: d.qTbt },
+                { name: 'Q ra',           type: 'line',
+                  xAxisIndex: 0, yAxisIndex: 0,
+                  lineStyle: { color: CM[2], width: 1.5 },
+                  symbol: 'none', connectNulls: false, data: d.qRa },
+                { name: 'Q đập',          type: 'line',
+                  xAxisIndex: 0, yAxisIndex: 0,
+                  lineStyle: { color: CM[3], width: 1.5 },
+                  symbol: 'none', connectNulls: false, data: d.qDap },
+                { name: 'Q phát',         type: 'line',
+                  xAxisIndex: 0, yAxisIndex: 0,
+                  lineStyle: { color: CM[4], width: 1.5 },
+                  symbol: 'none', connectNulls: false, data: d.qPhat },
+                { name: 'Mực nước hồ',   type: 'line',
+                  xAxisIndex: 0, yAxisIndex: 1,
+                  lineStyle: { color: CM[5], width: 2.5 },
+                  symbol: 'none', connectNulls: false, data: d.zHo },
+                { name: 'Q vào dự báo',  type: 'line',
+                  xAxisIndex: 0, yAxisIndex: 0,
+                  lineStyle: { color: CM[6], width: 2, type: 'dashed' },
+                  symbol: 'none', connectNulls: false, data: d.qDubao },
+                // Grid 1 — Mưa
+                { name: 'Lượng mưa',      type: 'bar',
+                  xAxisIndex: 1, yAxisIndex: 2,
+                  itemStyle: { color: CR_BAR, borderRadius: [2, 2, 0, 0] },
+                  barMaxWidth: 12, barMinWidth: 2, barGap: '10%', data: d.rainBar },
+                { name: 'Tổng lượng mưa', type: 'line',
+                  xAxisIndex: 1, yAxisIndex: 3,
+                  lineStyle: { color: CR_LINE, width: 2, type: 'dashed' },
+                  step: 'end', symbol: 'none', connectNulls: false, data: d.rainLine }
+            ]
+        };
+    }
+
+    // ── Loading ───────────────────────────────────────────────────────────────
+    function setLoading(on) {
+        var ic = document.getElementById('chart-refresh-icon');
+        if (ic) ic.className = on ? 'fas fa-sync-alt fa-spin' : 'fas fa-sync-alt';
+        if (myChart) {
+            if (on) myChart.showLoading({ text: 'Đang tải...', color: '#0ea5e9', fontSize: 12, maskColor: 'rgba(255,255,255,0.6)' });
+            else    myChart.hideLoading();
+        }
+    }
+
+    // ── Data loading ──────────────────────────────────────────────────────────
+    // Bucket theo obs hours (không để forecast kéo giãn bucket)
+    // Dùng 0 cho ≤72h → server tự tính theo calc_interval (khớp với chu kỳ lưu thực tế)
+    function obsBucket(obsHours) {
+        if (obsHours <= 72)  return 0;   // server auto = calc_interval
+        if (obsHours <= 168) return 0;   // server auto
+        if (obsHours <= 504) return 60;
+        return 120;
+    }
+
+    function loadLive(obsHours, forecastHours) {
+        var now     = new Date();
+        var obsFrom = new Date(now.getTime() - obsHours * 3600000);
+        var fcastEnd = forecastHours > 0 ? new Date(now.getTime() + forecastHours * 3600000) : now;
+        fetchAndRender(toUTCParam(obsFrom), toUTCParam(fcastEnd), now.getTime(), obsBucket(obsHours));
+    }
+
+    function loadRange(fromDate, toDate) {
+        var rangeHours = (toDate - fromDate) / 3600000;
+        fetchAndRender(toUTCParam(fromDate), toUTCParam(toDate), null, obsBucket(rangeHours));
+    }
+
+    function fetchAndRender(fromParam, toParam, nowMs, bucketMin) {
+        setLoading(true);
+        lastNowMs = nowMs;
+        var url = API_URL + '?codes=' + ALL_CODES
+              + '&from=' + encodeURIComponent(fromParam)
+              + '&to='   + encodeURIComponent(toParam);
+        if (bucketMin) url += '&bucket=' + bucketMin;
+        fetch(url)
+            .then(function(r) { return r.json(); })
+            .then(function(json) {
+                var raw   = json.series || {};
+                lastRaw    = raw;
+                lastBucket = json.bucket_minutes || 1;
+                var d      = buildSensorData(raw, lastBucket);
+                var option = buildOption(d, nowMs);
+                if (!myChart) {
+                    myChart = echarts.init(document.getElementById('ops-chart-combined'), null, { renderer: 'canvas' });
+                    myChart.setOption(option);
+                } else {
+                    myChart.setOption(option);
+                }
+                if (currentRainMode === 'grid') loadGridRain();
+            })
+            .catch(function(e) { console.error('Chart error', e); })
+            .finally(function() { setLoading(false); });
+    }
+
+    function loadGridRain() {
+        if (!ZONE_ID || !myChart) return;
+        fetch('/api/watershed/' + ZONE_ID + '/weather/')
+            .then(function(r) { return r.json(); })
+            .then(function(mb) {
+                var gd = buildGridData(mb);
+                myChart.setOption({ series: [
+                    { name: 'Lượng mưa',      data: gd.rainBar },
+                    { name: 'Tổng lượng mưa', data: gd.rainLine }
+                ] });
+            })
+            .catch(function(e) { console.error('Meteoblue error', e); });
+    }
+
+    function reload() {
+        if (currentDateMode) loadRange(currentDateMode.from, currentDateMode.to);
+        else                  loadLive(currentObsHours, currentForecastHours);
+    }
+
+    // ── Flatpickr date range picker ───────────────────────────────────────────
+    var fp = flatpickr('#chart-range-input', {
+        mode: 'range', dateFormat: 'd/m/Y', locale: 'vn',
+        allowInput: false, disableMobile: true,
+        onChange: function(dates) {
+            if (dates.length === 2) {
+                var from = new Date(dates[0]); from.setHours(0, 0, 0, 0);
+                var to   = new Date(dates[1]); to.setHours(23, 59, 59, 0);
+                currentDateMode = { from: from, to: to };
+                var obs = document.getElementById('chart-obs-hours');
+                if (obs) obs.value = '';
+                reload();
+            } else {
+                currentDateMode = null;
+            }
+        }
+    });
+
+    // ── Controls ──────────────────────────────────────────────────────────────
+    var obsSelect = document.getElementById('chart-obs-hours');
+    if (obsSelect) obsSelect.addEventListener('change', function() {
+        currentObsHours = parseInt(this.value, 10);
+        currentDateMode = null;
+        if (fp) fp.clear();
+        reload();
+    });
+
+    var fcastSelect = document.getElementById('chart-forecast-hours');
+    if (fcastSelect) fcastSelect.addEventListener('change', function() {
+        currentForecastHours = parseInt(this.value, 10);
+        currentDateMode = null;
+        reload();
+    });
+
+    var rainSel = document.getElementById('chart-rain-mode');
+    if (rainSel) rainSel.addEventListener('change', function() {
+        currentRainMode = this.value;
+        if (!myChart) return;
+        if (currentRainMode === 'grid') {
+            loadGridRain();
+        } else {
+            if (lastRaw) {
+                var d = buildSensorData(lastRaw, lastBucket);
+                myChart.setOption({ series: [
+                    { name: 'Lượng mưa',      data: d.rainBar },
+                    { name: 'Tổng lượng mưa', data: d.rainLine }
+                ] });
+            }
+        }
+    });
+
+    var refreshBtn = document.getElementById('chart-refresh-btn');
+    if (refreshBtn) refreshBtn.addEventListener('click', function() {
+        currentDateMode = null;
+        if (fp) fp.clear();
+        if (obsSelect)   { obsSelect.value   = '24';  currentObsHours      = 24;  }
+        if (fcastSelect) { fcastSelect.value = '24';  currentForecastHours = 24;  }
+        currentRainMode = 'sensor';
+        if (rainSel) rainSel.value = 'sensor';
+        reload();
+    });
+
+    // Responsive resize
+    window.addEventListener('resize', function() { if (myChart) myChart.resize(); });
+
+    // Load lần đầu
+    reload();
+
+    // Tự động làm mới 5 phút (chỉ live mode)
+    setInterval(function() { if (!currentDateMode) reload(); }, 5 * 60000);
+})();
+</script>
+
+<script>
+// Animate overview gauge on load
+(function() {
+    var fill  = document.getElementById('ov-gauge-fill');
+    var pctEl = document.getElementById('ov-gauge-pct');
+    if (fill && pctEl) {
+        var pct = parseFloat(pctEl.textContent) || 0;
+        setTimeout(function() {
+            fill.setAttribute('stroke-dasharray', pct.toFixed(1) + ' ' + (100 - pct).toFixed(1));
+        }, 400);
+    }
+})();
+</script>
+{% endblock javascripts %}

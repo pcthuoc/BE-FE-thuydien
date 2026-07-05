@@ -1,0 +1,224 @@
+{% extends "layouts/base.html" %}
+
+{% block title %} Bảng nội suy - Dùng chung {% endblock %}
+
+{% block stylesheets %}
+<style>
+    .upload-card {
+        border: 2px dashed #dee2e6;
+        border-radius: 12px;
+        transition: all 0.3s;
+    }
+    .upload-card:hover {
+        border-color: #262b40;
+    }
+    .table-type-badge {
+        font-size: 0.9rem;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 6px;
+    }
+    .table-type-ZV { background: #dbeafe; color: #1e40af; }
+    .table-type-HPQ { background: #dcfce7; color: #166534; }
+    .table-type-ZPQ { background: #fef3c7; color: #92400e; }
+    .table-type-ZAQ { background: #fee2e2; color: #991b1b; }
+    .table-type-FFZQ { background: #e0e7ff; color: #3730a3; }
+    .table-type-QZ { background: #f3e8ff; color: #6b21a8; }
+    .table-type-default { background: #f1f5f9; color: #475569; }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+
+<main class="content">
+
+    {% include 'includes/navigation.html' %}
+
+    <div class="py-4">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h4 mb-0 mt-2">
+                <i class="fas fa-table mr-2 text-primary"></i>
+                Bảng nội suy
+            </h2>
+            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#uploadModal">
+                <i class="fas fa-upload mr-1"></i>Tải lên bảng nội suy
+            </button>
+        </div>
+
+        <!-- Danh sách bảng -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list mr-2"></i>Danh sách bảng nội suy
+                    <span class="badge badge-secondary ml-2">{{ tables|length }}</span>
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                {% if tables %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th width="10%">Loại bảng</th>
+                                <th width="10%">Nhóm mã</th>
+                                <th width="15%">Tên bảng</th>
+                                <th width="12%">File</th>
+                                <th width="7%" class="text-center">Số dòng</th>
+                                <th width="11%">Bắt đầu hiệu lực</th>
+                                <th width="11%">Kết thúc hiệu lực</th>
+                                <th width="10%">Thời gian tải</th>
+                                <th width="14%" class="text-center">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for table in tables %}
+                            <tr>
+                                <td>
+                                    <span class="table-type-badge table-type-{{ table.table_type|default:'default' }}">
+                                        {{ table.table_type }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <strong>{{ table.version }}</strong>
+                                </td>
+                                <td>
+                                    {% if table.name %}
+                                    {{ table.name }}
+                                    {% else %}
+                                    <span class="text-muted">--</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if table.source_file %}
+                                    <i class="fas fa-file-csv text-success mr-1"></i>
+                                    <small>{{ table.source_file.name|cut:"interpolation_tables/" }}</small>
+                                    {% else %}
+                                    <span class="text-muted">--</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% with rc=table.rows.count %}
+                                    {% if rc > 0 %}
+                                    <span class="badge badge-success">{{ rc }}</span>
+                                    {% else %}
+                                    <span class="badge badge-danger">0</span>
+                                    {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td>{{ table.valid_from|date:"d/m/Y" }}</td>
+                                <td>{{ table.valid_to|date:"d/m/Y" }}</td>
+                                <td>
+                                    {% if table.uploaded_at %}
+                                    {{ table.uploaded_at|date:"d/m/Y H:i:s" }}
+                                    {% else %}
+                                    <span class="text-muted">--</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <a href="{% url 'interpolation-download' table_id=table.id %}" 
+                                       class="btn btn-sm btn-outline-primary mr-1" title="Tải xuống">
+                                        <i class="fas fa-download"></i>
+                                    </a>
+                                    {% if table.source_file %}
+                                    <form method="post" action="{% url 'interpolation-reimport' table_id=table.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-warning mr-1"
+                                                onclick="return confirm('Nạp lại dữ liệu từ file CSV cho bảng {{ table.table_type }} - {{ table.version }}? Dữ liệu cũ sẽ bị xóa.')"
+                                                title="Nạp lại dữ liệu từ file">
+                                            <i class="fas fa-sync-alt"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                    <form method="post" action="{% url 'interpolation-delete' table_id=table.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                onclick="return confirm('Xác nhận xóa bảng {{ table.table_type }} - {{ table.version }}?')"
+                                                title="Xóa">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-table fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">Chưa có bảng nội suy nào</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal Tải lên bảng nội suy -->
+    <div class="modal fade" id="uploadModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <form method="post" action="{% url 'interpolation-upload' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">
+                            <i class="fas fa-upload mr-2"></i>Tải lên bảng nội suy
+                        </h5>
+                        <button type="button" class="close text-white" data-dismiss="modal">
+                            <span>&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-2 mb-3">
+                                <label class="form-label font-weight-bold">Loại bảng <span class="text-danger">*</span></label>
+                                <select name="table_type" class="form-control" required>
+                                    <option value="">-- Chọn loại --</option>
+                                    {% for code, name in table_type_choices %}
+                                    <option value="{{ code }}">{{ name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label class="form-label font-weight-bold">Nhóm mã <span class="text-danger">*</span></label>
+                                <input type="text" name="version" class="form-control" placeholder="VD: ver1" required>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label class="form-label font-weight-bold">Tên bảng</label>
+                                <input type="text" name="name" class="form-control" placeholder="VD: Bảng ZV chính">
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label class="form-label font-weight-bold">Bắt đầu hiệu lực <span class="text-danger">*</span></label>
+                                <input type="date" name="valid_from" class="form-control" required>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label class="form-label font-weight-bold">Kết thúc hiệu lực <span class="text-danger">*</span></label>
+                                <input type="date" name="valid_to" class="form-control" required>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label class="form-label font-weight-bold">File CSV</label>
+                                <input type="file" name="file" class="form-control" accept=".csv,.txt">
+                                <small class="text-muted">Format: X,Y,Z hoặc X,Z</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus mr-1"></i>Thêm bảng
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+{% endblock content %}
+
+{% block javascripts %}
+{% load static %}
+<script src="{% static 'assets/js/interpolation-list.js' %}"></script>
+{% endblock javascripts %}

@@ -1,0 +1,914 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Kế hoạch vận hành{% endblock %}
+
+{% block stylesheets %}
+<style>
+:root {
+    --op-blue:   #1d4ed8;
+    --op-blue-l: #eff6ff;
+    --op-green:  #059669;
+    --op-amber:  #d97706;
+    --op-red:    #dc2626;
+    --op-border: #e2e8f0;
+    --op-muted:  #64748b;
+    --op-panel:  #ffffff;
+    --op-bg:     #f8fafc;
+}
+
+/* ── Layout ───────────────────────────────── */
+.op-grid {
+    display: grid;
+    grid-template-columns: 7fr 3fr;
+    gap: 1.25rem;
+    align-items: stretch;
+}
+@media (max-width: 1100px) {
+    .op-grid { grid-template-columns: 1fr; }
+}
+
+/* Card khuyến nghị bên phải */
+.rec-card { height: 100%; }
+.rec-row {
+    padding: .3rem .5rem;
+    border: 1px solid var(--op-border);
+    border-radius: 6px;
+    margin-bottom: .35rem;
+    background: #f8fafc;
+    font-size: .78rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.rec-row-label { font-size:.68rem; color:var(--op-muted); font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+.rec-row-val { font-size:.88rem; font-weight:700; color:#0f172a; }
+.rec-row-unit { font-size:.72rem; color:var(--op-muted); }
+.rec-badge { display:inline-flex; align-items:center; gap:.3rem; font-size:.75rem; font-weight:600; padding:.2rem .6rem; border-radius:50px; background:#dcfce7; color:#15803d; }
+.rec-schedule-list { display:flex; flex-direction:column; gap:.3rem; }
+.rec-history-list { display:flex; flex-direction:column; gap:.35rem; max-height:120px; overflow-y:auto; }
+.rec-hist-item { display:flex; align-items:flex-start; gap:.4rem; }
+.rec-hist-dot { flex-shrink:0; width:7px; height:7px; border-radius:50%; margin-top:.28rem; }
+
+/* Đồ thị mô phỏng */
+.sim-chart-wrap {
+    background: var(--op-panel);
+    border: 1px solid var(--op-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-top: 1.25rem;
+    box-shadow: 0 1px 4px rgba(15,23,42,.06);
+}
+.sim-chart-empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 220px; color: var(--op-muted); gap: .75rem;
+}
+.sim-chart-empty i { font-size: 2.5rem; opacity: .3; }
+
+.op-card {
+    background: var(--op-panel);
+    border: 1px solid var(--op-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 4px rgba(15,23,42,.06);
+}
+
+/* ── Section label ───────────────────────── */
+.op-section-label {
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--op-muted);
+    margin-bottom: .35rem;
+}
+
+/* ── Field group ─────────────────────────── */
+.op-field-row {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.1rem;
+    align-items: flex-start;
+}
+.op-field-row .op-field { flex: 1; }
+.op-field label {
+    display: block;
+    font-size: .8rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: .3rem;
+}
+.op-field select,
+.op-field input[type="text"],
+.op-field input[type="number"],
+.op-field input[type="datetime-local"],
+.op-field textarea {
+    width: 100%;
+    padding: .45rem .75rem;
+    border: 1px solid var(--op-border);
+    border-radius: 8px;
+    font-size: .875rem;
+    color: #0f172a;
+    background: #fff;
+    transition: border-color .15s;
+    outline: none;
+}
+.op-field select:focus,
+.op-field input:focus,
+.op-field textarea:focus {
+    border-color: var(--op-blue);
+    box-shadow: 0 0 0 3px rgba(29,78,216,.1);
+}
+.op-field small { font-size: .75rem; color: var(--op-muted); }
+
+/* ── Inflow manual value ─────────────────── */
+#inflow-manual-wrap {
+    margin-top: .5rem;
+    padding: .75rem;
+    background: var(--op-blue-l);
+    border-radius: 8px;
+    border: 1px solid #bfdbfe;
+}
+
+/* ── Schedule table ──────────────────────── */
+.schedule-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--op-border);
+}
+
+#schedule-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 550px;
+}
+
+#schedule-table thead th {
+    padding: .55rem .75rem;
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--op-muted);
+    background: var(--op-bg);
+    border-bottom: 1px solid var(--op-border);
+    white-space: nowrap;
+}
+
+#schedule-table tbody td {
+    padding: .45rem .6rem;
+    border-bottom: 1px solid var(--op-border);
+    vertical-align: middle;
+}
+
+#schedule-table tbody tr:last-child td { border-bottom: none; }
+
+#schedule-table tbody tr:hover { background: #f8fafc; }
+
+/* Sticky: 2 cột giờ cố định bên trái, cột xóa cố định bên phải */
+#schedule-table th:nth-child(1), #schedule-table td:nth-child(1) {
+    position: sticky; left: 0; z-index: 2;
+    background: var(--op-bg);
+}
+#schedule-table tbody td:nth-child(1) { background: #fff; }
+#schedule-table tbody tr:hover td:nth-child(1) { background: #f8fafc; }
+
+#schedule-table th:nth-child(2), #schedule-table td:nth-child(2) {
+    position: sticky; left: 144px; z-index: 2;
+    background: var(--op-bg);
+    border-right: 1px solid #cbd5e1;
+}
+#schedule-table tbody td:nth-child(2) { background: #fff; border-right: 1px solid #cbd5e1; }
+#schedule-table tbody tr:hover td:nth-child(2) { background: #f8fafc; }
+
+#schedule-table th:last-child, #schedule-table td:last-child {
+    position: sticky; right: 0; z-index: 2;
+    background: var(--op-bg);
+    border-left: 1px solid #cbd5e1;
+}
+#schedule-table tbody td:last-child { background: #fff; border-left: 1px solid #cbd5e1; }
+#schedule-table tbody tr:hover td:last-child { background: #f8fafc; }
+
+.sched-time-input {
+    width: 78px;
+    padding: .38rem .5rem;
+    border: 1px solid var(--op-border);
+    border-radius: 6px;
+    font-size: .9rem;
+    font-family: 'Courier New', monospace;
+    text-align: center;
+    letter-spacing: .05em;
+}
+.sched-time-input:focus {
+    outline: none;
+    border-color: var(--op-blue);
+    box-shadow: 0 0 0 2px rgba(29,78,216,.1);
+}
+
+.sched-p-input {
+    width: 80px;
+    padding: .35rem .4rem;
+    border: 1px solid var(--op-border);
+    border-radius: 6px;
+    font-size: .85rem;
+    text-align: right;
+}
+.sched-p-input:focus {
+    outline: none;
+    border-color: var(--op-blue);
+    box-shadow: 0 0 0 2px rgba(29,78,216,.1);
+}
+.sched-p-input::placeholder { color: #cbd5e1; font-size:.8rem; }
+
+.sched-delete-btn {
+    background: none; border: none; padding: .2rem .4rem;
+    color: #94a3b8; cursor: pointer; border-radius: 5px;
+    transition: color .15s, background .15s;
+}
+.sched-delete-btn:hover { color: var(--op-red); background: #fee2e2; }
+
+/* ── Add row btn ─────────────────────────── */
+.btn-add-row {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .4rem .9rem;
+    background: var(--op-blue-l);
+    color: var(--op-blue);
+    border: 1.5px dashed #93c5fd;
+    border-radius: 7px;
+    font-size: .82rem; font-weight: 600;
+    cursor: pointer; transition: all .15s;
+}
+.btn-add-row:hover { background: #dbeafe; border-color: var(--op-blue); }
+
+/* ── Status badge ────────────────────────── */
+.plan-badge {
+    display: inline-flex; align-items: center; gap: .3rem;
+    font-size: .75rem; font-weight: 600; padding: .2rem .6rem;
+    border-radius: 50px;
+}
+.plan-badge.draft    { background: #f1f5f9; color: #475569; }
+.plan-badge.active   { background: #dcfce7; color: #15803d; }
+.plan-badge.expired  { background: #f1f5f9; color: #94a3b8; }
+
+/* ── Bottom action bar ───────────────────── */
+.op-action-bar {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--op-border);
+    margin-top: 1.25rem;
+}
+.op-action-bar .time-row {
+    display: flex; gap: .75rem; margin-bottom: .85rem;
+}
+.op-action-bar .time-row .tf { flex: 1; }
+.op-action-bar .time-row .tf label { font-size:.75rem; font-weight:600; color:#374151; display:block; margin-bottom:.3rem; }
+.op-action-bar .time-row input {
+    width: 100%;
+    padding: .45rem .75rem;
+    border: 1px solid var(--op-border);
+    border-radius: 8px;
+    font-size: .875rem;
+    outline: none;
+}
+.op-action-bar .time-row input:focus {
+    border-color: var(--op-blue);
+    box-shadow: 0 0 0 3px rgba(29,78,216,.1);
+}
+.op-action-bar .btn-row {
+    display: flex; gap: .65rem; flex-wrap: wrap;
+}
+.op-action-bar .btn-row button {
+    flex: 1;
+}
+
+.btn-save-draft {
+    padding: .45rem 1rem;
+    background: #fff;
+    border: 1.5px solid var(--op-border);
+    border-radius: 8px;
+    font-size: .82rem; font-weight: 600; color: #374151;
+    cursor: pointer; transition: all .15s;
+    white-space: nowrap; text-align:center;
+}
+.btn-save-draft:hover { border-color: #94a3b8; background: #f8fafc; }
+
+.btn-apply {
+    padding: .45rem 1rem;
+    background: var(--op-blue);
+    border: none;
+    border-radius: 8px;
+    font-size: .82rem; font-weight: 700; color: #fff;
+    cursor: pointer; transition: background .15s;
+    white-space: nowrap; text-align:center;
+}
+.btn-apply:hover { background: #1e40af; }
+
+.btn-simulate {
+    padding: .45rem 1rem;
+    background: #fff;
+    border: 1.5px solid #06b6d4;
+    border-radius: 8px;
+    font-size: .82rem; font-weight: 600; color: #0891b2;
+    cursor: pointer; transition: all .15s;
+    white-space: nowrap; text-align:center;
+}
+.btn-simulate:hover { background: #ecfeff; }
+
+.btn-reset {
+    padding: .45rem 1rem;
+    background: #fff;
+    border: 1.5px solid #f87171;
+    border-radius: 8px;
+    font-size: .82rem; font-weight: 600; color: var(--op-red);
+    cursor: pointer; transition: all .15s;
+    white-space: nowrap; text-align:center;
+}
+.btn-reset:hover { background: #fff5f5; }
+
+.btn-dashboard {
+    padding: .45rem 1rem;
+    background: #fff;
+    border: 1.5px solid #a78bfa;
+    border-radius: 8px;
+    font-size: .82rem; font-weight: 600; color: #7c3aed;
+    cursor: pointer; transition: all .15s;
+    white-space: nowrap; text-align:center;
+}
+.btn-dashboard:hover { background: #f5f3ff; }
+
+/* ── History list ────────────────────────── */
+.history-item {
+    padding: .75rem;
+    border: 1px solid var(--op-border);
+    border-radius: 8px;
+    margin-bottom: .6rem;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+}
+.history-item:hover { border-color: #93c5fd; background: var(--op-blue-l); }
+.history-item.is-active { border-color: var(--op-green); background: #f0fdf4; }
+.history-item .hi-date { font-size: .78rem; color: var(--op-muted); }
+.history-item .hi-scenario { font-size: .82rem; font-weight: 600; color: #0f172a; }
+
+/* ── Toast ───────────────────────────────── */
+.op-toast {
+    position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999;
+    padding: .75rem 1.25rem;
+    border-radius: 10px;
+    font-size: .875rem; font-weight: 600;
+    box-shadow: 0 4px 20px rgba(0,0,0,.15);
+    display: none; align-items: center; gap: .5rem;
+    animation: slideUp .25s ease;
+    max-width: 360px;
+}
+.op-toast.success { background: #059669; color: #fff; }
+.op-toast.error   { background: var(--op-red); color: #fff; }
+.op-toast.info    { background: #0891b2; color: #fff; }
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Spinner ─────────────────────────────── */
+.op-spinner { display:none; }
+.op-spinner.show { display:inline-block; }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+<main class="content">
+    {% include 'includes/navigation.html' %}
+
+    <div class="py-4">
+        <!-- Header -->
+        <div class="mb-4">
+            <h2 class="h4 mb-0 mt-2">
+                <i class="fas fa-water mr-2 text-primary"></i>Kế hoạch vận hành hồ chứa
+            </h2>
+        </div>
+
+        <div class="op-grid">
+            <!-- ══ Cột chính: Form ══════════════════════════════════ -->
+            <div>
+                <div class="op-card">
+
+                    <!-- Row 1: Kịch bản + Thời gian tính toán -->
+                    <div class="op-field-row">
+                        <div class="op-field">
+                            <label>
+                                <i class="fas fa-sitemap mr-1 text-primary"></i>
+                                Kịch bản vận hành
+                            </label>
+                            <select id="scenario_type" name="scenario_type">
+                                {% for val, lbl in scenario_choices %}
+                                <option value="{{ val }}" {% if editing_plan and editing_plan.scenario_type == val %}selected{% endif %}>{{ lbl }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="op-field" style="max-width:200px;">
+                            <label>
+                                <i class="fas fa-sync-alt mr-1 text-warning"></i>
+                                Thời gian tính toán lại
+                            </label>
+                            <select id="recalc_hours" name="recalc_hours"
+                                    title="Sau khoảng thời gian này, hệ thống lấy Z hồ thực tế để hiệu chỉnh dự báo">
+                                {% for val, lbl in recalc_choices %}
+                                <option value="{{ val }}" {% if editing_plan and editing_plan.recalc_hours == val %}selected{% endif %}>{{ lbl }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Lượng nước về hồ -->
+                    <!-- Row 2+3: 3 cột trên 1 hàng -->
+                    <div class="op-field-row" style="gap:1rem;align-items:flex-end;">
+
+                        <!-- Cột 1: Chế độ Q vào -->
+                        <div class="op-field" style="flex:2;min-width:0;">
+                            <label>
+                                <i class="fas fa-tint mr-1 text-info"></i>
+                                Lượng nước về hồ
+                            </label>
+                            <select id="inflow_mode" name="inflow_mode">
+                                {% for val, lbl in inflow_choices %}
+                                <option value="{{ val }}" {% if editing_plan and editing_plan.inflow_mode == val %}selected{% endif %}>{{ lbl }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Cột 2: Giá trị Q vào (luôn hiện, khóa khi forecast) -->
+                        <div class="op-field" style="flex:1;min-width:0;">
+                            <label>Q vào (m³/s)</label>
+                            <div style="display:flex;align-items:center;gap:0;">
+                                <input type="number" id="inflow_manual_m3s" name="inflow_manual_m3s"
+                                       step="0.001" min="0" placeholder="—"
+                                       value="{{ editing_plan.inflow_manual_m3s|default:'' }}"
+                                       style="flex:1;min-width:0;border-radius:8px 0 0 8px;border-right:none;text-align:right;">
+                                <span style="padding:.45rem .6rem;background:#f8fafc;border:1px solid var(--op-border);border-left:none;border-radius:0 8px 8px 0;font-size:.82rem;color:var(--op-muted);white-space:nowrap;">m³/s</span>
+                            </div>
+                        </div>
+
+                        <!-- Cột 3: Lịch chạy máy -->
+                        <div class="op-field" style="flex:2;min-width:0;">
+                            <label>
+                                <i class="fas fa-calendar-alt mr-1 text-success"></i>
+                                Lịch chạy máy
+                            </label>
+                            <select id="schedule_mode" name="schedule_mode">
+                                {% for val, lbl in schedule_choices %}
+                                <option value="{{ val }}" {% if editing_plan and editing_plan.schedule_mode == val %}selected{% endif %}>{{ lbl }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <!-- ── Schedule Table ───────────────────────────── -->
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="op-section-label mb-0">Lịch chạy máy</div>
+                        <button type="button" class="btn-add-row" id="btn-add-row">
+                            <i class="fas fa-plus"></i> Thêm dòng
+                        </button>
+                    </div>
+
+                    <div class="schedule-wrap mb-3" style="max-height:calc(5 * 44px + 42px);overflow-y:auto;">
+                        <table id="schedule-table">
+                            <thead>
+                                <tr>
+                                    <th>Giờ bắt đầu</th>
+                                    <th>Giờ kết thúc</th>
+                                    {% for t in turbines %}
+                                    <th class="text-center">P_{{ t.code|slice:"3:" }} (MW)</th>
+                                    {% endfor %}
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="schedule-tbody">
+                                <!-- rows injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p class="text-muted" id="empty-schedule-hint" style="font-size:.8rem;display:none;">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Chưa có dòng lịch. Nhấn <strong>+ Thêm dòng</strong> để bắt đầu.
+                    </p>
+
+                    <!-- ── Bottom action bar ────────────────────────── -->
+                    <div class="op-action-bar">
+                        <input type="hidden" id="plan_id" value="{{ editing_plan.pk|default:'' }}">
+
+                        <!-- Hàng 1: Thời gian -->
+                        <div class="time-row">
+                            <div class="tf">
+                                <label><i class="fas fa-calendar-check mr-1 text-primary"></i>Thời gian bắt đầu áp dụng</label>
+                                <input type="datetime-local" id="apply_from" name="apply_from"
+                                       value="{% if editing_plan %}{{ editing_plan.apply_from|date:'Y-m-d' }}T{{ editing_plan.apply_from|date:'H:i' }}{% endif %}">
+                            </div>
+                            <div class="tf">
+                                <label><i class="fas fa-calendar-times mr-1 text-muted"></i>Thời gian kết thúc <span class="text-muted" style="font-weight:400;">(tùy chọn)</span></label>
+                                <input type="datetime-local" id="apply_until" name="apply_until">
+                            </div>
+                        </div>
+
+                        <!-- Hàng 2: Nút -->
+                        <div class="btn-row">
+                            <button type="button" class="btn-apply" id="btn-apply">
+                                <span class="op-spinner fas fa-circle-notch fa-spin mr-1" id="spinner-apply"></span>
+                                <i class="fas fa-check mr-1"></i> Áp dụng
+                            </button>
+                            <button type="button" class="btn-simulate" id="btn-simulate">
+                                <i class="fas fa-play-circle mr-1"></i> Chạy mô phỏng
+                            </button>
+
+                            <button type="button" class="btn-dashboard" id="btn-dashboard">
+                                <i class="fas fa-upload mr-1"></i> Tải lên Dashboard
+                            </button>
+                            <button type="button" class="btn-reset" id="btn-reset-form">
+                                <i class="fas fa-undo mr-1"></i> Thiết lập lại
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+
+            <!-- ══ Cột phụ 3/10: Khuyến nghị ═══════════════════ -->
+            <div style="display:flex;flex-direction:column;gap:.75rem;height:100%;min-height:0;overflow:hidden;">
+
+                <!-- Card 1: Khuyến nghị hệ thống -->
+                <div class="op-card" style="flex:1;overflow-y:auto;min-height:0;padding:1rem;">
+                    <div class="op-section-label mb-2">
+                        <i class="fas fa-lightbulb mr-1 text-warning"></i>
+                        Khuyến nghị vận hành
+                    </div>
+
+                    <div class="rec-row">
+                        <div class="rec-row-label">Mực nước hiện tại</div>
+                        <div>
+                            <span class="rec-row-val" id="rec-z">—</span>
+                            <span class="rec-row-unit"> m</span>
+                        </div>
+                    </div>
+                    <div class="rec-row">
+                        <div class="rec-row-label">Mực nước dự báo</div>
+                        <div>
+                            <span class="rec-row-val" id="rec-z-forecast">—</span>
+                            <span class="rec-row-unit"> m</span>
+                        </div>
+                    </div>
+                    <div class="rec-row">
+                        <div class="rec-row-label">Q vào dự báo (SCS-CN)</div>
+                        <div>
+                            <span class="rec-row-val" id="rec-q">—</span>
+                            <span class="rec-row-unit"> m³/s</span>
+                        </div>
+                    </div>
+                    <div class="rec-row">
+                        <div class="rec-row-label">Công suất khuyến nghị</div>
+                        <div>
+                            <span class="rec-row-val" id="rec-p">—</span>
+                            <span class="rec-row-unit"> MW</span>
+                        </div>
+                    </div>
+
+                    <hr style="margin:.75rem 0;border-color:var(--op-border);">
+
+                    <div class="rec-row-label mb-1">Lịch phát / dừng tổ máy</div>
+                    <div class="rec-schedule-list" id="rec-schedule-list">
+                        <div style="font-size:.78rem;color:var(--op-muted);font-style:italic;">Chưa có khuyến nghị</div>
+                    </div>
+
+                    <hr style="margin:.75rem 0;border-color:var(--op-border);">
+
+                    <div class="rec-row-label mb-1">Trạng thái kế hoạch</div>
+                    {% if editing_plan %}
+                    <div class="mb-1">
+                        <span class="plan-badge {{ editing_plan.status }}" id="status-badge">
+                            <span class="fas fa-circle" style="font-size:.5rem;"></span>
+                            {{ editing_plan.get_status_display }}
+                        </span>
+                    </div>
+                    <div style="font-size:.75rem;color:var(--op-muted);">
+                        <i class="fas fa-clock mr-1"></i>{{ editing_plan.updated_at|date:"d/m/Y H:i" }}
+                    </div>
+                    {% if editing_plan.created_by %}
+                    <div style="font-size:.75rem;color:var(--op-muted);margin-top:.2rem;">
+                        <i class="fas fa-user mr-1"></i>{{ editing_plan.created_by.username }}
+                    </div>
+                    {% endif %}
+                    {% else %}
+                    <div style="font-size:.8rem;color:var(--op-muted);">Chưa có kế hoạch nào.</div>
+                    {% endif %}
+                </div>
+
+                <!-- Card 2: Lịch sử khuyến nghị & thao tác -->
+                <div class="op-card" style="flex:1;overflow-y:auto;min-height:0;padding:1rem;">
+                    <div class="op-section-label mb-2">
+                        <i class="fas fa-history mr-1 text-secondary"></i>
+                        Lịch sử vận hành
+                    </div>
+
+                    <div class="rec-row-label mb-1">Khuyến nghị đã đưa ra</div>
+                    <div class="rec-history-list" id="rec-history-rec">
+                        <div class="rec-hist-item">
+                            <span class="rec-hist-dot" style="background:#f59e0b;"></span>
+                            <span style="font-size:.75rem;color:var(--op-muted);font-style:italic;">Chưa có dữ liệu</span>
+                        </div>
+                    </div>
+
+                    <hr style="margin:.75rem 0;border-color:var(--op-border);">
+
+                    <div class="rec-row-label mb-1">Thao tác đã thực hiện</div>
+                    <div class="rec-history-list" id="rec-history-ops">
+                        <div class="rec-hist-item">
+                            <span class="rec-hist-dot" style="background:#6366f1;"></span>
+                            <span style="font-size:.75rem;color:var(--op-muted);font-style:italic;">Chưa có dữ liệu</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ══ Hàng 2: Đồ thị mô phỏng ══════════════════════════ -->
+        <div class="sim-chart-wrap">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <div class="op-section-label mb-0">Đồ thị mô phỏng</div>
+                    <small class="text-muted">Kết quả dự báo mực nước, lưu lượng và công suất phát điện theo thời gian</small>
+                </div>
+                <div style="display:flex;gap:.5rem;">
+                    <button class="btn-save-draft" style="font-size:.78rem;padding:.3rem .7rem;" id="btn-export-chart">
+                        <i class="fas fa-download mr-1"></i>Xuất CSV
+                    </button>
+                </div>
+            </div>
+            <div class="sim-chart-empty" id="sim-chart-placeholder">
+                <i class="fas fa-chart-area"></i>
+                <div style="font-size:.875rem;font-weight:600;">Chưa có dữ liệu mô phỏng</div>
+                <div style="font-size:.8rem;">Nhấn <strong>Chạy mô phỏng</strong> để tạo biểu đồ dự báo</div>
+            </div>
+            <canvas id="sim-chart" style="display:none;width:100%;height:260px;"></canvas>
+        </div>
+    </div><!-- /py-4 -->
+</main>
+
+<!-- Toast -->
+<div class="op-toast" id="op-toast"></div>
+
+<script>
+// ─── Dữ liệu từ Django ────────────────────────────────────
+const TURBINES = {{ turbines_json|safe }};
+const INIT_SCHEDULE = {{ schedule_json|safe }};
+const CSRF = '{{ csrf_token }}';
+
+// ─── State ────────────────────────────────────────────────
+let scheduleRows = [];  // [{time_start, time_end, units:{turbine_id: p_mw_str}}]
+
+// ─── Init ─────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    const inflowSel   = document.getElementById('inflow_mode');
+    const inflowInput = document.getElementById('inflow_manual_m3s');
+
+    function syncInflow() {
+        const isManual = inflowSel.value === 'manual';
+        inflowInput.disabled = !isManual;
+        inflowInput.style.background = isManual ? '' : '#f1f5f9';
+        inflowInput.style.color = isManual ? '' : '#94a3b8';
+        if (!isManual) inflowInput.value = '';
+    }
+
+    inflowSel.addEventListener('change', syncInflow);
+    syncInflow(); // áp dụng ngay khi trang load
+
+    // Load initial schedule
+    scheduleRows = JSON.parse(JSON.stringify(INIT_SCHEDULE));
+    renderTable();
+
+    document.getElementById('btn-add-row').addEventListener('click', addRow);
+    document.getElementById('btn-apply').addEventListener('click', () => submitPlan('apply'));
+    document.getElementById('btn-simulate').addEventListener('click', () => {
+        showToast('Tính năng mô phỏng đang phát triển…', 'info');
+    });
+    document.getElementById('btn-dashboard').addEventListener('click', () => {
+        showToast('Tính năng tải lên Dashboard đang phát triển…', 'info');
+    });
+    document.getElementById('btn-reset-form').addEventListener('click', () => {
+        if (!confirm('Xóa toàn bộ lịch và đặt lại form?')) return;
+        scheduleRows = [];
+        renderTable();
+        document.getElementById('scenario_type').selectedIndex = 0;
+        document.getElementById('recalc_hours').selectedIndex = 0;
+        document.getElementById('inflow_mode').selectedIndex = 0;
+        document.getElementById('inflow_manual_m3s').value = '';
+        document.getElementById('schedule_mode').selectedIndex = 0;
+        document.getElementById('apply_from').value = '';
+        document.getElementById('apply_until').value = '';
+        document.getElementById('plan_note').value = '';
+        document.getElementById('plan_id').value = '';
+        syncInflow();
+    });
+});
+
+// ─── Table render ─────────────────────────────────────────
+function renderTable() {
+    const tbody = document.getElementById('schedule-tbody');
+    const hint  = document.getElementById('empty-schedule-hint');
+    tbody.innerHTML = '';
+
+    if (scheduleRows.length === 0) {
+        hint.style.display = '';
+        return;
+    }
+    hint.style.display = 'none';
+
+    scheduleRows.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+
+        // time_start
+        tr.appendChild(makeTimeCell(idx, 'time_start', row.time_start));
+        // time_end
+        tr.appendChild(makeTimeCell(idx, 'time_end', row.time_end));
+
+        // Turbine P inputs
+        TURBINES.forEach(t => {
+            const td = document.createElement('td');
+            td.style.textAlign = 'center';
+            const inp = document.createElement('input');
+            inp.type = 'number';
+            inp.step = '0.01';
+            inp.min = '0';
+            inp.max = '20';
+            inp.className = 'sched-p-input';
+            inp.placeholder = '—';
+            const tKey = String(t.id);
+            inp.value = (row.units && row.units[tKey] !== undefined) ? row.units[tKey] : '';
+            inp.addEventListener('change', e => {
+                scheduleRows[idx].units = scheduleRows[idx].units || {};
+                scheduleRows[idx].units[tKey] = e.target.value;
+            });
+            td.appendChild(inp);
+            tr.appendChild(td);
+        });
+
+        // Delete
+        const tdDel = document.createElement('td');
+        tdDel.style.width = '36px';
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'sched-delete-btn';
+        delBtn.innerHTML = '<i class="fas fa-times"></i>';
+        delBtn.addEventListener('click', () => { scheduleRows.splice(idx, 1); renderTable(); });
+        tdDel.appendChild(delBtn);
+        tr.appendChild(tdDel);
+
+        tbody.appendChild(tr);
+    });
+}
+
+function makeTimeCell(rowIdx, field, value) {
+    const td = document.createElement('td');
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'sched-time-input';
+    inp.maxLength = 5;
+    inp.placeholder = 'HH:MM';
+    inp.value = value || '00:00';
+
+    // Auto-insert colon after 2 digits
+    inp.addEventListener('input', e => {
+        let v = e.target.value.replace(/[^0-9:]/g, '');
+        if (v.length === 2 && !v.includes(':')) v += ':';
+        if (v.length > 5) v = v.slice(0, 5);
+        e.target.value = v;
+    });
+
+    // Validate & normalise on blur
+    inp.addEventListener('blur', e => {
+        const m = e.target.value.match(/^(\d{1,2}):(\d{2})$/);
+        if (m) {
+            let h = parseInt(m[1]), mi = parseInt(m[2]);
+            if (h > 23) h = 23;
+            if (mi > 59) mi = 59;
+            e.target.value = String(h).padStart(2,'0') + ':' + String(mi).padStart(2,'0');
+        } else {
+            e.target.value = '00:00';
+        }
+        scheduleRows[rowIdx][field] = e.target.value;
+    });
+
+    inp.addEventListener('change', e => { scheduleRows[rowIdx][field] = e.target.value; });
+    td.appendChild(inp);
+    return td;
+}
+
+function addRow() {
+    // Gợi ý giờ bắt đầu = giờ kết thúc dòng cuối (hoặc 00:00)
+    let defaultStart = '00:00';
+    if (scheduleRows.length > 0) {
+        defaultStart = scheduleRows[scheduleRows.length - 1].time_end || '00:00';
+    }
+    scheduleRows.push({
+        time_start: defaultStart,
+        time_end: defaultStart,
+        units: {}
+    });
+    renderTable();
+    // Scroll table to bottom
+    const wrap = document.querySelector('.schedule-wrap');
+    if (wrap) wrap.scrollTop = wrap.scrollHeight;
+}
+
+// ─── Submit ───────────────────────────────────────────────
+function buildPayload(action) {
+    return {
+        plan_id:           document.getElementById('plan_id').value || null,
+        action:            action,
+        scenario_type:     document.getElementById('scenario_type').value,
+        recalc_hours:      parseInt(document.getElementById('recalc_hours').value),
+        inflow_mode:       document.getElementById('inflow_mode').value,
+        inflow_manual_m3s: document.getElementById('inflow_manual_m3s')?.value || '',
+        schedule_mode:     document.getElementById('schedule_mode').value,
+        apply_from:        document.getElementById('apply_from').value,
+        note:              document.getElementById('plan_note').value,
+        schedule:          scheduleRows.map(r => ({
+            time_start: r.time_start,
+            time_end:   r.time_end,
+            units:      r.units || {},
+        })),
+    };
+}
+
+async function submitPlan(action) {
+    const spinnerId = action === 'apply' ? 'spinner-apply' : 'spinner-draft';
+    const spinner = document.getElementById(spinnerId);
+    spinner.classList.add('show');
+
+    try {
+        const res = await fetch('{% url "operation-plan-save" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': CSRF,
+            },
+            body: JSON.stringify(buildPayload(action)),
+        });
+        const data = await res.json();
+        if (data.ok) {
+            document.getElementById('plan_id').value = data.plan_id;
+            // Update badge
+            const badge = document.getElementById('status-badge');
+            if (badge) {
+                badge.className = `plan-badge ${data.status}`;
+                badge.innerHTML = `<span class="fas fa-circle" style="font-size:.5rem;"></span> ${data.status_display}`;
+            }
+            showToast(action === 'apply' ? '✓ Đã áp dụng kế hoạch' : '✓ Đã lưu nháp', 'success');
+            setTimeout(() => location.reload(), 800);
+        } else {
+            showToast(data.error || 'Lỗi không xác định', 'error');
+        }
+    } catch (e) {
+        showToast('Lỗi kết nối máy chủ', 'error');
+    } finally {
+        spinner.classList.remove('show');
+    }
+}
+
+// ─── Load plan from history ────────────────────────────────
+function loadPlan(planId) {
+    if (!confirm('Tải kế hoạch này vào form? Dữ liệu hiện tại sẽ bị thay thế.')) return;
+    window.location.href = `?edit=${planId}`;
+}
+
+// ─── Delete plan ───────────────────────────────────────────
+async function deletePlan(event, pk) {
+    event.stopPropagation();
+    if (!confirm('Xóa kế hoạch này?')) return;
+    try {
+        const res = await fetch(`/operation-plan/${pk}/delete/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': CSRF },
+        });
+        const data = await res.json();
+        if (data.ok) {
+            showToast('Đã xóa', 'success');
+            setTimeout(() => location.reload(), 600);
+        } else {
+            showToast(data.error || 'Không thể xóa', 'error');
+        }
+    } catch (e) {
+        showToast('Lỗi kết nối', 'error');
+    }
+}
+
+// ─── Toast ────────────────────────────────────────────────
+function showToast(msg, type = 'success') {
+    const toast = document.getElementById('op-toast');
+    toast.textContent = msg;
+    toast.className = `op-toast ${type}`;
+    toast.style.display = 'flex';
+    setTimeout(() => { toast.style.display = 'none'; }, 3000);
+}
+</script>
+{% endblock content %}

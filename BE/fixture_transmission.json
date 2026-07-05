@@ -1,0 +1,297 @@
+[
+{
+  "model": "station.datatransmission",
+  "pk": 8,
+  "fields": {
+    "station": 19,
+    "name": "Thủy điện Nậm Xây Luông 3",
+    "receiver_type": "CUC_TNN",
+    "province_code": "LCa",
+    "plant_symbol": "THUYDIENNAMXAYLUONG3",
+    "endpoint_url": "https://gstnn.monre.gov.vn:8443/input/TNN_REST_INPUT?DATA=",
+    "username": "thuydiennamxayluong3",
+    "password": "HIN1cXz6Tm",
+    "interval_minutes": 15,
+    "delay_minutes": 0,
+    "is_active": true,
+    "last_transmission_at": "2026-05-25T06:00:00.124Z",
+    "last_transmission_status": true,
+    "created_at": "2026-05-20T06:56:40.213Z",
+    "updated_at": "2026-05-25T05:55:04.488Z"
+  }
+},
+{
+  "model": "station.datatransmission",
+  "pk": 9,
+  "fields": {
+    "station": 19,
+    "name": "Thủy điện Nậm Xây Luông 3",
+    "receiver_type": "BO_CONG_THUONG",
+    "province_code": "LCa",
+    "plant_symbol": "THUYDIENNAMXAYLUONG3",
+    "endpoint_url": "https://thuydienvietnam.vn/jaxrs/api/savequantrac",
+    "username": "ctyhathanh",
+    "password": "abcd@1234",
+    "interval_minutes": 60,
+    "delay_minutes": 0,
+    "is_active": true,
+    "last_transmission_at": "2026-05-25T03:00:00.324Z",
+    "last_transmission_status": false,
+    "created_at": "2026-05-25T02:34:27.436Z",
+    "updated_at": "2026-05-25T04:38:43.387Z"
+  }
+},
+{
+  "model": "station.datatransmissionfactor",
+  "pk": 9,
+  "fields": {
+    "transmission": 8,
+    "factor_type": "",
+    "calculated_value": 15,
+    "station_sensor": null,
+    "data_type": "instant",
+    "status": "live",
+    "symbol": "DCTT",
+    "symbol_type": "LUULUONG",
+    "sub_symbol": "",
+    "unit": "m³/s",
+    "data_format": "calculation",
+    "transmission_objects": [
+      "XTT"
+    ],
+    "longitude": null,
+    "latitude": null,
+    "last_connected_at": "2026-05-25T06:00:00.021Z"
+  }
+},
+{
+  "model": "station.datatransmissionfactor",
+  "pk": 15,
+  "fields": {
+    "transmission": 8,
+    "factor_type": "",
+    "calculated_value": 4,
+    "station_sensor": null,
+    "data_type": "instant",
+    "status": "live",
+    "symbol": "THUONGLUU",
+    "symbol_type": "MUCNUOC",
+    "sub_symbol": "",
+    "unit": "m",
+    "data_format": "calculation",
+    "transmission_objects": [
+      "HO_CHUA"
+    ],
+    "longitude": null,
+    "latitude": null,
+    "last_connected_at": "2026-05-25T06:00:00.021Z"
+  }
+},
+{
+  "model": "station.datatransmissionfactor",
+  "pk": 16,
+  "fields": {
+    "transmission": 8,
+    "factor_type": "",
+    "calculated_value": 11,
+    "station_sensor": null,
+    "data_type": "instant",
+    "status": "live",
+    "symbol": "QUATRAN",
+    "symbol_type": "LUULUONG",
+    "sub_symbol": "",
+    "unit": "m³/s",
+    "data_format": "calculation",
+    "transmission_objects": [
+      "TRAN_TU_DO"
+    ],
+    "longitude": null,
+    "latitude": null,
+    "last_connected_at": "2026-05-25T06:00:00.021Z"
+  }
+},
+{
+  "model": "station.datatransmissionfactor",
+  "pk": 17,
+  "fields": {
+    "transmission": 8,
+    "factor_type": "",
+    "calculated_value": 16,
+    "station_sensor": null,
+    "data_type": "instant",
+    "status": "live",
+    "symbol": "NHAMAY",
+    "symbol_type": "LUULUONG",
+    "sub_symbol": "",
+    "unit": "m³/s",
+    "data_format": "calculation",
+    "transmission_objects": [
+      "Q"
+    ],
+    "longitude": null,
+    "latitude": null,
+    "last_connected_at": "2026-05-25T06:00:00.021Z"
+  }
+},
+{
+  "model": "station.datatransmissionfactor",
+  "pk": 18,
+  "fields": {
+    "transmission": 9,
+    "factor_type": "",
+    "calculated_value": 4,
+    "station_sensor": null,
+    "data_type": "instant",
+    "status": "live",
+    "symbol": "MUCNUOCHO",
+    "symbol_type": "MUCNUOC",
+    "sub_symbol": "04f8ac69-70a3-443a-a603-3bc0d762aded",
+    "unit": "m",
+    "data_format": "observation",
+    "transmission_objects": [
+      "HO_CHUA"
+    ],
+    "longitude": null,
+    "latitude": null,
+    "last_connected_at": null
+  }
+},
+{
+  "model": "station.datatransmissionfactor",
+  "pk": 19,
+  "fields": {
+    "transmission": 9,
+    "factor_type": "",
+    "calculated_value": 5,
+    "station_sensor": null,
+    "data_type": "instant",
+    "status": "live",
+    "symbol": "DUNGTICH",
+    "symbol_type": "DUNGTICH",
+    "sub_symbol": "e5696c2d-b8b3-4c40-8246-55b7d2456721",
+    "unit": "triệu m³",
+    "data_format": "observation",
+    "transmission_objects": [
+      "HO_CHUA"
+    ],
+    "longitude": null,
+    "latitude": null,
+    "last_connected_at": null
+  }
+},
+{
+  "model": "station.datatransmissionfactor",
+  "pk": 20,
+  "fields": {
+    "transmission": 9,
+    "factor_type": "",
+    "calculated_value": 1,
+    "station_sensor": null,
+    "data_type": "instant",
+    "status": "live",
+    "symbol": "QDEN",
+    "symbol_type": "LUULUONGVAO",
+    "sub_symbol": "9f1b81c9-9f6c-446b-9d08-14fb32231868",
+    "unit": "m³/s",
+    "data_format": "observation",
+    "transmission_objects": [
+      "HO_CHUA"
+    ],
+    "longitude": null,
+    "latitude": null,
+    "last_connected_at": null
+  }
+},
+{
+  "model": "station.datatransmissionfactor",
+  "pk": 21,
+  "fields": {
+    "transmission": 9,
+    "factor_type": "",
+    "calculated_value": 11,
+    "station_sensor": null,
+    "data_type": "instant",
+    "status": "live",
+    "symbol": "LUULUONGTRANTUDO",
+    "symbol_type": "LUULUONG",
+    "sub_symbol": "8f8cc29e-2cc3-4d7f-9161-ea6ec0218b18",
+    "unit": "m³/s",
+    "data_format": "observation",
+    "transmission_objects": [
+      "TRAN_TU_DO"
+    ],
+    "longitude": null,
+    "latitude": null,
+    "last_connected_at": null
+  }
+},
+{
+  "model": "station.datatransmissionfactor",
+  "pk": 22,
+  "fields": {
+    "transmission": 9,
+    "factor_type": "",
+    "calculated_value": 16,
+    "station_sensor": null,
+    "data_type": "instant",
+    "status": "live",
+    "symbol": "LUULUONGTHUYDIEN",
+    "symbol_type": "LUULUONG",
+    "sub_symbol": "af58f54d-b39e-4b02-8f1b-ad40da4d258c",
+    "unit": "m³/s",
+    "data_format": "observation",
+    "transmission_objects": [
+      "Q"
+    ],
+    "longitude": null,
+    "latitude": null,
+    "last_connected_at": null
+  }
+},
+{
+  "model": "station.datatransmissionfactor",
+  "pk": 23,
+  "fields": {
+    "transmission": 9,
+    "factor_type": "",
+    "calculated_value": 15,
+    "station_sensor": null,
+    "data_type": "instant",
+    "status": "live",
+    "symbol": "LUULUONGDONGCHAYTOITHIEU",
+    "symbol_type": "LUULUONG",
+    "sub_symbol": "37d608ab-cb52-4576-bf84-6fc727d56a80",
+    "unit": "m³/s",
+    "data_format": "observation",
+    "transmission_objects": [
+      "XTT"
+    ],
+    "longitude": null,
+    "latitude": null,
+    "last_connected_at": null
+  }
+},
+{
+  "model": "station.datatransmissionfactor",
+  "pk": 24,
+  "fields": {
+    "transmission": 9,
+    "factor_type": "",
+    "calculated_value": 18,
+    "station_sensor": null,
+    "data_type": "instant",
+    "status": "live",
+    "symbol": "LUULUONGHADU",
+    "symbol_type": "LUULUONG",
+    "sub_symbol": "a36bdbf6-debe-4ddc-a4cd-53867213fdd5",
+    "unit": "m³/s",
+    "data_format": "observation",
+    "transmission_objects": [
+      "HA_LUU"
+    ],
+    "longitude": null,
+    "latitude": null,
+    "last_connected_at": null
+  }
+}
+]

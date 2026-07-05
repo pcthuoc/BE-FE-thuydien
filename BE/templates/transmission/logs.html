@@ -1,0 +1,230 @@
+{% extends "layouts/base.html" %}
+
+{% block title %} Log truyền dữ liệu {% endblock %}
+
+{% block stylesheets %}
+<style>
+    .log-success { background-color: rgba(40, 167, 69, 0.1); }
+    .log-error { background-color: rgba(220, 53, 69, 0.1); }
+    .log-pending { background-color: rgba(255, 193, 7, 0.1); }
+    .log-detail pre {
+        background: #f8f9fa;
+        padding: 10px;
+        border-radius: 4px;
+        max-height: 200px;
+        overflow: auto;
+        font-size: 0.75rem;
+    }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+<main class="content">
+    {% include 'includes/navigation.html' %}
+
+    <div class="py-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb breadcrumb-dark breadcrumb-transparent">
+                <li class="breadcrumb-item"><a href="/"><span class="fas fa-home"></span></a></li>
+                <li class="breadcrumb-item"><a href="#">Cấu hình</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'data-transmission' %}">Truyền dữ liệu</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Log</li>
+            </ol>
+        </nav>
+        
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center">
+            <h2 class="h4">Log truyền dữ liệu - {{ transmission.name }}</h2>
+            <a href="{% url 'data-transmission' %}" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-arrow-left mr-1"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <!-- Bộ lọc -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small">Từ ngày</label>
+                    <input type="datetime-local" name="from_date" class="form-control form-control-sm" value="{{ from_date }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Đến ngày</label>
+                    <input type="datetime-local" name="to_date" class="form-control form-control-sm" value="{{ to_date }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">Trạng thái</label>
+                    <select name="status" class="form-control form-control-sm">
+                        <option value="">Tất cả</option>
+                        <option value="success" {% if status_filter == 'success' %}selected{% endif %}>Thành công</option>
+                        <option value="error" {% if status_filter == 'error' %}selected{% endif %}>Lỗi</option>
+                        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Đang gửi</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                        <i class="fas fa-filter mr-1"></i> Lọc
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <a href="{% url 'data-transmission-logs' transmission.id %}" class="btn btn-outline-secondary btn-sm w-100">
+                        <i class="fas fa-undo mr-1"></i> Đặt lại
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Thống kê -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h3 class="mb-0">{{ stats.total|default:0 }}</h3>
+                    <small class="text-muted">Tổng số</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-success bg-opacity-10">
+                <div class="card-body text-center">
+                    <h3 class="mb-0 text-success">{{ stats.success|default:0 }}</h3>
+                    <small class="text-muted">Thành công</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-danger bg-opacity-10">
+                <div class="card-body text-center">
+                    <h3 class="mb-0 text-danger">{{ stats.error|default:0 }}</h3>
+                    <small class="text-muted">Lỗi</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-warning bg-opacity-10">
+                <div class="card-body text-center">
+                    <h3 class="mb-0 text-warning">{{ stats.pending|default:0 }}</h3>
+                    <small class="text-muted">Đang gửi</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách log -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-history mr-2"></i>Lịch sử truyền</h5>
+            <span class="badge bg-secondary">{{ logs.count }} bản ghi</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th style="width: 15%;">Thời gian</th>
+                            <th style="width: 15%;">Yếu tố</th>
+                            <th style="width: 10%;">Giá trị</th>
+                            <th style="width: 10%;">Trạng thái</th>
+                            <th style="width: 35%;">Chi tiết</th>
+                            <th style="width: 15%;">Thời gian gửi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr class="log-{{ log.status }}">
+                            <td>
+                                <strong>{{ log.data_timestamp|date:"d/m/Y" }}</strong><br>
+                                <small class="text-muted">{{ log.data_timestamp|date:"H:i:s" }}</small>
+                            </td>
+                            <td>
+                                {% if log.factor %}
+                                {{ log.factor.get_factor_type_display }}
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if log.value is not None %}
+                                <strong>{{ log.value|floatformat:2 }}</strong>
+                                {% else %}
+                                <span class="text-muted">N/A</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if log.status == 'success' %}
+                                <span class="badge bg-success"><i class="fas fa-check mr-1"></i>OK</span>
+                                {% elif log.status == 'error' %}
+                                <span class="badge bg-danger"><i class="fas fa-times mr-1"></i>Lỗi</span>
+                                {% else %}
+                                <span class="badge bg-warning"><i class="fas fa-spinner fa-spin mr-1"></i>Đang gửi</span>
+                                {% endif %}
+                            </td>
+                            <td class="log-detail">
+                                {% if log.error_message %}
+                                <span class="text-danger small">{{ log.error_message|truncatechars:80 }}</span>
+                                {% elif log.response_data %}
+                                <button class="btn btn-sm btn-outline-secondary" type="button" data-toggle="collapse" data-target="#response{{ log.id }}">
+                                    <i class="fas fa-code mr-1"></i>Xem phản hồi
+                                </button>
+                                <div class="collapse mt-2" id="response{{ log.id }}">
+                                    <pre>{{ log.response_data }}</pre>
+                                </div>
+                                {% else %}
+                                <span class="text-muted small">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small class="text-muted">{{ log.created_at|date:"d/m H:i:s" }}</small>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3 d-block"></i>
+                                <h5 class="text-muted">Chưa có log nào</h5>
+                                <p class="text-muted small">Dữ liệu log sẽ xuất hiện khi có truyền dữ liệu</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        {% if logs.has_other_pages %}
+        <div class="card-footer">
+            <nav aria-label="Log pagination">
+                <ul class="pagination pagination-sm justify-content-center mb-0">
+                    {% if logs.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ logs.previous_page_number }}&from_date={{ from_date }}&to_date={{ to_date }}&status={{ status_filter }}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for num in logs.paginator.page_range %}
+                        {% if logs.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% elif num > logs.number|add:'-3' and num < logs.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}&from_date={{ from_date }}&to_date={{ to_date }}&status={{ status_filter }}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if logs.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ logs.next_page_number }}&from_date={{ from_date }}&to_date={{ to_date }}&status={{ status_filter }}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</main>
+{% endblock content %}

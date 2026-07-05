@@ -1,0 +1,102 @@
+<div id="{{ form_id }}">
+
+    <div class="form-group">
+        <label class="font-weight-bold">Tên quy tắc <span class="text-danger">*</span></label>
+        <input type="text" name="name" class="form-control" placeholder="VD: Mực nước vượt NWL" required>
+    </div>
+
+    <div class="form-group">
+        <label class="font-weight-bold">Chọn nguồn <span class="text-danger">*</span></label>
+        <div class="source-search-wrap">
+            <input type="text" class="form-control source-search-input"
+                   placeholder="Gõ tên sensor hoặc giá trị tính toán...">
+            <input type="hidden" class="source-hidden-id">
+            <input type="hidden" name="source_type" class="source-hidden-type" value="sensor">
+            <div class="source-dropdown"></div>
+        </div>
+        <div class="source-selected-tag mt-1"></div>
+        <small class="text-muted">Tìm theo mã, tên hoặc trạm.</small>
+    </div>
+
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="font-weight-bold">Điều kiện <span class="text-danger">*</span></label>
+                <select name="condition" class="form-control">
+                    {% for val, label in condition_choices %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="form-group">
+                <label class="font-weight-bold">Giá trị ngưỡng <span class="text-danger">*</span></label>
+                <input type="number" name="threshold" step="any" class="form-control"
+                       placeholder="VD: 970.5" required>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="font-weight-bold">Mức độ</label>
+                <select name="level" class="form-control">
+                    {% for val, label in level_choices %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="font-weight-bold">Nội dung cảnh báo <span class="text-danger">*</span></label>
+        <textarea name="message" class="form-control" rows="3"
+                  placeholder="VD: Mực nước hồ vượt NWL 970m, cần kiểm tra xả lũ." required></textarea>
+    </div>
+
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <div class="form-group mb-0">
+                <label class="font-weight-bold">Chế độ kích hoạt</label>
+                <select name="trigger_mode" class="form-control trigger-mode-select">
+                    <option value="level">Mức — fire lại theo cooldown khi điều kiện còn đúng</option>
+                    <option value="edge">Cạnh — chỉ fire 1 lần khi trạng thái thay đổi</option>
+                </select>
+                <small class="form-text text-muted">
+                    <b>Mức</b>: phù hợp cảnh báo mực nước, áp suất liên tục.<br>
+                    <b>Cạnh</b>: phù hợp trạng thái bật/tắt máy phát.
+                </small>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group mb-0">
+                <label class="font-weight-bold">Cooldown (phút) <span class="cooldown-hint text-muted">(chế độ Mức)</span></label>
+                <input type="number" name="cooldown_minutes" class="form-control"
+                       value="5" min="1" max="1440">
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-2">
+        <div class="col-md-6">
+            <div class="custom-control custom-switch pt-2 notify-recovery-wrap" style="display:none">
+                <input type="checkbox" class="custom-control-input" name="notify_recovery"
+                       id="{{ form_id }}-notify-recovery">
+                <label class="custom-control-label" for="{{ form_id }}-notify-recovery">
+                    Thông báo khi phục hồi
+                    <small class="text-muted d-block">Gửi thêm thông báo khi điều kiện trở về bình thường</small>
+                </label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="custom-control custom-switch pt-2">
+                <input type="checkbox" class="custom-control-input" name="is_active"
+                       id="{{ form_id }}-is-active" checked>
+                <label class="custom-control-label font-weight-bold" for="{{ form_id }}-is-active">
+                    Kích hoạt ngay
+                </label>
+            </div>
+        </div>
+    </div>
+
+</div>

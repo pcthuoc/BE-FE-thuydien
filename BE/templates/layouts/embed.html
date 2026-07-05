@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>{% block title %}{% endblock %}</title>
+
+    <!-- FontAwesome -->
+    <link type="text/css" href="{% static 'assets/vendor/@fortawesome/fontawesome-free/css/all.min.css' %}" rel="stylesheet">
+    <!-- Notyf -->
+    <link type="text/css" href="{% static 'assets/vendor/notyf/notyf.min.css' %}" rel="stylesheet">
+    <!-- Volt CSS -->
+    <link type="text/css" href="{% static 'assets/css/volt.css' %}" rel="stylesheet">
+    <!-- Dark Mode -->
+    <link type="text/css" href="{% static 'assets/css/dark.css' %}" rel="stylesheet">
+
+    <style>
+    /* Embed layout: no sidebar, fill full height */
+    body { background: #f5f8fb; margin: 0; padding: 0; overflow-x: hidden; }
+    .embed-wrap { padding: 20px; min-height: 100vh; }
+    /* Ẩn nút "Quay lại DS trạm" khi ở chế độ embed */
+    .embed-back-btn { display: none !important; }
+    </style>
+
+    {% block stylesheets %}{% endblock stylesheets %}
+</head>
+<body>
+<script>
+    if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.classList.add('dark-init');
+        document.body.classList.add('dark');
+    }
+</script>
+
+<div class="embed-wrap">
+    {% block content %}{% endblock content %}
+</div>
+
+<!-- Core JS -->
+<script src="{% static 'assets/vendor/popper.js/dist/umd/popper.min.js' %}"></script>
+<script src="{% static 'assets/vendor/bootstrap/dist/js/bootstrap.min.js' %}"></script>
+<script src="{% static 'assets/vendor/notyf/notyf.min.js' %}"></script>
+<script type="application/javascript" src="{% static 'assets/js/notify.js' %}"></script>
+<script src="{% static 'assets/vendor/vanillajs-datepicker/dist/js/datepicker.min.js' %}"></script>
+
+{% block javascripts %}{% endblock javascripts %}
+</body>
+</html>

@@ -1,0 +1,433 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Quy tắc cảnh báo{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .source-search-wrap { position: relative; }
+    .source-dropdown {
+        position: absolute; top: 100%; left: 0; right: 0; z-index: 1055;
+        background: #fff; border: 1px solid #d1d5db; border-radius: 6px;
+        max-height: 220px; overflow-y: auto; display: none;
+        box-shadow: 0 4px 12px rgba(0,0,0,.12);
+    }
+    .source-dropdown.show { display: block; }
+    .source-dropdown-item {
+        padding: 8px 14px; cursor: pointer; border-bottom: 1px solid #f3f4f6;
+    }
+    .source-dropdown-item:last-child { border-bottom: none; }
+    .source-dropdown-item:hover { background: #f0f4ff; }
+    .source-dropdown-item .sub { font-size: .78rem; color: #6b7280; }
+    .level-badge { font-size: .75rem; padding: 2px 8px; border-radius: 4px; }
+    .level-info    { background:#dbeafe; color:#1d4ed8; }
+    .level-warning { background:#fef3c7; color:#92400e; }
+    .level-danger  { background:#fee2e2; color:#991b1b; }
+    .trigger-edge  { font-size:.75rem; padding:2px 8px; border-radius:4px; background:#fef3c7; color:#92400e; }
+    .trigger-level { font-size:.75rem; padding:2px 8px; border-radius:4px; background:#dbeafe; color:#1d4ed8; }
+    .status-on  { font-size:.75rem; padding:2px 8px; border-radius:4px; background:#d1fae5; color:#065f46; }
+    .status-off { font-size:.75rem; padding:2px 8px; border-radius:4px; background:#f3f4f6; color:#6b7280; }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="content">
+    {% include 'includes/navigation.html' %}
+
+    <div class="py-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb breadcrumb-dark breadcrumb-transparent">
+                <li class="breadcrumb-item"><a href="/"><span class="fas fa-home"></span></a></li>
+                <li class="breadcrumb-item active">Quy tắc cảnh báo</li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h4 mb-0"><i class="fas fa-bell mr-2"></i>Quy tắc cảnh báo</h1>
+            {% if can_write %}
+            <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modal-add-rule">
+                <i class="fas fa-plus mr-1"></i> Thêm quy tắc
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th style="width:200px">Tên quy tắc</th>
+                            <th>Nguồn</th>
+                            <th style="width:160px">Điều kiện</th>
+                            <th style="width:100px">Mức</th>
+                            <th>Nội dung cảnh báo</th>
+                            <th style="width:80px">Cooldown</th>
+                            <th style="width:80px">Chế độ</th>
+                            <th style="width:70px">Trạng thái</th>
+                            {% if can_write %}<th style="width:80px"></th>{% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rule in rules %}
+                        <tr>
+                            <td class="font-weight-bold">{{ rule.name }}</td>
+                            <td>
+                                {% if rule.source_type == 'sensor' %}
+                                    <span class="badge badge-secondary mr-1">Sensor</span>
+                                    {% if rule.source_sensor %}
+                                        <span class="font-weight-bold">{{ rule.source_sensor.sensor_code }}</span>
+                                        <span class="text-muted small"> — {{ rule.source_sensor.name }}</span>
+                                        <br><small class="text-muted">{{ rule.source_sensor.station.name }}</small>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge badge-info mr-1">Tính toán</span>
+                                    {% if rule.source_calculated %}
+                                        <span class="font-weight-bold">{{ rule.source_calculated.code }}</span>
+                                        <span class="text-muted small"> — {{ rule.source_calculated.name }}</span>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <code>{{ rule.condition }} {{ rule.threshold }}</code>
+                            </td>
+                            <td>
+                                <span class="level-badge level-{{ rule.level }}">{{ rule.get_level_display }}</span>
+                            </td>
+                            <td class="small">{{ rule.message|truncatechars:80 }}</td>
+                            <td class="text-center small">{{ rule.cooldown_minutes }} phút</td>
+                            <td class="text-center small">
+                                {% if rule.trigger_mode == 'edge' %}
+                                <span class="trigger-edge" title="Chỉ fire khi trạng thái thay đổi">Cạnh</span>
+                                {% else %}
+                                <span class="trigger-level" title="Fire lại theo cooldown">Mức</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if rule.is_active %}
+                                <span class="status-on">Bật</span>
+                                {% else %}
+                                <span class="status-off">Tắt</span>
+                                {% endif %}
+                            </td>
+                            {% if can_write %}
+                            <td>
+                                <button class="btn btn-sm btn-outline-secondary mr-1 btn-edit-rule"
+                                    data-id="{{ rule.pk }}"
+                                    data-name="{{ rule.name }}"
+                                    data-source-type="{{ rule.source_type }}"
+                                    data-source-id="{% if rule.source_type == 'sensor' %}{{ rule.source_sensor_id }}{% else %}{{ rule.source_calculated_id }}{% endif %}"
+                                    data-source-label="{% if rule.source_type == 'sensor' %}{% if rule.source_sensor %}{{ rule.source_sensor.sensor_code }} — {{ rule.source_sensor.name }}{% endif %}{% else %}{% if rule.source_calculated %}{{ rule.source_calculated.code }} — {{ rule.source_calculated.name }}{% endif %}{% endif %}"
+                                    data-condition="{{ rule.condition }}"
+                                    data-threshold="{{ rule.threshold }}"
+                                    data-level="{{ rule.level }}"
+                                    data-message="{{ rule.message }}"
+                                    data-cooldown="{{ rule.cooldown_minutes }}"
+                                    data-active="{{ rule.is_active|yesno:'true,false' }}"
+                                    data-trigger-mode="{{ rule.trigger_mode }}"
+                                    data-notify-recovery="{{ rule.notify_recovery|yesno:'true,false' }}"
+                                    title="Sửa">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger btn-del-rule"
+                                    data-id="{{ rule.pk }}"
+                                    data-name="{{ rule.name }}"
+                                    title="Xóa">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="fas fa-bell-slash fa-2x mb-2 d-block"></i>
+                                Chưa có quy tắc cảnh báo nào.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% include 'includes/footer.html' %}
+</main>
+
+{# ═══════════════════════ MODAL THÊM ═══════════════════════ #}
+{% if can_write %}
+<div class="modal fade" id="modal-add-rule" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus mr-2"></i>Thêm quy tắc cảnh báo</h5>
+                <button type="button" class="close" data-bs-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                {% include 'alert_rule/_form.html' with form_id="form-add" %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" id="btn-add-submit">
+                    <i class="fas fa-save mr-1"></i> Lưu
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ═══════════════════════ MODAL SỬA ═══════════════════════ #}
+<div class="modal fade" id="modal-edit-rule" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-edit mr-2"></i>Sửa quy tắc cảnh báo</h5>
+                <button type="button" class="close" data-bs-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                {% include 'alert_rule/_form.html' with form_id="form-edit" %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" id="btn-edit-submit">
+                    <i class="fas fa-save mr-1"></i> Lưu thay đổi
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ═══════════════════════ MODAL XÓA ═══════════════════════ #}
+<div class="modal fade" id="modal-del-rule" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger"><i class="fas fa-trash mr-2"></i>Xóa quy tắc</h5>
+                <button type="button" class="close" data-bs-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                Bạn có chắc muốn xóa quy tắc <strong id="del-rule-name"></strong>?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger" id="btn-del-confirm">Xóa</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block javascripts %}
+<script>
+const CSRF = '{{ csrf_token }}';
+const URL_CREATE = '{% url "alert-rule-create" %}';
+const URL_SEARCH = '{% url "alert-rule-source-search" %}';
+
+/* ── Helper: gửi form data qua fetch ── */
+function postJson(url, data) {
+    const fd = new FormData();
+    fd.append('csrfmiddlewaretoken', CSRF);
+    for (const [k, v] of Object.entries(data)) fd.append(k, v);
+    return fetch(url, { method: 'POST', body: fd }).then(r => r.json());
+}
+
+/* ══════════════════════════════════════
+   SOURCE SEARCH (dùng cho cả 2 modal)
+══════════════════════════════════════ */
+function initSourceSearch(formId) {
+    const wrap     = document.querySelector(`#${formId} .source-search-wrap`);
+    if (!wrap) return;
+    const input    = wrap.querySelector('.source-search-input');
+    const dropdown = wrap.querySelector('.source-dropdown');
+    const hiddenId = wrap.querySelector('.source-hidden-id');
+    const hiddenType = wrap.querySelector('.source-hidden-type');
+    const tagEl    = document.querySelector(`#${formId} .source-selected-tag`);
+
+    let timer = null;
+
+    function typeLabel(t) {
+        return t === 'sensor'
+            ? '<span class="badge badge-secondary mr-1">Sensor</span>'
+            : '<span class="badge badge-info mr-1">Tính toán</span>';
+    }
+
+    function doSearch(q) {
+        fetch(`${URL_SEARCH}?type=all&q=${encodeURIComponent(q)}`)
+            .then(r => r.json())
+            .then(data => {
+                dropdown.innerHTML = '';
+                if (!data.results.length) {
+                    dropdown.innerHTML = '<div class="source-dropdown-item text-muted">Không tìm thấy</div>';
+                }
+                data.results.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'source-dropdown-item';
+                    div.innerHTML = `<div>${typeLabel(item.type)} ${item.label}</div><div class="sub">${item.sub}</div>`;
+                    div.addEventListener('click', () => {
+                        input.value = item.label;
+                        hiddenId.value = item.id;
+                        if (hiddenType) hiddenType.value = item.type;
+                        if (tagEl) tagEl.innerHTML = typeLabel(item.type);
+                        dropdown.classList.remove('show');
+                    });
+                    dropdown.appendChild(div);
+                });
+                dropdown.classList.add('show');
+            });
+    }
+
+    input.addEventListener('input', () => {
+        hiddenId.value = '';
+        if (hiddenType) hiddenType.value = '';
+        if (tagEl) tagEl.innerHTML = '';
+        clearTimeout(timer);
+        timer = setTimeout(() => doSearch(input.value), 280);
+    });
+
+    input.addEventListener('focus', () => {
+        if (input.value) doSearch(input.value);
+    });
+
+    document.addEventListener('click', e => {
+        if (!wrap.contains(e.target)) dropdown.classList.remove('show');
+    });
+}
+
+function collectForm(formId) {
+    const f = id => document.querySelector(`#${formId} [name="${id}"]`);
+    const sourceType = f('source_type')?.value || '';
+    const hiddenId = document.querySelector(`#${formId} .source-hidden-id`);
+    const data = {
+        name:        f('name')?.value.trim(),
+        source_type: sourceType,
+        source_sensor_id:     sourceType === 'sensor' ? (hiddenId?.value || '') : '',
+        source_calculated_id: sourceType === 'calc'   ? (hiddenId?.value || '') : '',
+        condition:   f('condition')?.value,
+        threshold:   f('threshold')?.value.trim(),
+        level:       f('level')?.value,
+        message:     f('message')?.value.trim(),
+        cooldown_minutes: f('cooldown_minutes')?.value,
+        trigger_mode: f('trigger_mode')?.value || 'level',
+        notify_recovery: f('notify_recovery')?.checked ? 'on' : '',
+        is_active:   f('is_active')?.checked ? 'true' : 'false',
+    };
+    return data;
+}
+
+/* ══════════════════════════════════════
+   ADD
+══════════════════════════════════════ */
+document.getElementById('btn-add-submit')?.addEventListener('click', () => {
+    const data = collectForm('form-add');
+    postJson(URL_CREATE, data).then(res => {
+        if (res.ok) location.reload();
+        else alert(res.error || 'Lỗi khi lưu');
+    });
+});
+
+/* ══════════════════════════════════════
+   EDIT
+══════════════════════════════════════ */
+let editId = null;
+
+document.querySelectorAll('.btn-edit-rule').forEach(btn => {
+    btn.addEventListener('click', () => {
+        editId = btn.dataset.id;
+        const f = name => document.querySelector(`#form-edit [name="${name}"]`);
+
+        f('name').value = btn.dataset.name;
+        f('condition').value = btn.dataset.condition;
+        f('threshold').value = btn.dataset.threshold;
+        f('level').value = btn.dataset.level;
+        f('message').value = btn.dataset.message;
+        f('cooldown_minutes').value = btn.dataset.cooldown;
+        f('trigger_mode').value = btn.dataset.triggerMode || 'level';
+        f('notify_recovery').checked = btn.dataset.notifyRecovery === 'true';
+        f('is_active').checked = btn.dataset.active === 'true';
+        /* show/hide notify_recovery wrap */
+        const nrWrap = document.querySelector('#form-edit .notify-recovery-wrap');
+        if (nrWrap) nrWrap.style.display = btn.dataset.triggerMode === 'edge' ? '' : 'none';
+
+        /* set source_type hidden */
+        const stInput = document.querySelector('#form-edit .source-hidden-type');
+        if (stInput) stInput.value = btn.dataset.sourceType;
+        const tagEl = document.querySelector('#form-edit .source-selected-tag');
+        if (tagEl) tagEl.innerHTML = btn.dataset.sourceType === 'sensor'
+            ? '<span class="badge badge-secondary mr-1">Sensor</span>'
+            : '<span class="badge badge-info mr-1">Tính toán</span>';
+
+        /* set source search display */
+        const hiddenId = document.querySelector('#form-edit .source-hidden-id');
+        const input    = document.querySelector('#form-edit .source-search-input');
+        hiddenId.value = btn.dataset.sourceId;
+        input.value    = btn.dataset.sourceLabel;
+
+        _modalEdit.show();
+    });
+});
+
+document.getElementById('btn-edit-submit')?.addEventListener('click', () => {
+    if (!editId) return;
+    const data = collectForm('form-edit');
+    const url = `/alert-rules/${editId}/update/`;
+    postJson(url, data).then(res => {
+        if (res.ok) location.reload();
+        else alert(res.error || 'Lỗi khi lưu');
+    });
+});
+
+/* ══════════════════════════════════════
+   DELETE
+══════════════════════════════════════ */
+let delId = null;
+
+document.querySelectorAll('.btn-del-rule').forEach(btn => {
+    btn.addEventListener('click', () => {
+        delId = btn.dataset.id;
+        document.getElementById('del-rule-name').textContent = btn.dataset.name;
+        _modalDel.show();
+    });
+});
+
+document.getElementById('btn-del-confirm')?.addEventListener('click', () => {
+    if (!delId) return;
+    postJson(`/alert-rules/${delId}/delete/`, {}).then(res => {
+        if (res.ok) location.reload();
+        else alert(res.error || 'Lỗi khi xóa');
+    });
+});
+
+/* ══════════════════════════════════════
+   INIT SEARCH CHO CẢ 2 FORM
+══════════════════════════════════════ */
+/* Khởi tạo modal instances 1 lần — BS5 alpha2 không có getOrCreateInstance */
+const _modalEdit = new bootstrap.Modal(document.getElementById('modal-edit-rule'));
+const _modalDel  = new bootstrap.Modal(document.getElementById('modal-del-rule'));
+
+initSourceSearch('form-add');
+initSourceSearch('form-edit');
+
+/* ======================================
+   Trigger mode toggle (add & edit forms)
+====================================== */
+function syncTriggerMode(formId) {
+    const sel  = document.querySelector(`#${formId} [name='trigger_mode']`);
+    const nrWrap = document.querySelector(`#${formId} .notify-recovery-wrap`);
+    const coolHint = document.querySelector(`#${formId} .cooldown-hint`);
+    if (!sel) return;
+    const isEdge = sel.value === 'edge';
+    if (nrWrap) nrWrap.style.display = isEdge ? '' : 'none';
+    if (coolHint) coolHint.style.display = isEdge ? 'none' : '';
+}
+
+['form-add', 'form-edit'].forEach(fid => {
+    const _m = fid === 'form-add' ? document.getElementById('modal-add-rule') : document.getElementById('modal-edit-rule');
+    if (_m) {
+        _m.addEventListener('show.bs.modal', () => syncTriggerMode(fid));
+    }
+    document.querySelector(`#${fid} [name='trigger_mode']`)?.addEventListener('change', () => syncTriggerMode(fid));
+});
+</script>
+{% endblock %}

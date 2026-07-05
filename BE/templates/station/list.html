@@ -1,0 +1,330 @@
+{% extends "layouts/base.html" %}
+
+{% block title %} Danh sách trạm {% endblock %}
+
+{% block stylesheets %}
+<style>
+    .station-card {
+        border-radius: 12px;
+        overflow: hidden;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .station-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.13) !important;
+    }
+    .card-header-station {
+        padding: 0.75rem 1rem;
+        color: white;
+    }
+    .card-header-station.online  { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+    .card-header-station.offline { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+    .status-dot {
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 4px;
+    }
+    .status-dot.online  { background: #bbf7d0; }
+    .status-dot.offline { background: #fecaca; }
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.82rem;
+        padding: 3px 0;
+        border-bottom: 1px solid #f1f5f9;
+        color: #64748b;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-row strong { color: #1e293b; }
+    .stat-pill {
+        border-radius: 12px;
+        border: none;
+    }
+    .stat-pill .icon-box {
+        width: 44px; height: 44px;
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+    }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+<main class="content">
+    {% include 'includes/navigation.html' %}
+
+    <div class="py-4">
+        <div class="d-flex justify-content-between align-items-center w-100 flex-wrap gap-2">
+            <div class="mb-2 mb-sm-0">
+                <h1 class="h5 mb-0">Danh sách trạm quan trắc</h1>
+            </div>
+            <div>
+                <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#modal-add-station">
+                    <span class="fas fa-plus mr-1"></span><span class="d-none d-sm-inline">Thêm trạm</span><span class="d-inline d-sm-none">Thêm</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'success' %}alert-success{% elif message.tags == 'warning' %}alert-warning{% else %}alert-info{% endif %}" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="modal fade" id="modal-add-station" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="h6 modal-title">Thêm trạm mới</h2>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="post" action="{% url 'station-add' %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <div class="form-group mb-3">
+                            <label for="add-name">Tên trạm</label>
+                            <input type="text" name="name" id="add-name" class="form-control" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="add-plant-code">Ký hiệu công trình</label>
+                            <input type="text" name="plant_code" id="add-plant-code" class="form-control" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="add-province">Tỉnh/Thành</label>
+                            <select name="province_code" id="add-province" class="form-control" required>
+                                <option value="">-- Chọn tỉnh/thành --</option>
+                                {% for code, label in province_choices %}
+                                    <option value="{{ code }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6 mb-3">
+                                <label for="add-latitude">Vĩ độ</label>
+                                <input type="number" step="any" name="latitude" id="add-latitude" class="form-control">
+                            </div>
+                            <div class="form-group col-md-6 mb-3">
+                                <label for="add-longitude">Kinh độ</label>
+                                <input type="number" step="any" name="longitude" id="add-longitude" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Lưu trạm</button>
+                        <button type="button" class="btn btn-link text-gray ml-auto" data-dismiss="modal">Đóng</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat summary -->
+    <div class="row mb-4">
+        <div class="col-6 col-sm-3 mb-3">
+            <div class="card stat-pill shadow-sm">
+                <div class="card-body py-3">
+                    <div class="d-flex align-items-center">
+                        <div class="icon-box mr-3" style="background:#262b40;">
+                            <span class="fas fa-broadcast-tower text-white"></span>
+                        </div>
+                        <div>
+                            <div class="small text-muted">Tổng trạm</div>
+                            <div class="h5 mb-0 font-weight-bold">{{ stations|length }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-sm-3 mb-3">
+            <div class="card stat-pill shadow-sm">
+                <div class="card-body py-3">
+                    <div class="d-flex align-items-center">
+                        <div class="icon-box mr-3" style="background:#10b981;">
+                            <span class="fas fa-check-circle text-white"></span>
+                        </div>
+                        <div>
+                            <div class="small text-muted">Online</div>
+                            <div class="h5 mb-0 font-weight-bold text-success">
+                                {{ online_count|default:"—" }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-sm-3 mb-3">
+            <div class="card stat-pill shadow-sm">
+                <div class="card-body py-3">
+                    <div class="d-flex align-items-center">
+                        <div class="icon-box mr-3" style="background:#ef4444;">
+                            <span class="fas fa-times-circle text-white"></span>
+                        </div>
+                        <div>
+                            <div class="small text-muted">Offline</div>
+                            <div class="h5 mb-0 font-weight-bold text-danger">
+                                {{ offline_count|default:"—" }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-sm-3 mb-3">
+            <div class="card stat-pill shadow-sm">
+                <div class="card-body py-3">
+                    <div class="d-flex align-items-center">
+                        <div class="icon-box mr-3" style="background:#f59e0b;">
+                            <span class="fas fa-clock text-white"></span>
+                        </div>
+                        <div>
+                            <div class="small text-muted">Dữ liệu</div>
+                            <div class="small font-weight-bold">Realtime</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Station cards -->
+    <div class="row">
+        {% for station in stations %}
+        <div class="col-sm-6 col-lg-4 col-xl-3 mb-4">
+            <div class="card station-card shadow-sm h-100">
+                <div class="card-header-station {% if station.is_online %}online{% else %}offline{% endif %}">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="font-weight-bold" style="font-size:0.92rem; line-height:1.3;">{{ station.name }}</div>
+                            <small class="text-white-50"><i class="fas fa-microchip mr-1"></i>{{ station.device_id }}</small>
+                        </div>
+                        <span class="badge badge-light ml-2 flex-shrink-0" style="font-size:0.72rem;">
+                            <span class="status-dot {% if station.is_online %}online{% else %}offline{% endif %}"></span>
+                            {% if station.is_online %}Online{% else %}Offline{% endif %}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body py-2 px-3">
+                    <div class="info-row">
+                        <span>Ký hiệu</span>
+                        <strong>{{ station.plant_code|default:"—" }}</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Tỉnh/Thành</span>
+                        <strong>{{ station.get_province_code_display }}</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Tọa độ</span>
+                        <strong>
+                            {% if station.latitude and station.longitude %}
+                                {{ station.latitude|floatformat:4 }}, {{ station.longitude|floatformat:4 }}
+                            {% else %}—{% endif %}
+                        </strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Lần cuối</span>
+                        <strong>{{ station.last_seen_at|date:"d/m H:i"|default:"—" }}</strong>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-top py-2 d-flex justify-content-between align-items-center">
+                    <div class="btn-group btn-group-sm">
+                        <a href="{% url 'station-workbench' pk=station.pk %}" class="btn btn-outline-success" title="Workbench">
+                            <span class="fas fa-tools"></span>
+                        </a>
+                        <a href="{% url 'station-readings' pk=station.pk %}" class="btn btn-outline-warning" title="Dữ liệu đo">
+                            <span class="fas fa-database"></span>
+                        </a>
+                        <button type="button" class="btn btn-outline-secondary" title="Sửa trạm"
+                                data-toggle="modal" data-target="#modal-edit-station-{{ station.id }}">
+                            <span class="fas fa-edit"></span>
+                        </button>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-danger" title="Xóa trạm"
+                            data-toggle="modal" data-target="#modal-delete-station-{{ station.id }}">
+                        <span class="fas fa-trash-alt"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center text-muted py-5">
+            <i class="fas fa-broadcast-tower fa-3x mb-3 d-block"></i>
+            Chưa có trạm nào.
+        </div>
+        {% endfor %}
+    </div>
+
+    {% for station in stations %}
+    <div class="modal fade" id="modal-delete-station-{{ station.id }}" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="h6 modal-title">Xác nhận xóa trạm</h2>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Bạn có chắc chắn muốn xóa trạm <strong>{{ station.name }}</strong> ({{ station.device_id }}) không?</p>
+                    <p class="text-danger mb-0"><small>Thao tác này không thể hoàn tác.</small></p>
+                </div>
+                <div class="modal-footer">
+                    <form method="post" action="{% url 'station-delete' station.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Xóa trạm</button>
+                    </form>
+                    <button type="button" class="btn btn-link text-gray ml-auto" data-dismiss="modal">Hủy</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="modal-edit-station-{{ station.id }}" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="h6 modal-title">Sửa trạm: {{ station.device_id }}</h2>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="post" action="{% url 'station-edit' station.id %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <div class="form-group mb-3">
+                            <label>Tên trạm</label>
+                            <input type="text" name="name" class="form-control" value="{{ station.name }}" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>Ký hiệu công trình</label>
+                            <input type="text" name="plant_code" class="form-control" value="{{ station.plant_code }}" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>Tỉnh/Thành</label>
+                            <select name="province_code" class="form-control" required>
+                                {% for code, label in province_choices %}
+                                    <option value="{{ code }}" {% if station.province_code == code %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6 mb-3">
+                                <label>Vĩ độ</label>
+                                <input type="number" step="any" name="latitude" class="form-control" value="{{ station.latitude|default:'' }}">
+                            </div>
+                            <div class="form-group col-md-6 mb-3">
+                                <label>Kinh độ</label>
+                                <input type="number" step="any" name="longitude" class="form-control" value="{{ station.longitude|default:'' }}">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                        <button type="button" class="btn btn-link text-gray ml-auto" data-dismiss="modal">Đóng</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% include 'includes/footer.html' %}
+</main>
+{% endblock content %}

@@ -1,0 +1,201 @@
+
+        <nav class="navbar navbar-top navbar-expand navbar-dashboard navbar-dark pl-0 pr-2 pb-0" style="min-height:48px;padding-top:4px;padding-bottom:4px;">
+            <div class="container-fluid px-0">
+              <div class="d-flex justify-content-between w-100" id="navbarSupportedContent">
+                <div></div>
+                <!-- Navbar links -->
+                <ul class="navbar-nav align-items-center">
+                  <li class="nav-item d-flex align-items-center mr-1">
+                    <small id="nav-clock" class="font-weight-bold" style="font-size:13px;white-space:nowrap;color:#0ea5e9;"></small>
+                  </li>
+                  <li class="nav-item">
+                    <button id="dark-toggle" title="Chuyển giao diện sáng/tối" style="width:36px;height:36px;border-radius:50%;border:1px solid transparent;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem;">
+                        <span id="dark-icon" class="fas fa-moon text-dark"></span>
+                    </button>
+                  </li>
+                  <li class="nav-item dropdown">
+                    <a class="nav-link text-dark mr-lg-3 icon-notifications" {% if nav_unread_count %}data-unread-notifications="true"{% else %}data-unread-notifications="false"{% endif %} href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                      <span class="icon icon-sm" style="position:relative">
+                        <span class="fas fa-bell bell-shake"></span>
+                        <!-- Hidden element for volt.js compatibility -->
+                        <span class="unread-notifications" style="display:none"></span>
+                        {% if nav_unread_count %}
+                        <span class="custom-badge" style="position:absolute;top:-6px;right:-8px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;line-height:18px;text-align:center;border-radius:9px;padding:0 4px;">{{ nav_unread_count }}</span>
+                        {% endif %}
+                      </span>
+                    </a>
+                    <div class="dropdown-menu dashboard-dropdown dropdown-menu-lg dropdown-menu-center mt-2 py-0">
+                      <div class="list-group list-group-flush">
+                        <div class="text-center font-weight-bold border-bottom border-light py-3">
+                          Thông báo {% if nav_unread_count %}<span class="badge badge-danger ml-1">{{ nav_unread_count }}</span>{% endif %}
+                        </div>
+                        {% for n in nav_notifications %}
+                        <a href="{% url 'notifications' %}" data-nid="{{ n.pk }}" class="list-group-item list-group-item-action border-bottom border-light bg-light">
+                          <div class="row align-items-center">
+                              <div class="col-auto">
+                                {% if n.level == 'danger' %}
+                                <span class="fas fa-exclamation-circle fa-2x text-danger"></span>
+                                {% elif n.level == 'warning' %}
+                                <span class="fas fa-exclamation-triangle fa-2x text-warning"></span>
+                                {% elif n.level == 'success' %}
+                                <span class="fas fa-check-circle fa-2x text-success"></span>
+                                {% else %}
+                                <span class="fas fa-info-circle fa-2x text-info"></span>
+                                {% endif %}
+                              </div>
+                              <div class="col pl-0 ml--2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                      <h4 class="h6 mb-0 text-small">{{ n.title }}</h4>
+                                    </div>
+                                    <div class="text-right">
+                                      <small {% if not n.is_read %}class="text-danger"{% endif %}>{{ n.created_at|timesince }} trước</small>
+                                    </div>
+                                </div>
+                                <p class="font-small mt-1 mb-0">{{ n.message|truncatewords:15 }}</p>
+                              </div>
+                          </div>
+                        </a>
+                        {% empty %}
+                        <div class="list-group-item text-center text-muted py-3">
+                          Không có thông báo
+                        </div>
+                        {% endfor %}
+                        <a href="{% url 'notifications' %}" class="dropdown-item text-center text-primary font-weight-bold py-3">Xem tất cả</a>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="nav-item dropdown">
+                    <a class="nav-link pt-1 px-0" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                      <div class="media d-flex align-items-center">
+                        <i class="fas fa-user-circle text-primary" style="font-size:2.2rem;"></i>
+                        <div class="media-body ml-2 text-dark align-items-center d-none d-lg-block">
+                          <span class="mb-0 font-small font-weight-bold">
+                            {{ request.user.username }}
+                          </span>
+                        </div>
+                      </div>
+                    </a>
+                    <div class="dropdown-menu dashboard-dropdown dropdown-menu-right mt-2">
+                      <a class="dropdown-item font-weight-bold" href="{% url 'profile' %}"><span class="fas fa-cog"></span>Hồ sơ tài khoản</a>
+                      <div role="separator" class="dropdown-divider"></div>
+                      <a class="dropdown-item font-weight-bold" href="{% url 'logout' %}">
+                          <span class="fas fa-sign-out-alt text-danger"></span>Logout</a>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+        </nav>
+        {% if nav_unread_count %}
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var bellLink = document.querySelector('.icon-notifications');
+            if (!bellLink) return;
+            var dropdownMenu = bellLink.nextElementSibling;
+            var marking = false;
+            var csrf = '{{ csrf_token }}';
+
+            var ICON_MAP = {
+                danger: '<span class="fas fa-exclamation-circle fa-2x text-danger"></span>',
+                warning: '<span class="fas fa-exclamation-triangle fa-2x text-warning"></span>',
+                success: '<span class="fas fa-check-circle fa-2x text-success"></span>',
+                info: '<span class="fas fa-info-circle fa-2x text-info"></span>'
+            };
+
+            function renderDropdown(data) {
+                var listGroup = dropdownMenu.querySelector('.list-group');
+                if (!listGroup) return;
+                var header = listGroup.querySelector('.border-bottom.py-3');
+                var viewAll = listGroup.querySelector('a.text-primary.py-3');
+                listGroup.innerHTML = '';
+                if (header) {
+                    var badge = header.querySelector('.badge');
+                    if (data.unread_count > 0) {
+                        if (badge) { badge.textContent = data.unread_count; }
+                        else { header.innerHTML = 'Thông báo <span class="badge badge-danger ml-1">' + data.unread_count + '</span>'; }
+                    } else {
+                        if (badge) badge.remove();
+                        header.textContent = 'Thông báo';
+                    }
+                    listGroup.appendChild(header);
+                }
+                if (data.notifications.length === 0) {
+                    var empty = document.createElement('div');
+                    empty.className = 'list-group-item text-center text-muted py-3';
+                    empty.textContent = 'Không có thông báo mới';
+                    listGroup.appendChild(empty);
+                } else {
+                    data.notifications.forEach(function(n) {
+                        var a = document.createElement('a');
+                        a.href = '/notifications/';
+                        a.dataset.nid = n.id;
+                        a.className = 'list-group-item list-group-item-action border-bottom border-light bg-light';
+                        a.innerHTML = '<div class="row align-items-center">' +
+                            '<div class="col-auto">' + (ICON_MAP[n.level] || ICON_MAP.info) + '</div>' +
+                            '<div class="col pl-0 ml--2">' +
+                              '<div class="d-flex justify-content-between align-items-center">' +
+                                '<div><h4 class="h6 mb-0 text-small">' + n.title + '</h4></div>' +
+                                '<div class="text-right"><small class="text-danger">' + n.time_ago + '</small></div>' +
+                              '</div>' +
+                              '<p class="font-small mt-1 mb-0">' + n.message.substring(0, 80) + '</p>' +
+                            '</div></div>';
+                        listGroup.appendChild(a);
+                    });
+                }
+                if (viewAll) listGroup.appendChild(viewAll);
+                var bellBadge = bellLink.querySelector('.custom-badge');
+                if (data.unread_count > 0) {
+                    if (bellBadge) { bellBadge.textContent = data.unread_count; bellBadge.style.display = ''; }
+                    else {
+                        var nb = document.createElement('span');
+                        nb.className = 'custom-badge';
+                        nb.style.cssText = 'position:absolute;top:-6px;right:-8px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;line-height:18px;text-align:center;border-radius:9px;padding:0 4px;';
+                        nb.textContent = data.unread_count;
+                        bellLink.querySelector('.icon').appendChild(nb);
+                    }
+                } else {
+                    if (bellBadge) bellBadge.style.display = 'none';
+                }
+                marking = false;
+            }
+
+            // Click 1 item → mark riêng item đó là đã đọc, KHÔNG auto-mark khi mở dropdown.
+            dropdownMenu.addEventListener('click', function(e) {
+                var item = e.target.closest('[data-nid]');
+                if (!item) return;
+                var nid = item.dataset.nid;
+                if (!nid) return;
+                // Đánh dấu đã đọc ở background, không chặn navigation.
+                fetch('/notifications/' + nid + '/read/', {
+                    method: 'POST',
+                    headers: {'X-CSRFToken': csrf},
+                    keepalive: true,
+                });
+            });
+
+            // Bootstrap 5 dropdown open: KHÔNG mark-all nữa (để user kịp đọc).
+            // Chỉ refresh list để lấy bản mới nhất.
+            bellLink.parentElement.addEventListener('show.bs.dropdown', function() {
+                if (marking) return;
+                marking = true;
+                fetch('/notifications/dropdown/')
+                    .then(function(r) { return r.json(); })
+                    .then(function(data) { renderDropdown(data); })
+                    .catch(function() { marking = false; });
+            });
+        });
+        </script>
+        {% endif %}
+        <script>
+        (function(){
+          function padZ(n){return ('0'+n).slice(-2);}
+          function tick(){
+            var d=new Date();
+            var el=document.getElementById('nav-clock');
+            if(el) el.textContent='Cập nhật: '+padZ(d.getDate())+'/'+padZ(d.getMonth()+1)+'/'+d.getFullYear()+' '+padZ(d.getHours())+':'+padZ(d.getMinutes());
+          }
+          tick();
+          setInterval(tick,60000);
+        })();
+        </script>

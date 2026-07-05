@@ -1,0 +1,1037 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %} Workbench — {{ station.name }} {% endblock %}
+
+{% block stylesheets %}
+<style>
+/*
+ * Quy tắc: layout sạch giống Settings page, nhưng BẮT BUỘC !important
+ * cho mọi color/font-weight vì Volt default = #66799e (quá nhạt).
+ */
+
+/* ── Menu item ───────────────────────────────────── */
+.wb-menu-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 20px; cursor: pointer; transition: all 0.15s;
+    border-left: 3px solid transparent; font-size: 0.92rem;
+    color: #262B40 !important;
+}
+.wb-menu-item:hover { background: #f5f8fb; }
+.wb-menu-item.active {
+    background: #eaedf2; border-left-color: #262B40;
+    color: #262B40 !important; font-weight: 700 !important;
+}
+.wb-menu-item .icon { width: 24px; text-align: center; margin-right: 10px;
+    color: #4A5073 !important; }
+
+/* ── Volt badge fix ──────────────────────────────── */
+.badge.bg-light { color: #262B40 !important; background: #eaedf2 !important; }
+.badge.bg-success { color: #fff !important; }
+.badge.bg-warning { color: #262B40 !important; }
+.badge.bg-danger { color: #fff !important; }
+
+/* ── Sensor card — layout sạch giống Settings ── */
+.sensor-card {
+    background: #fff;
+    border-radius: 0.5rem;
+    padding: 20px;
+    margin-bottom: 24px;
+    border: 0.0625rem solid #eaedf2;
+    box-shadow: 0 0.125rem 0.25rem rgba(38,43,64,0.08);
+}
+.sensor-card.inactive { opacity: 0.35; }
+
+/* ── BẮT BUỘC: override Volt #66799e cho mọi text trong card ── */
+.sensor-card,
+.sensor-card label,
+.sensor-card span,
+.sensor-card div {
+    color: #262B40 !important;
+}
+.sensor-card .form-control,
+.sensor-card .form-control-sm,
+.sensor-card select,
+.sensor-card input {
+    color: #262B40 !important;
+    font-weight: 500 !important;
+}
+.sensor-card .form-control::placeholder {
+    color: #93a5be !important;
+    font-weight: 400 !important;
+}
+.sensor-card .text-muted {
+    color: #4A5073 !important;
+}
+
+/* ── Sensor card header — giống "General information" ── */
+.sensor-card-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px; padding-bottom: 12px;
+    border-bottom: 0.0625rem solid #eaedf2;
+}
+.sensor-card-header .code {
+    font-weight: 800 !important;
+    font-size: 1.15rem !important;
+    color: #262B40 !important;
+}
+
+/* ── Toggle active ───────────────────────────────── */
+.toggle-active {
+    display: inline-flex; align-items: center; cursor: pointer;
+    font-size: 0.85rem; user-select: none; white-space: nowrap;
+}
+.toggle-active input[type="checkbox"] {
+    width: 17px; height: 17px; cursor: pointer;
+    accent-color: #262B40; margin: 0;
+}
+.toggle-active span {
+    font-weight: 700 !important; color: #4A5073 !important;
+}
+.toggle-active input[type="checkbox"]:checked + span {
+    color: #05A677 !important;
+}
+
+/* ── Live values ─────────────────────────────────── */
+.live-values {
+    display: flex; gap: 24px; margin-bottom: 16px;
+}
+.live-val { flex: 1; }
+.live-val .lbl {
+    display: block; margin-bottom: 4px;
+    font-size: 0.8rem !important;
+    font-weight: 800 !important;
+    color: #262B40 !important;
+    text-transform: uppercase; letter-spacing: 0.05em;
+}
+.live-val .num {
+    font-size: 1.5rem !important;
+    font-weight: 800 !important;
+    color: #262B40 !important;
+    font-family: 'Courier New', monospace; line-height: 1;
+}
+.live-val .num.raw {
+    color: #4A5073 !important;
+    font-weight: 600 !important;
+}
+.live-val .ts {
+    font-size: 0.72rem !important;
+    color: #93a5be !important;
+    font-weight: 400 !important;
+    margin-top: 2px;
+}
+
+/* ── Calc config row ─────────────────────────────── */
+.calc-row {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.calc-row label {
+    font-size: 0.88rem !important;
+    color: #262B40 !important;
+    margin: 0; white-space: nowrap;
+    font-weight: 800 !important;
+}
+
+/* ── Weight / Interpolation mode containers ──────── */
+.wb-mode-weight, .wb-mode-interp {
+    display: flex; align-items: center; gap: 4px;
+}
+
+/* ── Form-row fallback (not in Volt/BS5) ─────────── */
+.form-row {
+    display: flex; flex-wrap: wrap; margin-right: -5px; margin-left: -5px;
+}
+.form-row > .col, .form-row > [class*="col-"] {
+    padding-right: 5px; padding-left: 5px;
+}
+
+/* ── Delete button ───────────────────────────────── */
+.sensor-card .btn-outline-danger { font-size: 0.78rem; }
+
+/* ── Panel switching ─────────────────────────────── */
+.wb-panel { display: none; }
+.wb-panel.active { display: block; }
+
+/* ── Toast ───────────────────────────────────────── */
+.wb-toast {
+    position: fixed; top: 20px; right: 20px; z-index: 9999;
+    min-width: 280px; max-width: 400px;
+}
+.wb-toast .alert { margin-bottom: 6px; font-size: 0.875rem; }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+<main class="content">
+    {% include 'includes/navigation.html' %}
+
+    <div class="py-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb breadcrumb-dark breadcrumb-transparent">
+                <li class="breadcrumb-item"><a href="/"><span class="fas fa-home"></span></a></li>
+                <li class="breadcrumb-item"><a href="{% url 'station-list-page' %}">Trạm</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ station.device_id }}</li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center">
+            <div>
+                <h2 class="h4 mb-0">{{ station.name }}</h2>
+            </div>
+            <div>
+                {% if station.is_online %}
+                    <span id="status-badge" class="badge bg-success" style="font-size:0.9rem; padding: 6px 14px;">Online</span>
+                {% else %}
+                    <span id="status-badge" class="badge bg-danger" style="font-size:0.9rem; padding: 6px 14px;">Offline</span>
+                {% endif %}
+                <small class="text-muted ml-2" id="last-seen-text">{{ station.last_seen_at|date:"d/m H:i"|default:"—" }}</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast container -->
+    <div class="wb-toast" id="toast-container"></div>
+
+    <div class="row">
+        <!-- ════════════ CỘT TRÁI: Info + Menu ════════════ -->
+        <div class="col-12 col-xl-4">
+
+            <!-- Station info card -->
+            <div class="card bg-white border-light shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle mr-2 text-primary"></i>Thông tin trạm</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm table-borderless mb-0" style="table-layout: fixed;">
+                        <tr>
+                            <td class="text-muted" style="width: 40%;">Device ID</td>
+                            <td><code class="font-weight-bold">{{ station.device_id }}</code></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Tỉnh/TP</td>
+                            <td>{{ station.get_province_code_display }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Ký hiệu CT</td>
+                            <td><strong>{{ station.plant_code }}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">MQTT User</td>
+                            <td><code style="font-size:0.78rem;">{{ station.device_id }}</code></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Tọa độ</td>
+                            <td>
+                                {% if station.latitude and station.longitude %}
+                                    {{ station.latitude }}, {{ station.longitude }}
+                                {% else %}<span class="text-muted">—</span>{% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Debug</td>
+                            <td>
+                                <form method="post" class="d-inline wb-ajax-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="toggle_debug">
+                                    <button type="submit" class="btn {% if station.debug_mode %}btn-danger{% else %}btn-outline-secondary{% endif %}" style="font-size:0.85rem; padding: 4px 14px;">
+                                        <i class="fas fa-bug mr-1"></i>{% if station.debug_mode %}ON{% else %}OFF{% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Cập nhật cuối</td>
+                            <td id="info-last-seen">{{ station.last_seen_at|date:"d/m H:i"|default:"—" }}</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="{% url 'station-readings' pk=station.pk %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-database mr-1"></i>Xem dữ liệu đo
+                    </a>
+                </div>
+            </div>
+            <div class="card bg-white border-light shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-microchip mr-2 text-primary"></i>Cấu hình cảm biến</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="wb-menu-item active" data-panel="panel-analog">
+                        <div><span class="icon"><i class="fas fa-wave-square"></i></span>Analog (A1-A8)</div>
+                        <span class="badge bg-light">{{ counts.analog }}/8</span>
+                    </div>
+                    <div class="wb-menu-item" data-panel="panel-encoder">
+                        <div><span class="icon"><i class="fas fa-tachometer-alt"></i></span>Encoder (E1-E2)</div>
+                        <span class="badge bg-light">{{ counts.encoder }}/2</span>
+                    </div>
+                    <div class="wb-menu-item" data-panel="panel-di">
+                        <div><span class="icon"><i class="fas fa-toggle-on"></i></span>Digital Input</div>
+                        <span class="badge bg-light">{{ counts.di }}/1</span>
+                    </div>
+                    <div class="wb-menu-item" data-panel="panel-rs485-1">
+                        <div><span class="icon"><i class="fas fa-exchange-alt"></i></span>RS485 Bus 1</div>
+                        <span class="badge bg-light">{{ counts.rs485_1 }}</span>
+                    </div>
+                    <div class="wb-menu-item" data-panel="panel-rs485-2">
+                        <div><span class="icon"><i class="fas fa-exchange-alt"></i></span>RS485 Bus 2</div>
+                        <span class="badge bg-light">{{ counts.rs485_2 }}</span>
+                    </div>
+                    <div class="wb-menu-item" data-panel="panel-tcp">
+                        <div><span class="icon"><i class="fas fa-network-wired"></i></span>Modbus TCP</div>
+                        <span class="badge bg-light">{{ counts.tcp }}</span>
+                    </div>
+                    <div class="wb-menu-item" data-panel="panel-iec">
+                        <div><span class="icon"><i class="fas fa-bolt"></i></span>IEC 62056</div>
+                        <span class="badge bg-light">{{ counts.iec62056 }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Management menu -->
+            <div class="card bg-white border-light shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-cog mr-2 text-primary"></i>Quản lý trạm</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="wb-menu-item" data-panel="panel-station-edit">
+                        <div><span class="icon"><i class="fas fa-edit"></i></span>Chỉnh sửa trạm</div>
+                    </div>
+                    <div class="wb-menu-item" data-panel="panel-mqtt">
+                        <div><span class="icon"><i class="fas fa-satellite-dish"></i></span>MQTT & Kết nối</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick links -->
+            <div class="card card-body bg-white border-light shadow-sm mb-4">
+                <form method="post" class="wb-ajax-form mb-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="sync_config">
+                    <button type="submit" class="btn btn-sm btn-primary btn-block">
+                        <i class="fas fa-sync-alt mr-1"></i>Đồng bộ cấu hình xuống device
+                    </button>
+                </form>
+                <button class="btn btn-sm btn-danger btn-block mb-2" onclick="sendCmd('reset', {})">
+                    <i class="fas fa-power-off mr-1"></i>Khởi động lại thiết bị
+                </button>
+                <a href="{% url 'station-list-page' %}" class="btn btn-sm btn-outline-gray btn-block">
+                    <i class="fas fa-arrow-left mr-1"></i>Quay lại DS trạm
+                </a>
+            </div>
+        </div>
+
+        <!-- ════════════ CỘT PHẢI: Config Panel ════════════ -->
+        <div class="col-12 col-xl-8">
+
+            <!-- ── Panel: Analog ──────────────────────── -->
+            <div class="wb-panel active" id="panel-analog">
+                <div class="card bg-white border-light shadow-sm mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-wave-square mr-2 text-primary"></i>Analog (A1 — A8)</h5>
+                        <button type="submit" form="form-analog" class="btn btn-primary btn-sm">
+                            <i class="fas fa-save mr-1"></i>Lưu Analog
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" id="form-analog" class="wb-ajax-form" data-reload="true">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="save_analog">
+                            {% for sensor in analog_sensors %}
+                            <div class="sensor-card {% if not sensor.is_active %}inactive{% endif %}">
+                                <div class="sensor-card-header">
+                                    <span class="code">{{ sensor.channel_code }}</span>
+                                    <div class="d-flex align-items-center" style="gap: 8px;">
+                                        <input type="text" class="form-control form-control-sm" name="name_{{ sensor.id }}"
+                                               value="{{ sensor.display_name }}" placeholder="Tên sensor" style="width: 140px;">
+                                        <input type="text" class="form-control form-control-sm text-center" name="unit_{{ sensor.id }}"
+                                               value="{{ sensor.unit }}" placeholder="đơn vị" style="width: 60px;">
+                                        <label class="toggle-active mb-0" title="Bật/Tắt">
+                                            <input type="checkbox" name="is_active_{{ sensor.id }}" {% if sensor.is_active %}checked{% endif %}>
+                                            <span class="ml-1" style="font-size:0.75rem;">On</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="live-values">
+                                    <div class="live-val">
+                                        <div class="lbl">Raw</div>
+                                        <div class="num raw" id="raw-analog-{{ sensor.channel_code }}">--</div>
+                                    </div>
+                                    <div class="live-val">
+                                        <div class="lbl">Real</div>
+                                        <div class="num" id="real-analog-{{ sensor.channel_code }}">--</div>
+                                    </div>
+                                    <div class="live-val">
+                                        <div class="lbl">Timestamp</div>
+                                        <div class="ts" id="ts-analog-{{ sensor.channel_code }}">--</div>
+                                    </div>
+                                </div>
+                                <div class="calc-row">
+                                    <label>Công thức:</label>
+                                    <select class="form-control form-control-sm wb-calc-mode" name="calc_mode_{{ sensor.id }}" data-sid="{{ sensor.id }}" style="width: 100px;">
+                                        <option value="weight" {% if sensor.calc_mode == 'weight' %}selected{% endif %}>Hệ số</option>
+                                        <option value="interpolation_2point" {% if sensor.calc_mode == 'interpolation_2point' %}selected{% endif %}>Nội suy 2đ</option>
+                                    </select>
+                                    <div class="wb-mode-weight {% if sensor.calc_mode == 'interpolation_2point' %}d-none{% endif %}" data-sid="{{ sensor.id }}">
+                                        <input type="text" class="form-control form-control-sm text-center" name="weight_{{ sensor.id }}" value="{{ sensor.weight|default_if_none:'' }}" style="width: 90px;" placeholder="hệ số">
+                                    </div>
+                                    <div class="wb-mode-interp {% if sensor.calc_mode != 'interpolation_2point' %}d-none{% endif %}" data-sid="{{ sensor.id }}" style="display:flex; align-items:center; gap:4px;">
+                                        <input type="text" class="form-control form-control-sm text-center" name="x1_{{ sensor.id }}" value="{{ sensor.x1|default_if_none:'' }}" style="width:65px;" placeholder="x1">
+                                        <span class="text-muted">→</span>
+                                        <input type="text" class="form-control form-control-sm text-center" name="y1_{{ sensor.id }}" value="{{ sensor.y1|default_if_none:'' }}" style="width:65px;" placeholder="y1">
+                                        <span class="text-muted mx-1">|</span>
+                                        <input type="text" class="form-control form-control-sm text-center" name="x2_{{ sensor.id }}" value="{{ sensor.x2|default_if_none:'' }}" style="width:65px;" placeholder="x2">
+                                        <span class="text-muted">→</span>
+                                        <input type="text" class="form-control form-control-sm text-center" name="y2_{{ sensor.id }}" value="{{ sensor.y2|default_if_none:'' }}" style="width:65px;" placeholder="y2">
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Panel: Encoder ─────────────────────── -->
+            <div class="wb-panel" id="panel-encoder">
+                <div class="card bg-white border-light shadow-sm mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-tachometer-alt mr-2 text-primary"></i>Encoder (E1 — E2)</h5>
+                        <button type="submit" form="form-encoder" class="btn btn-primary btn-sm">
+                            <i class="fas fa-save mr-1"></i>Lưu Encoder
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" id="form-encoder" class="wb-ajax-form" data-reload="true">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="save_encoder">
+                            {% for sensor in encoder_sensors %}
+                            <div class="sensor-card {% if not sensor.is_active %}inactive{% endif %}">
+                                <div class="sensor-card-header">
+                                    <span class="code">{{ sensor.channel_code }}</span>
+                                    <div class="d-flex align-items-center" style="gap: 8px;">
+                                        <input type="text" class="form-control form-control-sm" name="name_{{ sensor.id }}"
+                                               value="{{ sensor.display_name }}" placeholder="Tên sensor" style="width: 140px;">
+                                        <input type="text" class="form-control form-control-sm text-center" name="unit_{{ sensor.id }}"
+                                               value="{{ sensor.unit }}" placeholder="đơn vị" style="width: 60px;">
+                                        <label class="toggle-active mb-0">
+                                            <input type="checkbox" name="is_active_{{ sensor.id }}" {% if sensor.is_active %}checked{% endif %}>
+                                            <span class="ml-1" style="font-size:0.75rem;">On</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="live-values">
+                                    <div class="live-val">
+                                        <div class="lbl">Raw</div>
+                                        <div class="num raw" id="raw-encoder-{{ sensor.channel_code }}">--</div>
+                                    </div>
+                                    <div class="live-val">
+                                        <div class="lbl">Real</div>
+                                        <div class="num" id="real-encoder-{{ sensor.channel_code }}">--</div>
+                                    </div>
+                                    <div class="live-val">
+                                        <div class="lbl">Timestamp</div>
+                                        <div class="ts" id="ts-encoder-{{ sensor.channel_code }}">--</div>
+                                    </div>
+                                </div>
+                                <div class="calc-row">
+                                    <label>Công thức:</label>
+                                    <select class="form-control form-control-sm wb-calc-mode" name="calc_mode_{{ sensor.id }}" data-sid="{{ sensor.id }}" style="width: 100px;">
+                                        <option value="weight" {% if sensor.calc_mode == 'weight' %}selected{% endif %}>Hệ số</option>
+                                        <option value="interpolation_2point" {% if sensor.calc_mode == 'interpolation_2point' %}selected{% endif %}>Nội suy 2đ</option>
+                                    </select>
+                                    <div class="wb-mode-weight {% if sensor.calc_mode == 'interpolation_2point' %}d-none{% endif %}" data-sid="{{ sensor.id }}">
+                                        <input type="text" class="form-control form-control-sm text-center" name="weight_{{ sensor.id }}" value="{{ sensor.weight|default_if_none:'' }}" style="width: 90px;" placeholder="hệ số">
+                                    </div>
+                                    <div class="wb-mode-interp {% if sensor.calc_mode != 'interpolation_2point' %}d-none{% endif %}" data-sid="{{ sensor.id }}" style="display:flex; align-items:center; gap:4px;">
+                                        <input type="text" class="form-control form-control-sm text-center" name="x1_{{ sensor.id }}" value="{{ sensor.x1|default_if_none:'' }}" style="width:65px;" placeholder="x1">
+                                        <span class="text-muted">→</span>
+                                        <input type="text" class="form-control form-control-sm text-center" name="y1_{{ sensor.id }}" value="{{ sensor.y1|default_if_none:'' }}" style="width:65px;" placeholder="y1">
+                                        <span class="text-muted mx-1">|</span>
+                                        <input type="text" class="form-control form-control-sm text-center" name="x2_{{ sensor.id }}" value="{{ sensor.x2|default_if_none:'' }}" style="width:65px;" placeholder="x2">
+                                        <span class="text-muted">→</span>
+                                        <input type="text" class="form-control form-control-sm text-center" name="y2_{{ sensor.id }}" value="{{ sensor.y2|default_if_none:'' }}" style="width:65px;" placeholder="y2">
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Panel: Digital Input ───────────────── -->
+            <div class="wb-panel" id="panel-di">
+                <div class="card bg-white border-light shadow-sm mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-toggle-on mr-2 text-primary"></i>Digital Input (Rain)</h5>
+                        <button type="submit" form="form-rain" class="btn btn-primary btn-sm">
+                            <i class="fas fa-save mr-1"></i>Lưu DI
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" id="form-rain" class="wb-ajax-form" data-reload="true">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="save_rain">
+                            {% for sensor in rain_sensors %}
+                            <div class="sensor-card {% if not sensor.is_active %}inactive{% endif %}">
+                                <div class="sensor-card-header">
+                                    <span class="code">{{ sensor.channel_code }}</span>
+                                    <div class="d-flex align-items-center" style="gap: 8px;">
+                                        <input type="text" class="form-control form-control-sm" name="name_{{ sensor.id }}"
+                                               value="{{ sensor.display_name }}" placeholder="Tên sensor" style="width: 140px;">
+                                        <input type="text" class="form-control form-control-sm text-center" name="unit_{{ sensor.id }}"
+                                               value="{{ sensor.unit }}" placeholder="đơn vị" style="width: 60px;">
+                                        <label class="toggle-active mb-0">
+                                            <input type="checkbox" name="is_active_{{ sensor.id }}" {% if sensor.is_active %}checked{% endif %}>
+                                            <span class="ml-1" style="font-size:0.75rem;">On</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="live-values">
+                                    <div class="live-val">
+                                        <div class="lbl">Raw</div>
+                                        <div class="num raw" id="raw-di-{{ sensor.channel_code }}">--</div>
+                                    </div>
+                                    <div class="live-val">
+                                        <div class="lbl">Real</div>
+                                        <div class="num" id="real-di-{{ sensor.channel_code }}">--</div>
+                                    </div>
+                                    <div class="live-val">
+                                        <div class="lbl">Timestamp</div>
+                                        <div class="ts" id="ts-di-{{ sensor.channel_code }}">--</div>
+                                    </div>
+                                </div>
+                                <div class="calc-row">
+                                    <label>Công thức:</label>
+                                    <select class="form-control form-control-sm wb-calc-mode" name="calc_mode_{{ sensor.id }}" data-sid="{{ sensor.id }}" style="width: 100px;">
+                                        <option value="weight" {% if sensor.calc_mode == 'weight' %}selected{% endif %}>Hệ số</option>
+                                        <option value="interpolation_2point" {% if sensor.calc_mode == 'interpolation_2point' %}selected{% endif %}>Nội suy 2đ</option>
+                                    </select>
+                                    <div class="wb-mode-weight {% if sensor.calc_mode == 'interpolation_2point' %}d-none{% endif %}" data-sid="{{ sensor.id }}">
+                                        <input type="text" class="form-control form-control-sm text-center" name="weight_{{ sensor.id }}" value="{{ sensor.weight|default_if_none:'' }}" style="width: 90px;" placeholder="hệ số">
+                                    </div>
+                                    <div class="wb-mode-interp {% if sensor.calc_mode != 'interpolation_2point' %}d-none{% endif %}" data-sid="{{ sensor.id }}" style="display:flex; align-items:center; gap:4px;">
+                                        <input type="text" class="form-control form-control-sm text-center" name="x1_{{ sensor.id }}" value="{{ sensor.x1|default_if_none:'' }}" style="width:65px;" placeholder="x1">
+                                        <span class="text-muted">→</span>
+                                        <input type="text" class="form-control form-control-sm text-center" name="y1_{{ sensor.id }}" value="{{ sensor.y1|default_if_none:'' }}" style="width:65px;" placeholder="y1">
+                                        <span class="text-muted mx-1">|</span>
+                                        <input type="text" class="form-control form-control-sm text-center" name="x2_{{ sensor.id }}" value="{{ sensor.x2|default_if_none:'' }}" style="width:65px;" placeholder="x2">
+                                        <span class="text-muted">→</span>
+                                        <input type="text" class="form-control form-control-sm text-center" name="y2_{{ sensor.id }}" value="{{ sensor.y2|default_if_none:'' }}" style="width:65px;" placeholder="y2">
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Panel: RS485 Bus 1 ─────────────────── -->
+            <div class="wb-panel" id="panel-rs485-1">
+                <div class="card bg-white border-light shadow-sm mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-exchange-alt mr-2 text-primary"></i>RS485 Bus 1</h5>
+                        <div>
+                            <button type="button" class="btn btn-outline-primary btn-sm" data-toggle="modal" data-target="#modal-add-modbus" onclick="document.getElementById('add-modbus-bus').value='RS485-1';">
+                                <i class="fas fa-plus mr-1"></i>Thêm
+                            </button>
+                            <button type="submit" form="form-rs485-1" class="btn btn-primary btn-sm">
+                                <i class="fas fa-save mr-1"></i>Lưu
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" id="form-rs485-1" class="wb-ajax-form" data-reload="true">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="save_modbus_bus1">
+                            {% for sensor in modbus_bus1_sensors %}
+                            {% include 'station/workbench_partials/modbus-card.html' with sensor=sensor group='rs485_1' bus_name='RS485-1' %}
+                            {% empty %}
+                            <div class="text-center text-muted py-4">Chưa có sensor RS485 Bus 1. Bấm <strong>Thêm</strong> để tạo mới.</div>
+                            {% endfor %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Panel: RS485 Bus 2 ─────────────────── -->
+            <div class="wb-panel" id="panel-rs485-2">
+                <div class="card bg-white border-light shadow-sm mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-exchange-alt mr-2 text-primary"></i>RS485 Bus 2</h5>
+                        <div>
+                            <button type="button" class="btn btn-outline-primary btn-sm" data-toggle="modal" data-target="#modal-add-modbus" onclick="document.getElementById('add-modbus-bus').value='RS485-2';">
+                                <i class="fas fa-plus mr-1"></i>Thêm
+                            </button>
+                            <button type="submit" form="form-rs485-2" class="btn btn-primary btn-sm">
+                                <i class="fas fa-save mr-1"></i>Lưu
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" id="form-rs485-2" class="wb-ajax-form" data-reload="true">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="save_modbus_bus2">
+                            {% for sensor in modbus_bus2_sensors %}
+                            {% include 'station/workbench_partials/modbus-card.html' with sensor=sensor group='rs485_2' bus_name='RS485-2' %}
+                            {% empty %}
+                            <div class="text-center text-muted py-4">Chưa có sensor RS485 Bus 2. Bấm <strong>Thêm</strong> để tạo mới.</div>
+                            {% endfor %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Panel: Modbus TCP ──────────────────── -->
+            <div class="wb-panel" id="panel-tcp">
+                <div class="card bg-white border-light shadow-sm mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-network-wired mr-2 text-primary"></i>Modbus TCP</h5>
+                        <div>
+                            <button type="button" class="btn btn-outline-primary btn-sm" data-toggle="modal" data-target="#modal-add-tcp-wb">
+                                <i class="fas fa-plus mr-1"></i>Thêm
+                            </button>
+                            <button type="submit" form="form-tcp" class="btn btn-primary btn-sm">
+                                <i class="fas fa-save mr-1"></i>Lưu
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" id="form-tcp" class="wb-ajax-form" data-reload="true">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="save_tcp">
+                            {% for sensor in tcp_sensors %}
+                            {% include 'station/workbench_partials/tcp-card.html' with sensor=sensor %}
+                            {% empty %}
+                            <div class="text-center text-muted py-4">Chưa có sensor Modbus TCP. Bấm <strong>Thêm</strong> để tạo mới.</div>
+                            {% endfor %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Panel: IEC 62056 ───────────────────── -->
+            <div class="wb-panel" id="panel-iec">
+                <div class="card bg-white border-light shadow-sm mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-bolt mr-2 text-primary"></i>IEC 62056</h5>
+                        <div>
+                            <button type="button" class="btn btn-outline-primary btn-sm" data-toggle="modal" data-target="#modal-add-iec-wb">
+                                <i class="fas fa-plus mr-1"></i>Thêm
+                            </button>
+                            <button type="submit" form="form-iec" class="btn btn-primary btn-sm">
+                                <i class="fas fa-save mr-1"></i>Lưu
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" id="form-iec" class="wb-ajax-form" data-reload="true">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="save_iec62056">
+                            {% for sensor in iec62056_sensors %}
+                            {% include 'station/workbench_partials/iec-card.html' with sensor=sensor %}
+                            {% empty %}
+                            <div class="text-center text-muted py-4">Chưa có sensor IEC 62056. Bấm <strong>Thêm</strong> để tạo mới.</div>
+                            {% endfor %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Panel: Chỉnh sửa trạm ─────────────── -->
+            <div class="wb-panel" id="panel-station-edit">
+                <div class="card bg-white border-light shadow-sm mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-edit mr-2 text-primary"></i>Chỉnh sửa thông tin trạm</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" class="wb-ajax-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update_station">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Tên trạm</label>
+                                    <input type="text" name="name" class="form-control" value="{{ station.name }}" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Ký hiệu công trình</label>
+                                    <input type="text" name="plant_code" class="form-control" value="{{ station.plant_code }}" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Tỉnh/Thành</label>
+                                    <select name="province_code" class="form-control" required>
+                                        {% for code, label in province_choices %}
+                                            <option value="{{ code }}" {% if station.province_code == code %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label>Vĩ độ</label>
+                                    <input type="number" step="any" name="latitude" class="form-control" value="{{ station.latitude|default:'' }}">
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label>Kinh độ</label>
+                                    <input type="number" step="any" name="longitude" class="form-control" value="{{ station.longitude|default:'' }}">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save mr-1"></i>Lưu thông tin
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Panel: MQTT & Kết nối ──────────────── -->
+            <div class="wb-panel" id="panel-mqtt">
+                <div class="card bg-white border-light shadow-sm mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-satellite-dish mr-2 text-primary"></i>MQTT & Kết nối</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm table-borderless mb-3">
+                            <tr>
+                                <td class="text-muted" style="width: 35%;">MQTT User</td>
+                                <td><code>{{ station.device_id }}</code></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">MQTT Password</td>
+                                <td><code>{{ station.mqtt_password|default:"chưa đăng ký" }}</code></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Lần kết nối cuối</td>
+                                <td>{{ station.last_seen_at|date:"d/m/Y H:i:s"|default:"Chưa có" }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Firmware</td>
+                                <td><code>{{ station.device_firmware_version|default:"--" }}</code></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">WiFi SSID</td>
+                                <td><code>{{ station.device_wifi_ssid|default:"--" }}</code></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">WiFi Password</td>
+                                <td><code>{{ station.device_wifi_password|default:"--" }}</code></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">MQTT Broker</td>
+                                <td>
+                                    {% if station.device_mqtt_host %}
+                                        <code>{{ station.device_mqtt_host }}:{{ station.device_mqtt_port|default:"1883" }}</code>
+                                    {% else %}
+                                        <span class="text-muted">--</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </table>
+                        <form method="post" class="wb-ajax-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="reregister_mqtt">
+                            <button type="submit" class="btn btn-warning btn-sm" onclick="return confirm('Đăng ký lại MQTT? Password sẽ được sinh mới.')">
+                                <i class="fas fa-sync-alt mr-1"></i>Re-register MQTT
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card bg-white border-light shadow-sm mb-4">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                        <h5 class="mb-0"><i class="fas fa-microchip mr-2 text-info"></i>Cập nhật Firmware (OTA)</h5>
+                        <span class="badge badge-light" style="font-size:0.75rem;">
+                            FW hiện tại: <strong>{{ station.device_firmware_version|default:"--" }}</strong>
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <!-- Upload firmware -->
+                        <div class="mb-3">
+                            <p class="text-muted mb-1" style="font-size:0.85rem;"><strong>Upload firmware</strong></p>
+                            <form method="post" enctype="multipart/form-data" id="ota-upload-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="upload_firmware">
+                                <div class="input-group input-group-sm mb-2" style="max-width:400px;">
+                                    <input type="file" class="form-control" id="fw-file-input" name="firmware_file" accept=".bin">
+                                    <button type="submit" class="btn btn-primary btn-sm" id="btn-upload-fw">
+                                        <i class="fas fa-upload mr-1"></i>Upload
+                                    </button>
+                                </div>
+                            </form>
+                            <small class="text-muted d-block" id="fw-upload-info">
+                            {% if station.firmware_uploaded_at %}
+                                <i class="fas fa-check-circle text-success mr-1"></i>
+                                Đã upload lúc {{ station.firmware_uploaded_at|date:"H:i d/m/Y" }}
+                                — SHA256: <code>{{ station.firmware_checksum|truncatechars:16 }}</code>
+                            {% endif %}
+                            </small>
+                        </div>
+
+                        <hr>
+
+                        <!-- OTA Update -->
+                        <div class="mb-3">
+                            <p class="text-muted mb-1" style="font-size:0.85rem;"><strong>Cập nhật OTA</strong></p>
+                            <button class="btn btn-warning btn-sm" id="btn-ota-update"
+                                    {% if not station.firmware_uploaded_at %}disabled{% endif %}
+                                    onclick="startOtaUpdate()">
+                                <i class="fas fa-cloud-download-alt mr-1"></i>Gửi lệnh OTA
+                            </button>
+                        </div>
+
+                        <!-- OTA Confirm Modal -->
+                        <div class="modal fade" id="modal-ota-confirm" tabindex="-1" role="dialog" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title"><i class="fas fa-cloud-download-alt mr-2 text-warning"></i>Xác nhận OTA</h5>
+                                        <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p>Bạn có chắc chắn muốn gửi lệnh cập nhật firmware OTA cho trạm <strong>{{ station.name }}</strong>?</p>
+                                        <p class="text-warning mb-0"><small><i class="fas fa-exclamation-triangle mr-1"></i>Thiết bị sẽ khởi động lại sau khi cập nhật.</small></p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-warning" id="btn-ota-confirm" onclick="doOtaUpdate()">Cập nhật OTA</button>
+                                        <button type="button" class="btn btn-link text-gray ml-auto" data-dismiss="modal">Hủy</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <!-- Console log -->
+                        <div class="mb-1">
+                            <p class="text-muted mb-1" style="font-size:0.85rem;"><strong>Tiến trình OTA</strong></p>
+                        <div id="ota-console" class="border rounded p-2"
+                             style="background:#1e1e1e; color:#d4d4d4; font-family:'Fira Code','Consolas','Courier New',monospace;
+                                    font-size:0.78rem; height:180px; overflow-y:auto; line-height:1.6;">
+                            <div id="ota-console-lines">
+                                <div class="text-muted">> Sẵn sàng. Chọn file firmware rồi bấm "Cập nhật OTA".</div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Remote Control -->
+                <div class="card bg-white border-light shadow-sm mb-4">
+                    <div class="card-header d-flex align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-terminal mr-2 text-danger"></i>Điều khiển từ xa</h5>
+                    </div>
+                    <div class="card-body">
+
+                        <!-- Reset ESP -->
+                        <div class="mb-3">
+                            <p class="text-muted mb-1" style="font-size:0.85rem;"><strong>Khởi động lại thiết bị</strong></p>
+                            <button class="btn btn-danger btn-sm" id="btn-reset-esp"
+                                    onclick="sendCmd('reset', {})">
+                                <i class="fas fa-power-off mr-1"></i>Reset ESP
+                            </button>
+                        </div>
+
+                        <hr>
+
+                        <!-- Cập nhật WiFi -->
+                        <div class="mb-3">
+                            <p class="text-muted mb-1" style="font-size:0.85rem;"><strong>Cập nhật WiFi</strong></p>
+                            <div class="input-group input-group-sm mb-2">
+                                <span class="input-group-text" style="width:80px;">SSID</span>
+                                <input type="text" class="form-control" id="wifi-ssid" value="{{ station.device_wifi_ssid|default:'' }}" placeholder="Tên WiFi">
+                            </div>
+                            <div class="input-group input-group-sm mb-2">
+                                <span class="input-group-text" style="width:80px;">Password</span>
+                                <input type="password" class="form-control" id="wifi-pass" value="{{ station.device_wifi_password|default:'' }}" placeholder="Mật khẩu WiFi">
+                            </div>
+                            <button class="btn btn-warning btn-sm" onclick="sendCmd('set_wifi', {ssid: document.getElementById('wifi-ssid').value, password: document.getElementById('wifi-pass').value})">
+                                <i class="fas fa-wifi mr-1"></i>Cập nhật WiFi
+                            </button>
+                        </div>
+
+                        <hr>
+
+                        <!-- Cập nhật MQTT Broker -->
+                        <div class="mb-1">
+                            <p class="text-muted mb-1" style="font-size:0.85rem;"><strong>Cập nhật MQTT Broker</strong></p>
+                            <div class="input-group input-group-sm mb-2">
+                                <span class="input-group-text" style="width:80px;">Host/IP</span>
+                                <input type="text" class="form-control" id="mqtt-host" value="{{ station.device_mqtt_host|default:'' }}" placeholder="192.168.1.100">
+                            </div>
+                            <div class="input-group input-group-sm mb-2">
+                                <span class="input-group-text" style="width:80px;">Port</span>
+                                <input type="number" class="form-control" id="mqtt-port" value="{{ station.device_mqtt_port|default:'1883' }}">
+                            </div>
+                            <button class="btn btn-info btn-sm text-white" onclick="sendCmd('set_mqtt', {host: document.getElementById('mqtt-host').value, port: parseInt(document.getElementById('mqtt-port').value)})">
+                                <i class="fas fa-server mr-1"></i>Cập nhật MQTT
+                            </button>
+                        </div>
+
+                        <div id="cmd-result" class="mt-3" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /col-xl-8 -->
+    </div><!-- /row -->
+
+    <!-- ═══════ MODALS ═══════ -->
+
+    <!-- Modal: Add Modbus RTU -->
+    <div class="modal fade" id="modal-add-modbus" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Thêm sensor Modbus RTU</h5>
+                    <button type="button" class="btn-close" data-dismiss="modal"></button>
+                </div>
+                <form method="post" class="wb-ajax-form" data-reload="true">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_modbus">
+                    <input type="hidden" name="bus_name" id="add-modbus-bus" value="RS485-1">
+                    <div class="modal-body">
+                        <div class="form-group mb-3">
+                            <label>Tên cảm biến</label>
+                            <input type="text" name="modbus_name" class="form-control" placeholder="VD: Mực nước thượng lưu">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>Đơn vị</label>
+                            <input type="text" name="modbus_unit" class="form-control" placeholder="m, mm, m3/s...">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-6 mb-3">
+                                <label>Slave ID</label>
+                                <input type="number" name="slave_id" class="form-control" value="1" min="1" max="247">
+                            </div>
+                            <div class="form-group col-6 mb-3">
+                                <label>Register Address</label>
+                                <input type="number" name="register_address" class="form-control" value="0" min="0">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Thêm sensor</button>
+                        <button type="button" class="btn btn-link text-gray" data-dismiss="modal">Đóng</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add TCP -->
+    <div class="modal fade" id="modal-add-tcp-wb" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Thêm sensor Modbus TCP</h5>
+                    <button type="button" class="btn-close" data-dismiss="modal"></button>
+                </div>
+                <form method="post" class="wb-ajax-form" data-reload="true">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_tcp">
+                    <div class="modal-body">
+                        <div class="form-group mb-3">
+                            <label>Tên cảm biến</label>
+                            <input type="text" name="tcp_name" class="form-control" placeholder="Sensor TCP">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>Đơn vị</label>
+                            <input type="text" name="tcp_unit" class="form-control" placeholder="kWh, V...">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-8 mb-3">
+                                <label>Host / IP</label>
+                                <input type="text" name="tcp_host" class="form-control" placeholder="192.168.1.100" required>
+                            </div>
+                            <div class="form-group col-4 mb-3">
+                                <label>Port</label>
+                                <input type="number" name="tcp_port" class="form-control" value="502">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-6 mb-3">
+                                <label>Slave ID</label>
+                                <input type="number" name="slave_id" class="form-control" value="1">
+                            </div>
+                            <div class="form-group col-6 mb-3">
+                                <label>Address</label>
+                                <input type="number" name="register_address" class="form-control" value="0">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Thêm sensor</button>
+                        <button type="button" class="btn btn-link text-gray" data-dismiss="modal">Đóng</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add IEC62056 -->
+    <div class="modal fade" id="modal-add-iec-wb" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Thêm sensor IEC 62056</h5>
+                    <button type="button" class="btn-close" data-dismiss="modal"></button>
+                </div>
+                <form method="post" class="wb-ajax-form" data-reload="true">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_iec62056">
+                    <div class="modal-body">
+                        <div class="form-group mb-3">
+                            <label>Tên cảm biến</label>
+                            <input type="text" name="iec_name" class="form-control" placeholder="Sensor IEC">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>Đơn vị</label>
+                            <input type="text" name="iec_unit" class="form-control" placeholder="kWh, V, A...">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>OBIS Code</label>
+                            <input type="text" name="obis_code" class="form-control" placeholder="1.0.1.8.0*255" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-6 mb-3">
+                                <label>Meter Address</label>
+                                <input type="text" name="meter_address" class="form-control" placeholder="(tùy chọn)">
+                            </div>
+                            <div class="form-group col-6 mb-3">
+                                <label>Baudrate</label>
+                                <input type="number" name="baudrate" class="form-control" value="9600">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Thêm sensor</button>
+                        <button type="button" class="btn btn-link text-gray" data-dismiss="modal">Đóng</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden form: delete dynamic sensor -->
+    <form method="post" id="wb-delete-form" class="wb-ajax-form" data-reload="true" style="display:none;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete_dynamic">
+        <input type="hidden" name="sensor_id" id="wb-del-sid" value="">
+        <input type="hidden" name="bus_name" id="wb-del-bus" value="">
+    </form>
+
+    {% include 'includes/footer.html' %}
+</main>
+{% endblock content %}
+
+{% load static %}
+{% block javascripts %}
+<div id="wb-data"
+     data-station-id="{{ station.pk }}"
+     data-last-readings="{{ last_readings_json }}"
+     data-debug-on="{{ station.debug_mode|yesno:'true,false' }}"
+     data-csrf="{{ csrf_token }}"
+     data-cmd-url="{% url 'station-cmd' pk=station.pk %}"
+     style="display:none;"></div>
+<script src="{% static 'assets/js/workbench.js' %}"></script>
+{% endblock javascripts %}

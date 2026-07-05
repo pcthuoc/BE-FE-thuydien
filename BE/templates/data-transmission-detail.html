@@ -1,0 +1,379 @@
+{% extends "layouts/base.html" %}
+
+{% block title %} Chi tiết truyền dữ liệu {% endblock %}
+
+{% block stylesheets %}
+<style>
+    .factor-row {
+        transition: background-color 0.2s;
+    }
+    .factor-row:hover {
+        background-color: rgba(0,0,0,0.02);
+    }
+    .status-live { color: var(--bs-success); }
+    .status-test { color: var(--bs-warning); }
+    .status-error { color: var(--bs-danger); }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+<main class="content">
+    {% include 'includes/navigation.html' %}
+
+    <div class="py-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb breadcrumb-dark breadcrumb-transparent">
+                <li class="breadcrumb-item"><a href="/"><span class="fas fa-home"></span></a></li>
+                <li class="breadcrumb-item"><a href="#">Cấu hình</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'data-transmission' %}">Truyền dữ liệu</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ transmission.name }}</li>
+            </ol>
+        </nav>
+        
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center">
+            <h2 class="h4">{{ transmission.name }}</h2>
+            <div>
+                <a href="{% url 'data-transmission-logs' transmission.id %}" class="btn btn-outline-info btn-sm mr-2">
+                    <i class="fas fa-history mr-1"></i> Xem log
+                </a>
+                <button class="btn btn-warning btn-sm" data-toggle="modal" data-target="#backfillModal">
+                    <i class="fas fa-sync-alt mr-1"></i> Bù dữ liệu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Thông tin chi tiết -->
+        <div class="col-12 col-lg-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle mr-2"></i>Thông tin cấu hình</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm table-borderless" style="table-layout:fixed;">
+                        <tr>
+                            <td class="text-muted" style="width: 40%;">Thủy điện</td>
+                            <td><strong>{{ site_name }}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Đơn vị nhận</td>
+                            <td>
+                                <span class="badge 
+                                    {% if transmission.receiver_type == 'CUC_TNN' %}bg-primary
+                                    {% elif transmission.receiver_type == 'TCKTTV' %}bg-info
+                                    {% elif transmission.receiver_type == 'SO_TNMT' %}bg-warning
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ transmission.get_receiver_type_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Mã tỉnh</td>
+                            <td>{{ transmission.province_code }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Ký hiệu TĐ</td>
+                            <td>{{ transmission.plant_symbol }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Tần suất</td>
+                            <td>{{ transmission.interval_minutes }} phút</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Trạng thái</td>
+                            <td>
+                                {% if transmission.is_active %}
+                                <span class="text-success"><i class="fas fa-check-circle"></i> Hoạt động</span>
+                                {% else %}
+                                <span class="text-danger"><i class="fas fa-times-circle"></i> Tạm dừng</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Endpoint</td>
+                            <td><small class="text-break">{{ transmission.endpoint_url }}</small></td>
+                        </tr>
+                        {% if transmission.last_transmission_at %}
+                        <tr>
+                            <td class="text-muted">Lần truyền cuối</td>
+                            <td>
+                                <span class="{% if transmission.last_transmission_status %}text-success{% else %}text-danger{% endif %}">
+                                    {{ transmission.last_transmission_at|date:"d/m/Y H:i" }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Danh sách yếu tố -->
+        <div class="col-12 col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-list-alt mr-2"></i>Yếu tố truyền dữ liệu</h5>
+                    <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#addFactorModal">
+                        <i class="fas fa-plus mr-1"></i> Thêm yếu tố
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th style="width:5%;">#</th>
+                                    <th style="width:25%;">Loại yếu tố</th>
+                                    <th style="width:25%;">Nguồn dữ liệu</th>
+                                    <th style="width:15%;">Loại dữ liệu</th>
+                                    <th style="width:15%;">Trạng thái</th>
+                                    <th style="width:15%;" class="text-center">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for factor in factors %}
+                                <tr class="factor-row">
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>
+                                        <strong>{{ factor.get_factor_type_display }}</strong>
+                                    </td>
+                                    <td>
+                                        {% if factor.calculated_value %}
+                                        <span class="badge bg-info">Giá trị tính toán</span>
+                                        <small class="d-block text-muted">{{ factor.calculated_value.name }}</small>
+                                        {% elif factor.station_sensor %}
+                                        <span class="badge bg-secondary">Cảm biến</span>
+                                        <small class="d-block text-muted">{{ factor.station_sensor.name }}</small>
+                                        {% else %}
+                                        <span class="text-muted">Chưa cấu hình</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">{{ factor.get_data_type_display }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="status-{{ factor.status }}">
+                                            {% if factor.status == 'live' %}
+                                            <i class="fas fa-circle"></i> Live
+                                            {% elif factor.status == 'test' %}
+                                            <i class="fas fa-flask"></i> Test
+                                            {% else %}
+                                            <i class="fas fa-exclamation-triangle"></i> Lỗi
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm">
+                                            <button type="button" class="btn btn-outline-secondary" 
+                                                    data-toggle="modal" data-target="#editFactorModal{{ factor.id }}">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-outline-danger"
+                                                    onclick="confirmDeleteFactor({{ factor.id }}, '{{ factor.get_factor_type_display }}')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Modal sửa yếu tố -->
+                                <div class="modal fade" id="editFactorModal{{ factor.id }}" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <form method="POST" action="{% url 'data-transmission-factor-update' transmission.id factor.id %}">
+                                                {% csrf_token %}
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Sửa yếu tố</h5>
+                                                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <div class="form-group">
+                                                        <label>Loại yếu tố</label>
+                                                        <select name="factor_type" class="form-control" required>
+                                                            {% for code, label in factor_type_choices %}
+                                                            <option value="{{ code }}" {% if factor.factor_type == code %}selected{% endif %}>{{ label }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label>Nguồn: Giá trị tính toán</label>
+                                                        <select name="calculated_value_id" class="form-control">
+                                                            <option value="">-- Không chọn --</option>
+                                                            {% for cv in calculated_values %}
+                                                            <option value="{{ cv.id }}" {% if factor.calculated_value_id == cv.id %}selected{% endif %}>{{ cv.name }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label>Nguồn: Cảm biến trạm</label>
+                                                        <select name="station_sensor_id" class="form-control">
+                                                            <option value="">-- Không chọn --</option>
+                                                            {% for sensor in station_sensors %}
+                                                            <option value="{{ sensor.id }}" {% if factor.station_sensor_id == sensor.id %}selected{% endif %}>{{ sensor.name }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label>Loại dữ liệu</label>
+                                                        <select name="data_type" class="form-control">
+                                                            {% for code, label in data_type_choices %}
+                                                            <option value="{{ code }}" {% if factor.data_type == code %}selected{% endif %}>{{ label }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label>Trạng thái</label>
+                                                        <select name="status" class="form-control">
+                                                            {% for code, label in status_choices %}
+                                                            <option value="{{ code }}" {% if factor.status == code %}selected{% endif %}>{{ label }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                                                    <button type="submit" class="btn btn-primary">Cập nhật</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">
+                                        <i class="fas fa-inbox fa-2x mb-2 d-block"></i>
+                                        Chưa có yếu tố nào. Nhấn "Thêm yếu tố" để bắt đầu.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Modal thêm yếu tố -->
+<div class="modal fade" id="addFactorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{% url 'data-transmission-factor-create' transmission.id %}">
+                {% csrf_token %}
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title"><i class="fas fa-plus mr-2"></i>Thêm yếu tố truyền</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Loại yếu tố <span class="text-danger">*</span></label>
+                        <select name="factor_type" class="form-control" required>
+                            <option value="">-- Chọn loại --</option>
+                            {% for code, label in factor_type_choices %}
+                            <option value="{{ code }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Theo quy định TT17/2021 và NĐ48/NĐ114</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Nguồn dữ liệu: Giá trị tính toán</label>
+                        <select name="calculated_value_id" class="form-control">
+                            <option value="">-- Không chọn --</option>
+                            {% for cv in calculated_values %}
+                            <option value="{{ cv.id }}">{{ cv.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Chọn nếu yếu tố lấy từ giá trị đã tính toán</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Nguồn dữ liệu: Cảm biến trạm</label>
+                        <select name="station_sensor_id" class="form-control">
+                            <option value="">-- Không chọn --</option>
+                            {% for sensor in station_sensors %}
+                            <option value="{{ sensor.id }}">{{ sensor.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Chọn nếu yếu tố lấy trực tiếp từ cảm biến</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Loại dữ liệu</label>
+                        <select name="data_type" class="form-control">
+                            {% for code, label in data_type_choices %}
+                            <option value="{{ code }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Trạng thái</label>
+                        <select name="status" class="form-control">
+                            {% for code, label in status_choices %}
+                            <option value="{{ code }}" {% if code == 'test' %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Thêm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal bù dữ liệu -->
+<div class="modal fade" id="backfillModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{% url 'data-transmission-backfill' transmission.id %}">
+                {% csrf_token %}
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title"><i class="fas fa-sync-alt mr-2"></i>Bù dữ liệu</h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Bù dữ liệu sẽ gửi lại dữ liệu trong khoảng thời gian đã chọn đến đơn vị tiếp nhận.
+                    </div>
+                    <div class="form-group">
+                        <label>Từ ngày <span class="text-danger">*</span></label>
+                        <input type="datetime-local" name="start_datetime" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Đến ngày <span class="text-danger">*</span></label>
+                        <input type="datetime-local" name="end_datetime" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Ghi chú</label>
+                        <textarea name="note" class="form-control" rows="2" placeholder="Lý do bù dữ liệu..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-warning">Thực hiện bù dữ liệu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Form xóa ẩn -->
+<form id="deleteFactorForm" method="POST" style="display: none;">
+    {% csrf_token %}
+</form>
+{% endblock content %}
+
+{% block javascripts %}
+<script>
+function confirmDeleteFactor(factorId, factorName) {
+    if (confirm('Bạn có chắc muốn xóa yếu tố "' + factorName + '"?')) {
+        var form = document.getElementById('deleteFactorForm');
+        form.action = '/data-transmission/{{ transmission.id }}/factor/' + factorId + '/delete/';
+        form.submit();
+    }
+}
+</script>
+{% endblock javascripts %}

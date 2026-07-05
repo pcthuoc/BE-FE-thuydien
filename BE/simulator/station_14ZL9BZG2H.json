@@ -1,0 +1,73 @@
+{
+  "device_id": "14ZL9BZG2H",
+  "name": "Trạm mô phỏng",
+  "mqtt_password": "YAdz94atbhcN8a$8",
+  "debug_mode": false,
+  "sensors": {
+    "tcp": [
+      {
+        "channel_code": "V1",
+        "is_active": true,
+        "unit": "m",
+        "calc_mode": "weight",
+        "weight": 1.0,
+        "raw_min": 958.0,
+        "raw_max": 973.25
+      },
+      {
+        "channel_code": "V2",
+        "is_active": true,
+        "unit": "",
+        "calc_mode": "weight",
+        "weight": 1.0,
+        "raw_min": 0.2,
+        "raw_max": 0.6
+      },
+      {
+        "channel_code": "V3",
+        "is_active": true,
+        "unit": "mm",
+        "calc_mode": "weight",
+        "weight": 1.0,
+        "raw_min": 0.0,
+        "raw_max": 5.0
+      },
+      {
+        "channel_code": "V4",
+        "is_active": true,
+        "unit": "m",
+        "calc_mode": "weight",
+        "weight": 1.0,
+        "raw_min": 938.0,
+        "raw_max": 945.0
+      },
+      {
+        "channel_code": "V5",
+        "is_active": true,
+        "unit": "MW",
+        "calc_mode": "weight",
+        "weight": 1.0,
+        "raw_min": 7.5,
+        "raw_max": 9.4
+      },
+      {
+        "channel_code": "V6",
+        "is_active": true,
+        "unit": "MW",
+        "calc_mode": "weight",
+        "weight": 1.0,
+        "raw_min": 7.0,
+        "raw_max": 9.4
+      },
+      {
+        "channel_code": "V7",
+        "is_active": true,
+        "unit": "mm",
+        "calc_mode": "weight",
+        "weight": 1.0,
+        "raw_min": 0.0,
+        "raw_max": 5.0
+      }
+    ]
+  }
+}

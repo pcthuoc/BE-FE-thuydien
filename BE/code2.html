@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nậm Xây Luông 3 - Command Center</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@100;300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed": "#251a02",
+                        "warning": "#F59E0B",
+                        "on-tertiary": "#ffffff",
+                        "surface-container-high": "#e6e8eb",
+                        "surface-white": "#FFFFFF",
+                        "surface-dim": "#d8dadd",
+                        "on-primary-container": "#8e92ac",
+                        "surface-variant": "#e0e3e6",
+                        "tertiary-fixed": "#f6e0b5",
+                        "border-subtle": "#E2E8F0",
+                        "tertiary-container": "#362a0d",
+                        "on-primary-fixed-variant": "#41465c",
+                        "secondary": "#0058be",
+                        "on-error-container": "#93000a",
+                        "inverse-surface": "#2d3133",
+                        "on-surface-variant": "#46464d",
+                        "on-secondary-container": "#fefcff",
+                        "inverse-primary": "#c1c5e0",
+                        "on-primary-fixed": "#151a2f",
+                        "danger": "#EF4444",
+                        "tertiary": "#201600",
+                        "outline-variant": "#c7c6cd",
+                        "secondary-fixed": "#d8e2ff",
+                        "success": "#10B981",
+                        "surface-container-highest": "#e0e3e6",
+                        "surface": "#f7f9fc",
+                        "surface-container": "#eceef1",
+                        "on-surface": "#191c1e",
+                        "surface-tint": "#585d75",
+                        "primary-fixed": "#dde1fd",
+                        "on-secondary-fixed": "#001a42",
+                        "outline": "#77767d",
+                        "inverse-on-surface": "#eff1f4",
+                        "background": "#f7f9fc",
+                        "tertiary-fixed-dim": "#d9c49b",
+                        "on-secondary-fixed-variant": "#004395",
+                        "error": "#ba1a1a",
+                        "primary": "#11162a",
+                        "primary-container": "#262b40",
+                        "on-secondary": "#ffffff",
+                        "surface-bright": "#f7f9fc",
+                        "primary-fixed-dim": "#c1c5e0",
+                        "on-error": "#ffffff",
+                        "on-background": "#191c1e",
+                        "on-tertiary-container": "#a3916b",
+                        "surface-container-low": "#f2f4f7",
+                        "error-container": "#ffdad6",
+                        "secondary-container": "#2170e4",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary-fixed-variant": "#534526"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "base": "4px",
+                        "gutter": "16px",
+                        "container-margin": "24px",
+                        "card-padding": "20px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Be Vietnam Pro"],
+                        "headline-lg": ["Be Vietnam Pro"],
+                        "data-mono": ["Be Vietnam Pro"],
+                        "headline-md": ["Be Vietnam Pro"],
+                        "label-md": ["Be Vietnam Pro"],
+                        "body-md": ["Be Vietnam Pro"],
+                        "display-lg": ["Be Vietnam Pro"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "data-mono": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+                        "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Be Vietnam Pro', sans-serif; background-color: #f7f9fc; }
+        .glass-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border: 1px solid #E2E8F0; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .data-gradient { background: linear-gradient(135deg, rgba(255,255,255,1) 0%, rgba(247,249,252,1) 100%); }
+    </style>
+</head>
+<body class="text-on-background">
+<!-- Side Navigation Shell -->
+<aside class="h-screen w-64 fixed left-0 top-0 flex flex-col py-container-margin px-4 bg-surface-white dark:bg-inverse-surface shadow-[4px_0_20px_rgba(38,43,64,0.12)] border-r border-border-subtle dark:border-outline-variant z-50">
+<div class="mb-10 px-2 flex items-center gap-3">
+<div class="p-2 bg-primary-container rounded-lg">
+<span class="material-symbols-outlined text-surface-white">factory</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed leading-tight">Nậm Xây Luông 3</h1>
+<p class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Hydro Power Plant</p>
+</div>
+</div>
+<nav class="flex-1 space-y-2">
+<!-- Navigation Items Mapping -->
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-all duration-200" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-body-md text-body-md">Home</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-secondary font-bold border-r-4 border-secondary bg-surface-container-low" href="#">
+<span class="material-symbols-outlined">monitoring</span>
+<span class="font-body-md text-body-md">Monitoring</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-all duration-200" href="#">
+<span class="material-symbols-outlined">settings_input_component</span>
+<span class="font-body-md text-body-md">Operation</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-all duration-200" href="#">
+<span class="material-symbols-outlined">sync_alt</span>
+<span class="font-body-md text-body-md">Data Transfer</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-all duration-200" href="#">
+<span class="material-symbols-outlined">factory</span>
+<span class="font-body-md text-body-md">Station</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-all duration-200" href="#">
+<span class="material-symbols-outlined">description</span>
+<span class="font-body-md text-body-md">Reports</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-all duration-200" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-body-md text-body-md">Configuration</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-all duration-200" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-body-md text-body-md">Account</span>
+</a>
+</nav>
+<div class="mt-auto border-t border-border-subtle pt-6">
+<button class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-danger hover:bg-error-container/20 transition-all duration-200">
+<span class="material-symbols-outlined">logout</span>
+<span class="font-body-md text-body-md font-semibold">Đăng xuất</span>
+</button>
+</div>
+</aside>
+<!-- Top Navigation Shell -->
+<header class="fixed top-0 right-0 left-64 h-16 flex justify-between items-center px-container-margin bg-surface-white/80 backdrop-blur-md border-b border-border-subtle z-40">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-surface-variant">search</span>
+<div class="font-body-md text-body-md text-on-surface-variant">Search parameters...</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2 bg-surface-container-low px-3 py-1 rounded-full">
+<div class="status-dot bg-success"></div>
+<span class="font-label-md text-label-md text-on-surface-variant">Updated: 10:45 AM</span>
+</div>
+<div class="flex gap-4 items-center">
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer">notifications</span>
+<div class="flex items-center gap-2 border-l border-border-subtle pl-4">
+<img alt="User Profile" class="w-8 h-8 rounded-full border border-border-subtle" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcjXRIr-cRUlsBejagdfKI1bqwo8hUUBlhri1DpjAJ_HJWqGS3MVArZ9JGqPbfcWkTkZN43tOY9U_1-rhHcHuQOUDswzg2PKXMOufT39hKiJnIW78xIZR3GVxfzxy-4Mb_TiQuoZSwkuKQURgocam8sY8-nM2dZKvHOuXmDILhCaVTd6A0_3PEOhsDYKtQsjDJJARabjcyNBwrFVjC-4XEvqKLi7MzaurWwob4o_EpxQGOeiY7BjXBGYAE-o59qxjkKbT9EJT5MXk"/>
+<span class="font-label-md text-label-md font-bold text-primary">pcthuoc</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="ml-64 pt-24 p-container-margin">
+<!-- Dashboard Header / Hero Info -->
+<div class="mb-8 flex justify-between items-end">
+<div>
+<h2 class="font-display-lg text-display-lg text-primary leading-none">Quan trắc hệ thống</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant mt-2">Real-time hydrological monitoring and performance analytics.</p>
+</div>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 bg-surface-white border border-border-subtle px-4 py-2 rounded-xl font-label-md text-label-md hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant">calendar_today</span>
+                    25/05/2026
+                </button>
+<button class="flex items-center gap-2 bg-primary text-surface-white px-6 py-2 rounded-xl font-label-md text-label-md shadow-lg shadow-primary/20 hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined">settings</span>
+                    Cấu hình
+                </button>
+</div>
+</div>
+<!-- Integrated Bento-style Data Grid -->
+<div class="grid grid-cols-12 gap-gutter">
+<!-- SECTION 1: LƯU LƯỢNG VÀO (Inflow) -->
+<div class="col-span-12 lg:col-span-4 glass-card rounded-3xl overflow-hidden shadow-[0_4px_20px_rgba(38,43,64,0.06)] group hover:shadow-xl transition-all duration-300">
+<div class="bg-secondary p-card-padding flex justify-between items-center text-on-secondary">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined">waves</span>
+<h3 class="font-label-md text-label-md uppercase tracking-widest">LƯU LƯỢNG VÀO</h3>
+</div>
+<span class="material-symbols-outlined opacity-50">more_vert</span>
+</div>
+<div class="p-card-padding">
+<div class="flex items-baseline gap-2 mb-6">
+<span class="font-display-lg text-display-lg text-secondary">0.46</span>
+<span class="font-label-md text-label-md text-on-surface-variant">m³/s</span>
+</div>
+<div class="space-y-4">
+<div class="flex justify-between items-center pb-2 border-b border-border-subtle">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant">Q vào - Hồ chứa</span>
+<span class="text-[10px] text-outline">25/05/2026 13:22</span>
+</div>
+<span class="font-data-mono text-data-mono font-bold">0.46 <span class="text-[10px] font-normal">m³/s</span></span>
+</div>
+<div class="flex justify-between items-center pb-2 border-b border-border-subtle">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant">Q vào tbt - Hồ chứa</span>
+<span class="text-[10px] text-outline">25/05/2026 13:22</span>
+</div>
+<span class="font-data-mono text-data-mono font-bold">0.46 <span class="text-[10px] font-normal">m³/s</span></span>
+</div>
+<div class="flex justify-between items-center">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant">Q vào dự báo</span>
+<span class="text-[10px] text-outline">Forecast Mode</span>
+</div>
+<span class="font-data-mono text-data-mono font-bold text-outline">-- <span class="text-[10px] font-normal">m³/s</span></span>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION 2: MỰC NƯỚC - DUNG TÍCH (Levels) -->
+<div class="col-span-12 lg:col-span-4 glass-card rounded-3xl overflow-hidden shadow-[0_4px_20px_rgba(38,43,64,0.06)] group hover:shadow-xl transition-all duration-300">
+<div class="bg-success p-card-padding flex justify-between items-center text-on-secondary">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined">straighten</span>
+<h3 class="font-label-md text-label-md uppercase tracking-widest">MỰC NƯỚC - DUNG TÍCH</h3>
+</div>
+<span class="material-symbols-outlined opacity-50">analytics</span>
+</div>
+<div class="p-card-padding">
+<div class="flex items-baseline gap-2 mb-6">
+<span class="font-display-lg text-display-lg text-success">969.631</span>
+<span class="font-label-md text-label-md text-on-surface-variant">m</span>
+</div>
+<div class="space-y-4">
+<div class="flex justify-between items-center pb-2 border-b border-border-subtle">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant">Hồ chứa</span>
+<span class="text-[10px] text-outline">25/05/2026 13:22</span>
+</div>
+<span class="font-data-mono text-data-mono font-bold">969.631 <span class="text-[10px] font-normal">m</span></span>
+</div>
+<div class="flex justify-between items-center pb-2 border-b border-border-subtle">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant">V - Hồ chứa</span>
+<span class="text-[10px] text-outline">25/05/2026 13:22</span>
+</div>
+<span class="font-data-mono text-data-mono font-bold">2741008 <span class="text-[10px] font-normal">m³</span></span>
+</div>
+<div class="flex justify-between items-center">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant">Hạ lưu</span>
+<span class="text-[10px] text-outline">25/05/2026 13:22</span>
+</div>
+<span class="font-data-mono text-data-mono font-bold">807.315 <span class="text-[10px] font-normal">m</span></span>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION 3: MƯA LƯU VỰC 24H (Precipitation) -->
+<div class="col-span-12 lg:col-span-4 glass-card rounded-3xl overflow-hidden shadow-[0_4px_20px_rgba(38,43,64,0.06)] group hover:shadow-xl transition-all duration-300">
+<div class="bg-warning p-card-padding flex justify-between items-center text-on-secondary">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined">cloudy_snowing</span>
+<h3 class="font-label-md text-label-md uppercase tracking-widest">MƯA LƯU VỰC 24H</h3>
+</div>
+<span class="material-symbols-outlined opacity-50">sensors</span>
+</div>
+<div class="p-card-padding">
+<div class="flex items-baseline gap-2 mb-6">
+<span class="font-display-lg text-display-lg text-warning">0.0</span>
+<span class="font-label-md text-label-md text-on-surface-variant">mm</span>
+</div>
+<div class="space-y-4">
+<div class="flex justify-between items-center pb-2 border-b border-border-subtle">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant">Mưa trạm 1</span>
+<span class="text-[10px] text-outline">25/05/2026 13:15</span>
+</div>
+<span class="font-data-mono text-data-mono font-bold">0 <span class="text-[10px] font-normal">mm</span></span>
+</div>
+<div class="flex justify-between items-center">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant">Mưa trạm 2</span>
+<span class="text-[10px] text-outline">Sensor Online</span>
+</div>
+<span class="font-data-mono text-data-mono font-bold">0 <span class="text-[10px] font-normal">mm</span></span>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION 4: LƯU LƯỢNG QUA NHÀ MÁY (Generation) -->
+<div class="col-span-12 lg:col-span-6 glass-card rounded-3xl overflow-hidden shadow-[0_4px_20px_rgba(38,43,64,0.06)] group hover:shadow-xl transition-all duration-300">
+<div class="bg-primary p-card-padding flex justify-between items-center text-on-secondary">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined">bolt</span>
+<h3 class="font-label-md text-label-md uppercase tracking-widest">LƯU LƯỢNG QUA NHÀ MÁY</h3>
+</div>
+<div class="flex items-center gap-2">
+<div class="status-dot bg-success animate-pulse"></div>
+<span class="text-[10px] font-bold">POWERING GRID</span>
+</div>
+</div>
+<div class="p-card-padding flex gap-8 items-center">
+<div class="flex flex-col">
+<span class="font-display-lg text-display-lg text-primary">11.175</span>
+<span class="font-label-md text-label-md text-on-surface-variant">TOTAL m³/s</span>
+</div>
+<div class="flex-1 grid grid-cols-2 gap-4">
+<div class="bg-surface-container-low p-4 rounded-2xl border border-border-subtle">
+<div class="flex justify-between items-start mb-2">
+<span class="font-label-md text-label-md text-on-surface-variant">Unit H1</span>
+<span class="material-symbols-outlined text-success text-sm">check_circle</span>
+</div>
+<span class="font-headline-md text-headline-md font-bold text-primary">5.587</span>
+<span class="font-label-md text-label-md text-outline block mt-1">m³/s</span>
+</div>
+<div class="bg-surface-container-low p-4 rounded-2xl border border-border-subtle">
+<div class="flex justify-between items-start mb-2">
+<span class="font-label-md text-label-md text-on-surface-variant">Unit H2</span>
+<span class="material-symbols-outlined text-success text-sm">check_circle</span>
+</div>
+<span class="font-headline-md text-headline-md font-bold text-primary">5.589</span>
+<span class="font-label-md text-label-md text-outline block mt-1">m³/s</span>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION 5 & 6: DISCHARGE (Spill & Minimum) - Grouped for Operational Focus -->
+<div class="col-span-12 lg:col-span-6 grid grid-cols-2 gap-gutter">
+<!-- XẢ TRÀN (Spill) -->
+<div class="glass-card rounded-3xl overflow-hidden shadow-[0_4px_20px_rgba(38,43,64,0.06)]">
+<div class="bg-tertiary-container p-card-padding flex items-center gap-3 text-on-tertiary-container">
+<span class="material-symbols-outlined">water_damage</span>
+<h3 class="font-label-md text-label-md uppercase tracking-widest">LƯU LƯỢNG XẢ</h3>
+</div>
+<div class="p-card-padding">
+<div class="flex items-baseline gap-2 mb-4">
+<span class="font-headline-lg text-headline-lg text-primary">0.651</span>
+<span class="font-label-md text-label-md text-on-surface-variant">m³/s</span>
+</div>
+<div class="space-y-3">
+<div class="flex justify-between text-[11px] text-on-surface-variant">
+<span>Tràn tự do</span>
+<span class="font-bold text-primary">0 m³/s</span>
+</div>
+<div class="flex justify-between text-[11px] text-on-surface-variant">
+<span>Độ mở XTT</span>
+<span class="font-bold text-primary">0.138 m</span>
+</div>
+<div class="flex justify-between text-[11px] text-on-surface-variant">
+<span>XTT</span>
+<span class="font-bold text-primary">0.651 m³/s</span>
+</div>
+</div>
+</div>
+</div>
+<!-- XẢ TỐI THIỂU (Min Release) -->
+<div class="glass-card rounded-3xl overflow-hidden shadow-[0_4px_20px_rgba(38,43,64,0.06)]">
+<div class="bg-danger p-card-padding flex items-center gap-3 text-on-secondary">
+<span class="material-symbols-outlined">lock_clock</span>
+<h3 class="font-label-md text-label-md uppercase tracking-widest">XẢ TỐI THIỂU</h3>
+</div>
+<div class="p-card-padding">
+<div class="flex items-baseline gap-2 mb-4">
+<span class="font-headline-lg text-headline-lg text-primary">0.651</span>
+<span class="font-label-md text-label-md text-on-surface-variant">m³/s</span>
+</div>
+<div class="space-y-3">
+<div class="flex justify-between text-[11px] text-on-surface-variant">
+<span>Độ mở XTT</span>
+<span class="font-bold text-primary">0.138 m</span>
+</div>
+<div class="flex justify-between text-[11px] text-on-surface-variant">
+<span>XTT</span>
+<span class="font-bold text-primary">0.651 m³/s</span>
+</div>
+<div class="h-4 bg-success/10 rounded-full flex items-center px-2 mt-4">
+<span class="text-[9px] font-bold text-success uppercase tracking-tighter">Status: Compliant</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- System Summary Ring / Interaction Zone -->
+<div class="mt-8 grid grid-cols-12 gap-gutter">
+<div class="col-span-12 lg:col-span-8 glass-card rounded-3xl p-card-padding flex items-center justify-between border-l-8 border-secondary">
+<div class="flex items-center gap-6">
+<div class="relative w-20 h-20">
+<svg class="w-20 h-20 transform -rotate-90">
+<circle cx="40" cy="40" fill="transparent" r="36" stroke="#E2E8F0" stroke-width="8"></circle>
+<circle cx="40" cy="40" fill="transparent" r="36" stroke="#0058be" stroke-dasharray="226.2" stroke-dashoffset="45.2" stroke-width="8"></circle>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center font-bold text-primary">80%</div>
+</div>
+<div>
+<h4 class="font-headline-md text-headline-md text-primary">Overall Station Efficiency</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">Stable performance across all generating units. No anomalies detected in past 24h.</p>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-label-md text-label-md uppercase text-outline">Peak Flow Prediction</span>
+<span class="font-headline-md text-headline-md font-bold text-secondary">0.52 m³/s</span>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-4 glass-card rounded-3xl p-card-padding flex flex-col justify-center bg-primary text-surface-white">
+<div class="flex items-center gap-2 mb-1">
+<span class="material-symbols-outlined text-sm">schedule</span>
+<span class="font-label-md text-label-md uppercase opacity-70">Next System Sync</span>
+</div>
+<div class="font-display-lg text-display-lg font-bold">14:00</div>
+<div class="mt-4 flex items-center justify-between">
+<span class="font-body-md text-body-md">Auto-reporting enabled</span>
+<span class="material-symbols-outlined text-success">task_alt</span>
+</div>
+</div>
+</div>
+</main>
+<script>
+        // Simple micro-interaction for cards
+        document.querySelectorAll('.glass-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-4px)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body></html>

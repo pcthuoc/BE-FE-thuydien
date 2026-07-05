@@ -1,0 +1,592 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %} Dữ liệu đo — {{ station.name }} {% endblock %}
+
+{% block stylesheets %}
+<!-- Flatpickr & Luckysheet (modal export) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/plugins/css/pluginsCss.css' />
+<link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/plugins/plugins.css' />
+<link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/css/luckysheet.css' />
+<link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/assets/iconfont/iconfont.css' />
+<style>
+.gap-ok { color: #10b981; }
+.gap-warn { color: #f59e0b; }
+.gap-miss { color: #ef4444; font-weight: bold; }
+.batch-row { cursor: pointer; }
+.batch-row:hover { background: #f8f9fa; }
+.batch-detail { display: none; background: #fafbfc; }
+.batch-detail.open { display: table-row; }
+.filter-bar { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+.stats-card { font-size: 0.75rem; }
+.stats-card .num { font-size: 1rem; font-weight: bold; }
+.row-miss { background: #fff5f5; }
+.row-warn { background: #fffbeb; }
+.badge-backfill { background: #7c3aed; color: #fff; font-size: .7rem; padding: 2px 6px; border-radius: 10px; }
+.badge-realtime { background: #10b981; color: #fff; font-size: .7rem; padding: 2px 6px; border-radius: 10px; }
+.ingest-toggle .btn { border-radius: 20px !important; }
+
+/* Export modal */
+#modalExportData .modal-dialog { max-width: 95vw; }
+#modalExportData .modal-body { padding: 16px 18px; }
+#exp-controls { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;
+    background:#f8fafc; padding:12px 14px; border-radius:10px;
+    border:1px solid #e2e8f0; margin-bottom:14px; }
+#exp-controls label { font-size:.7rem; color:#64748b; text-transform:uppercase;
+    font-weight:700; letter-spacing:.06em; margin-bottom:4px; display:block; }
+#exp-controls .field input, #exp-controls .field select {
+    height:36px; padding:6px 10px; border-radius:8px; border:1.5px solid #e2e8f0;
+    background:#fff; font-size:.85rem; min-width:160px; }
+#exp-controls .field input:focus, #exp-controls .field select:focus {
+    outline:none; border-color:#0ea5e9; box-shadow:0 0 0 3px rgba(14,165,233,.15); }
+#exp-status { font-size:.78rem; color:#64748b; margin-left:auto; }
+#exp-status .truncated { color:#f59e0b; font-weight:600; }
+#exp-sheet-area { position:relative; height:62vh; min-height:420px;
+    border:1px solid #e2e8f0; border-radius:10px; background:#fafbfc; overflow:hidden; }
+#exp-placeholder { height:100%; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:8px; color:#94a3b8; }
+#exp-placeholder .ph-icon { font-size:2.6rem; }
+#exp-loading { display:none; position:absolute; inset:0; background:rgba(248,250,252,.92);
+    z-index:50; align-items:center; justify-content:center; flex-direction:column; gap:10px; }
+#exp-loading.show { display:flex; }
+#exp-loading .spin { width:34px; height:34px; border:3px solid #e2e8f0;
+    border-top-color:#0ea5e9; border-radius:50%; animation:expspin .8s linear infinite; }
+@keyframes expspin { to { transform: rotate(360deg); } }
+#exp-luckysheet { position:absolute; inset:0; display:none; }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+<main class="content">
+    {% include 'includes/navigation.html' %}
+
+    <div class="py-4 d-flex justify-content-between align-items-center flex-wrap">
+        <h2 class="h4 mb-0">Dữ liệu đo — {{ station.name }}</h2>
+        <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#modalExportData">
+            <i class="fas fa-file-excel mr-1"></i>Xuất dữ liệu
+        </button>
+    </div>
+
+    <!-- Filter bar -->
+    <form method="get" class="filter-bar">
+        <div class="row align-items-end">
+            <div class="col-auto">
+                <label class="form-label mb-1"><small>Ngày</small></label>
+                <input type="date" name="date" value="{{ filter_date }}" class="form-control form-control-sm">
+            </div>
+            <div class="col-auto">
+                <label class="form-label mb-1"><small>Loại kênh</small></label>
+                <select name="channel_type" class="form-control form-control-sm">
+                    <option value="">Tất cả</option>
+                    {% for val, label in channel_types %}
+                    <option value="{{ val }}" {% if filter_channel == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-auto">
+                <label class="form-label mb-1"><small>Loại dữ liệu</small></label>
+                <div class="d-flex ingest-toggle" role="group">
+                    <a href="?date={{ filter_date }}&channel_type={{ filter_channel }}&ingest_type="
+                       class="btn btn-sm mr-2 {% if filter_ingest == '' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+                        Tất cả
+                    </a>
+                    <a href="?date={{ filter_date }}&channel_type={{ filter_channel }}&ingest_type=realtime"
+                       class="btn btn-sm mr-2 {% if filter_ingest == 'realtime' %}btn-success{% else %}btn-outline-success{% endif %}">
+                        <i class="fas fa-bolt mr-1"></i>Realtime
+                    </a>
+                    <a href="?date={{ filter_date }}&channel_type={{ filter_channel }}&ingest_type=backfill"
+                       class="btn btn-sm" style="{% if filter_ingest == 'backfill' %}background:#7c3aed;border-color:#7c3aed;color:#fff;{% else %}color:#7c3aed;border-color:#7c3aed;{% endif %}border:1px solid">
+                        <i class="fas fa-history mr-1"></i>Backfill
+                    </a>
+                </div>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-sm btn-primary">
+                    <i class="fas fa-search mr-1"></i>Xem
+                </button>
+                <input type="hidden" name="ingest_type" value="{{ filter_ingest }}">
+            </div>
+        </div>
+    </form>
+
+    <!-- Stats -->
+    <div class="row mb-2">
+        <div class="col-6 col-md-3">
+            <div class="card border-light shadow-sm stats-card">
+                <div class="card-body px-3 py-1 d-flex align-items-center justify-content-between">
+                    <span class="text-muted">Tổng phiên</span>
+                    <span class="num text-primary ml-2">{{ stats.total }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-light shadow-sm stats-card">
+                <div class="card-body px-3 py-1 d-flex align-items-center justify-content-between">
+                    <span class="text-muted">Liên tục</span>
+                    <span class="num text-success ml-2">{{ stats.ok }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-light shadow-sm stats-card">
+                <div class="card-body px-3 py-1 d-flex align-items-center justify-content-between">
+                    <span class="text-muted">Trễ &gt;2 phút</span>
+                    <span class="num text-warning ml-2">{{ stats.warn }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-light shadow-sm stats-card">
+                <div class="card-body px-3 py-1 d-flex align-items-center justify-content-between">
+                    <span class="text-muted">Mất &gt;5 phút</span>
+                    <span class="num text-danger ml-2">{{ stats.miss }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeline chart -->
+    {% if chart_series_json != '[]' %}
+    <div class="card border-light shadow-sm mb-3">
+        <div class="card-header py-2 px-3 d-flex align-items-center justify-content-between">
+            <span class="font-weight-bold" style="font-size:.9rem;">
+                <i class="fas fa-chart-line mr-1 text-primary"></i>Giá trị các kênh theo thời gian
+            </span>
+        </div>
+        <div class="card-body p-2">
+            <div id="readings-timeline-chart"></div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Data table -->
+    <div id="readings-table-wrap">
+        {% include "station/partials/readings_table.html" %}
+    </div>
+
+    <!-- ═══════════ Export modal ═══════════ -->
+    <div class="modal fade" id="modalExportData" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+          <div class="modal-header py-2 px-3">
+            <h5 class="modal-title" style="font-size:1rem;">
+              <i class="fas fa-file-excel text-success mr-2"></i>
+              Xuất dữ liệu — {{ station.name }}
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div id="exp-controls">
+              <div class="field">
+                <label>Khoảng thời gian</label>
+                <input type="text" id="exp-date-range" placeholder="DD/MM/YYYY → DD/MM/YYYY" readonly>
+              </div>
+              <div class="field">
+                <label>Tần suất</label>
+                <select id="exp-frequency">
+                  <option value="raw" selected>Toàn bộ batch (raw)</option>
+                  <option value="1m">Mỗi 1 phút</option>
+                  <option value="5m">Mỗi 5 phút</option>
+                  <option value="15m">Mỗi 15 phút</option>
+                  <option value="30m">Mỗi 30 phút</option>
+                  <option value="1h">Mỗi 1 giờ</option>
+                  <option value="3h">Mỗi 3 giờ</option>
+                  <option value="1d">Mỗi 1 ngày</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Nguồn</label>
+                <select id="exp-ingest">
+                  <option value="all" selected>Tất cả</option>
+                  <option value="realtime">Realtime (Live)</option>
+                  <option value="backfill">Backfill</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <button type="button" id="exp-btn-load" class="btn btn-primary btn-sm" disabled>
+                  <i class="fas fa-eye mr-1"></i>Xem trước
+                </button>
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <button type="button" id="exp-btn-download" class="btn btn-success btn-sm" disabled>
+                  <i class="fas fa-download mr-1"></i>Tải xuống .xlsx
+                </button>
+              </div>
+              <div id="exp-status"></div>
+            </div>
+
+            <div id="exp-sheet-area">
+              <div id="exp-placeholder">
+                <span class="ph-icon"><i class="fas fa-table"></i></span>
+                <span style="font-weight:600;">Chọn khoảng ngày + tần suất rồi nhấn "Xem trước"</span>
+                <span style="font-size:.78rem;">1 batch = 1 dòng · mỗi sensor active có 2 cột RAW & REAL</span>
+              </div>
+              <div id="exp-loading">
+                <div class="spin"></div>
+                <span style="color:#64748b;font-size:.85rem;font-weight:600;">Đang tải dữ liệu...</span>
+              </div>
+              <div id="exp-luckysheet"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+</main>
+{% endblock content %}
+
+{% block javascripts %}
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script>
+(function() {
+    var elChart = document.getElementById('readings-timeline-chart');
+    if (!elChart) return;
+
+    var rawSeries = {{ chart_series_json|safe }};
+    if (!rawSeries || rawSeries.length === 0) return;
+
+    var series = rawSeries.map(function(s) {
+        return { name: s.name, data: s.data };
+    });
+    var palette = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#84cc16', '#f97316', '#14b8a6', '#6366f1'];
+    var colors = rawSeries.map(function(_, idx) {
+        return palette[idx % palette.length];
+    });
+
+    var chart = new ApexCharts(elChart, {
+        series: series,
+        colors: colors,
+        chart: {
+            type: 'line',
+            height: 300,
+            fontFamily: 'Nunito Sans, sans-serif',
+            toolbar: { show: true, tools: { download: false, zoom: true, zoomin: true, zoomout: true, pan: true, reset: true } },
+            animations: { enabled: false }
+        },
+        markers: { size: 0, hover: { sizeOffset: 4 } },
+        stroke: { width: 1.5, curve: 'straight' },
+        dataLabels: { enabled: false },
+        xaxis: {
+            type: 'datetime',
+            labels: {
+                datetimeUTC: false,
+                datetimeFormatter: { day: 'dd/MM', hour: 'HH:mm', minute: 'HH:mm' },
+                style: { fontSize: '10px', colors: '#64748b' }
+            }
+        },
+        yaxis: {
+            labels: {
+                style: { fontSize: '10px', colors: '#64748b' },
+                formatter: function(v) { return v != null ? (+v.toFixed(3)) : ''; }
+            }
+        },
+        tooltip: {
+            shared: true,
+            intersect: false,
+            custom: function(args) {
+                var dataPointIndex = args.dataPointIndex;
+                var w = args.w;
+                if (dataPointIndex < 0) return '';
+
+                var firstPoint = null;
+                for (var i = 0; i < w.config.series.length; i++) {
+                    var point = w.config.series[i].data[dataPointIndex];
+                    if (point && point.y != null) {
+                        firstPoint = point;
+                        break;
+                    }
+                }
+
+                if (!firstPoint) return '';
+
+                var dateText = new Date(firstPoint.x).toLocaleString('vi-VN', {
+                    hour12: false,
+                    hour: '2-digit', minute: '2-digit', second: '2-digit',
+                    day: '2-digit', month: '2-digit', year: 'numeric'
+                });
+
+                var rows = '';
+                for (var seriesIndex = 0; seriesIndex < w.config.series.length; seriesIndex++) {
+                    var seriesDef = w.config.series[seriesIndex];
+                    var pointDef = seriesDef.data[dataPointIndex];
+                    if (!pointDef || pointDef.y == null) continue;
+
+                    var color = w.globals.colors[seriesIndex];
+                    var tag = pointDef.source === 'backfill'
+                        ? '<span style="background:#7c3aed;color:#fff;font-size:.65rem;padding:1px 5px;border-radius:8px;vertical-align:middle;">Backfill</span>'
+                        : '<span style="background:#10b981;color:#fff;font-size:.65rem;padding:1px 5px;border-radius:8px;vertical-align:middle;">Live</span>';
+
+                    rows += '<div style="display:flex;align-items:center;gap:10px;margin-top:8px;">'
+                        + '<span style="width:12px;height:12px;border-radius:999px;background:' + color + ';display:inline-block;"></span>'
+                        + '<span>' + seriesDef.name + ' ' + tag + '</span>'
+                        + '<strong style="margin-left:auto;">' + Number(pointDef.y).toFixed(4).replace(/\.0+$/, '').replace(/(\.\d*?)0+$/, '$1') + '</strong>'
+                        + '</div>';
+                }
+
+                return '<div class="apexcharts-tooltip-title" style="padding:8px 12px;border-bottom:1px solid #e5e7eb;">' + dateText + '</div>'
+                    + '<div style="padding:8px 12px;min-width:280px;">' + rows + '</div>';
+            }
+        },
+        legend: {
+            position: 'bottom',
+            fontSize: '11px',
+            itemMargin: { horizontal: 10, vertical: 4 }
+        },
+        grid: { borderColor: '#e2e8f0', strokeDashArray: 3 }
+    });
+    chart.render();
+})();
+</script>
+
+<script>
+// ── AJAX pagination: chỉ reload bảng, không ảnh hưởng chart ──
+(function() {
+    var wrap = document.getElementById('readings-table-wrap');
+    if (!wrap) return;
+
+    function loadPage(url) {
+        var ajaxUrl = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'ajax=1';
+        wrap.style.opacity = '0.5';
+        fetch(ajaxUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function(r) { return r.text(); })
+            .then(function(html) {
+                wrap.innerHTML = html;
+                wrap.style.opacity = '1';
+                // cập nhật URL trình duyệt mà không reload
+                window.history.pushState(null, '', url);
+            })
+            .catch(function() { wrap.style.opacity = '1'; });
+    }
+
+    wrap.addEventListener('click', function(e) {
+        var link = e.target.closest('a.ajax-page');
+        if (!link) return;
+        var href = link.getAttribute('href');
+        if (!href || href === '#') return;
+        e.preventDefault();
+        loadPage(href);
+    });
+})();
+</script>
+
+<script>
+document.addEventListener('click', function(e) {
+    var btn = e.target.closest('.btn-detail');
+    if (!btn) return;
+    var idx = btn.getAttribute('data-idx');
+    var detail = document.getElementById('detail-' + idx);
+    if (!detail) return;
+
+    var isOpen = detail.classList.contains('open');
+
+    // Đóng tất cả đang mở
+    document.querySelectorAll('.batch-detail.open').forEach(function(el) {
+        el.classList.remove('open');
+    });
+    document.querySelectorAll('.btn-detail i').forEach(function(icon) {
+        icon.className = 'fas fa-chevron-down';
+    });
+
+    // Nếu chưa mở thì mở cái vừa bấm
+    if (!isOpen) {
+        detail.classList.add('open');
+        var icon = btn.querySelector('i');
+        if (icon) icon.className = 'fas fa-chevron-up';
+    }
+});
+</script>
+
+<!-- ═══════════ Export modal scripts ═══════════ -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://npmcdn.com/flatpickr/dist/l10n/vn.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/plugins/js/plugin.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/luckysheet.umd.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+(function() {
+  "use strict";
+  const EXPORT_URL = "{% url 'station-readings-export-api' pk=station.pk %}";
+
+  let _from = null, _to = null, _luckyInit = false, _payload = null;
+
+  const inpRange  = document.getElementById("exp-date-range");
+  const selFreq   = document.getElementById("exp-frequency");
+  const selIngest = document.getElementById("exp-ingest");
+  const btnLoad   = document.getElementById("exp-btn-load");
+  const btnDl     = document.getElementById("exp-btn-download");
+  const status    = document.getElementById("exp-status");
+  const placeholder = document.getElementById("exp-placeholder");
+  const loadingEl = document.getElementById("exp-loading");
+  const sheetEl   = document.getElementById("exp-luckysheet");
+
+  // Mặc định: hôm nay
+  const _now = new Date();
+  const fp = flatpickr(inpRange, {
+    mode: "range", dateFormat: "d/m/Y", locale: "vn",
+    allowInput: false, disableMobile: true,
+    defaultDate: [_now, _now],
+    onChange(dates) {
+      if (dates.length === 2) {
+        _from = dates[0]; _to = dates[1];
+        btnLoad.disabled = false;
+      } else if (dates.length === 1) {
+        _from = dates[0]; _to = dates[0];
+        btnLoad.disabled = false;
+      } else {
+        _from = null; _to = null; btnLoad.disabled = true;
+      }
+    },
+  });
+  // Set initial state
+  _from = _now; _to = _now; btnLoad.disabled = false;
+
+  function fmt(d) {
+    return d.getFullYear() + "-" +
+      String(d.getMonth()+1).padStart(2,"0") + "-" +
+      String(d.getDate()).padStart(2,"0");
+  }
+
+  function hdrCell(v) {
+    return { v, m: v, ct:{fa:"@",t:"s"}, bl:1, bg:"#f1f5f9", fc:"#0f172a",
+             ht:0, vt:0, ff:1 };
+  }
+  function valCell(v) {
+    if (v === "" || v === null || v === undefined) {
+      return { v:"", m:"", ht:0, vt:0, ff:1 };
+    }
+    if (typeof v === "number") {
+      return { v, m: String(v), ct:{fa:"General",t:"n"}, ht:1, vt:0, ff:1 };
+    }
+    return { v, m: String(v), ct:{fa:"@",t:"s"}, ht:0, vt:0, ff:1 };
+  }
+
+  function buildSheet(payload) {
+    const cols = payload.columns;
+    const rows = payload.rows;
+    const cd = [];
+    cols.forEach((col, c) => cd.push({ r:0, c, v: hdrCell(col.title) }));
+    rows.forEach((row, ri) => {
+      const r = ri + 1;
+      cols.forEach((col, c) => {
+        cd.push({ r, c, v: valCell(row[col.key]) });
+      });
+    });
+    const columnlen = {};
+    cols.forEach((col, c) => { columnlen[c] = col.width || 100; });
+    const lastRow = rows.length;
+    const borderInfo = lastRow >= 0 ? [{
+      rangeType:"range", borderType:"border-all",
+      style:"1", color:"#cbd5e1",
+      range:[{ row:[0, Math.max(lastRow,0)], column:[0, cols.length-1] }],
+    }] : [];
+    return [{
+      name: "Dữ liệu", color:"", status:1, order:"0", hide:0,
+      row: lastRow + 5, column: cols.length,
+      defaultRowHeight: 24, defaultColWidth: 90,
+      celldata: cd, config: { columnlen, borderInfo },
+      scrollLeft:0, scrollTop:0,
+      luckysheet_select_save: [{ row:[1,1], column:[0,0] }],
+      frozen: { type: "rangeRow", range: { row_focus: 0, column_focus: 0 } },
+    }];
+  }
+
+  function renderSheet(payload) {
+    placeholder.style.display = "none";
+    sheetEl.style.display = "block";
+    if (_luckyInit) { try { luckysheet.destroy(); } catch(e){} _luckyInit = false; }
+    requestAnimationFrame(() => {
+      luckysheet.create({
+        container: "exp-luckysheet", title: "Du lieu xuat", lang:"en",
+        showinfobar:false, showtoolbar:true, showsheetbar:false,
+        showstatisticBar:false, sheetFormulaBar:false,
+        enableAddRow:false, enableAddBackTop:false,
+        allowCopy:true, allowEdit:false, zoomRatio:1,
+        data: buildSheet(payload),
+      });
+      _luckyInit = true;
+    });
+  }
+
+  btnLoad.addEventListener("click", async () => {
+    if (!_from || !_to) return;
+    const params = new URLSearchParams({
+      from: fmt(_from), to: fmt(_to),
+      frequency: selFreq.value, ingest: selIngest.value,
+    });
+    loadingEl.classList.add("show");
+    btnLoad.disabled = true; btnDl.disabled = true;
+    status.innerHTML = "";
+    try {
+      const r = await fetch(EXPORT_URL + "?" + params.toString(), {
+        headers:{"X-Requested-With":"XMLHttpRequest"},
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || ("HTTP " + r.status));
+      _payload = data;
+      if (data.row_count === 0) {
+        sheetEl.style.display = "none";
+        if (_luckyInit) { try { luckysheet.destroy(); } catch(e){} _luckyInit = false; }
+        placeholder.style.display = "flex";
+        placeholder.innerHTML = '<span class="ph-icon"><i class="fas fa-inbox"></i></span>'
+          + '<span style="font-weight:600;">Không có dữ liệu trong khoảng đã chọn</span>';
+        btnDl.disabled = true;
+      } else {
+        renderSheet(data);
+        btnDl.disabled = false;
+      }
+      const trunc = data.truncated
+        ? ' <span class="truncated">(đã giới hạn — có thể còn nhiều hơn)</span>' : '';
+      status.innerHTML = '<i class="fas fa-check-circle text-success mr-1"></i>'
+        + data.row_count + ' dòng · ' + (data.columns.length - 3) + ' cột sensor' + trunc;
+    } catch (err) {
+      status.innerHTML = '<span class="text-danger"><i class="fas fa-exclamation-triangle mr-1"></i>'
+        + (err.message || 'Lỗi tải dữ liệu') + '</span>';
+    } finally {
+      loadingEl.classList.remove("show");
+      btnLoad.disabled = false;
+    }
+  });
+
+  btnDl.addEventListener("click", () => {
+    if (!_payload || !_luckyInit) return;
+    const sheets = luckysheet.getAllSheets();
+    const wb = XLSX.utils.book_new();
+    sheets.forEach(sh => {
+      const cd = sh.celldata || [];
+      let maxR = 0, maxC = 0;
+      cd.forEach(({r,c}) => { if (r>maxR) maxR=r; if (c>maxC) maxC=c; });
+      const aoa = Array.from({length:maxR+1}, () => Array(maxC+1).fill(""));
+      cd.forEach(({r,c,v}) => {
+        if (v && v.v !== undefined && v.v !== null) aoa[r][c] = v.v;
+      });
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      const cw = [];
+      if (sh.config && sh.config.columnlen) {
+        Object.entries(sh.config.columnlen).forEach(([ci,w]) => {
+          cw[Number(ci)] = { wch: Math.round(w/7) };
+        });
+      }
+      if (cw.length) ws['!cols'] = cw;
+      XLSX.utils.book_append_sheet(wb, ws, sh.name);
+    });
+    const f = (_payload.from || "").replaceAll("-","");
+    const t = (_payload.to   || "").replaceAll("-","");
+    const sn = (_payload.station || "station").replace(/[^\w-]+/g,"_");
+    XLSX.writeFile(wb, `${sn}_${f}_${t}_${_payload.frequency}.xlsx`);
+  });
+
+  // Khi modal mở: nếu Luckysheet đã render trước đó, ép resize
+  document.getElementById("modalExportData").addEventListener("shown.bs.modal", () => {
+    if (_luckyInit) {
+      setTimeout(() => { try { luckysheet.resize(); } catch(e){} }, 50);
+    }
+  });
+  document.getElementById("modalExportData").addEventListener("hidden.bs.modal", () => {
+    // Giữ nguyên dữ liệu để mở lại không phải tải lại
+  });
+})();
+</script>
+{% endblock javascripts %}

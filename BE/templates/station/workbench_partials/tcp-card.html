@@ -1,0 +1,103 @@
+<div class="card sensor-card {% if not sensor.is_active %}inactive{% endif %}">
+    <div class="sensor-card-header">
+        <span class="code"><span class="badge badge-primary mr-1">{{ sensor.channel_code }}</span> {{ sensor.display_name|default:sensor.sensor_name }}</span>
+        <div class="d-flex align-items-center" style="gap: 8px;">
+            <input type="text" class="form-control form-control-sm" name="name_{{ sensor.id }}"
+                   value="{{ sensor.sensor_name }}" placeholder="Tên sensor" style="width: 140px;">
+            <input type="text" class="form-control form-control-sm text-center" name="unit_{{ sensor.id }}"
+                   value="{{ sensor.unit }}" placeholder="đơn vị" style="width: 60px;">
+            <label class="toggle-active mb-0">
+                <input type="checkbox" name="is_active_{{ sensor.id }}" {% if sensor.is_active %}checked{% endif %}>
+                <span class="ml-1" style="font-size:0.75rem;">On</span>
+            </label>
+            <button type="button" class="btn btn-outline-danger btn-xs" style="font-size:0.7rem; padding: 1px 6px;"
+                    onclick="wbDeleteSensor({{ sensor.id }}, '{{ sensor.sensor_name|escapejs }}', 'TCP')">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+    </div>
+    <div class="live-values">
+        <div class="live-val">
+            <div class="lbl">Raw</div>
+            <div class="num raw" id="raw-tcp-{{ sensor.channel_code }}">--</div>
+        </div>
+        <div class="live-val">
+            <div class="lbl">Real</div>
+            <div class="num" id="real-tcp-{{ sensor.channel_code }}">--</div>
+        </div>
+        <div class="live-val">
+            <div class="lbl">Timestamp</div>
+            <div class="ts" id="ts-tcp-{{ sensor.channel_code }}">--</div>
+        </div>
+    </div>
+    <div class="row mb-1" style="font-size: 0.82rem;">
+        <div class="col-4">
+            <label class="text-muted mb-0" style="font-size:0.75rem;">Host / IP</label>
+            <input type="text" class="form-control form-control-sm" name="host_{{ sensor.id }}"
+                   value="{{ sensor.host }}" placeholder="192.168.1.100">
+        </div>
+        <div class="col-2">
+            <label class="text-muted mb-0" style="font-size:0.75rem;">Port</label>
+            <input type="number" class="form-control form-control-sm" name="port_{{ sensor.id }}"
+                   value="{{ sensor.port|default:'502' }}">
+        </div>
+        <div class="col-3">
+            <label class="text-muted mb-0" style="font-size:0.75rem;">Slave ID</label>
+            <input type="number" class="form-control form-control-sm" name="slave_{{ sensor.id }}"
+                   value="{{ sensor.slave_id }}" min="1" max="247">
+        </div>
+        <div class="col-3">
+            <label class="text-muted mb-0" style="font-size:0.75rem;">Address</label>
+            <input type="number" class="form-control form-control-sm" name="addr_{{ sensor.id }}"
+                   value="{{ sensor.register_address }}" min="0">
+        </div>
+    </div>
+    <div class="row mb-1" style="font-size: 0.82rem;">
+        <div class="col-3">
+            <label class="text-muted mb-0" style="font-size:0.75rem;">FC</label>
+            <select class="form-control form-control-sm" name="fc_{{ sensor.id }}">
+                <option value="03" {% if sensor.function_code == '03' %}selected{% endif %}>03</option>
+                <option value="04" {% if sensor.function_code == '04' %}selected{% endif %}>04</option>
+            </select>
+        </div>
+        <div class="col-3">
+            <label class="text-muted mb-0" style="font-size:0.75rem;">Data Type</label>
+            <select class="form-control form-control-sm" name="dtype_{{ sensor.id }}">
+                <option value="int16" {% if sensor.data_type == 'int16' %}selected{% endif %}>INT16</option>
+                <option value="uint16" {% if sensor.data_type == 'uint16' %}selected{% endif %}>UINT16</option>
+                <option value="int32" {% if sensor.data_type == 'int32' %}selected{% endif %}>INT32</option>
+                <option value="uint32" {% if sensor.data_type == 'uint32' %}selected{% endif %}>UINT32</option>
+                <option value="float32" {% if sensor.data_type == 'float32' %}selected{% endif %}>FLOAT32</option>
+                <option value="float64" {% if sensor.data_type == 'float64' %}selected{% endif %}>FLOAT64</option>
+            </select>
+        </div>
+        <div class="col-6">
+            <label class="text-muted mb-0" style="font-size:0.75rem;">Register Order</label>
+            <select class="form-control form-control-sm" name="registerorder_{{ sensor.id }}">
+                <option value="BE"  {% if sensor.register_order == 'BE'  %}selected{% endif %}>BE — ABCD (Big-Endian)</option>
+                <option value="LE"  {% if sensor.register_order == 'LE'  %}selected{% endif %}>LE — DCBA (Little-Endian)</option>
+                <option value="MBE" {% if sensor.register_order == 'MBE' %}selected{% endif %}>MBE — CDAB (Mid Big-Endian)</option>
+                <option value="MLE" {% if sensor.register_order == 'MLE' %}selected{% endif %}>MLE — BADC (Mid Little-Endian)</option>
+            </select>
+        </div>
+    </div>
+    <div class="calc-row">
+        <label>Công thức:</label>
+        <select class="form-control form-control-sm wb-calc-mode" name="calc_mode_{{ sensor.id }}" data-sid="{{ sensor.id }}" style="width: 100px;">
+            <option value="weight" {% if sensor.calc_mode == 'weight' %}selected{% endif %}>Hệ số</option>
+            <option value="interpolation_2point" {% if sensor.calc_mode == 'interpolation_2point' %}selected{% endif %}>Nội suy 2đ</option>
+        </select>
+        <div class="wb-mode-weight {% if sensor.calc_mode == 'interpolation_2point' %}d-none{% endif %}" data-sid="{{ sensor.id }}">
+            <input type="text" class="form-control form-control-sm text-center" name="weight_{{ sensor.id }}" value="{{ sensor.weight|default_if_none:'' }}" style="width: 90px;" placeholder="hệ số">
+        </div>
+        <div class="wb-mode-interp {% if sensor.calc_mode != 'interpolation_2point' %}d-none{% endif %}" data-sid="{{ sensor.id }}" style="display:flex; align-items:center; gap:4px;">
+            <input type="text" class="form-control form-control-sm text-center" name="x1_{{ sensor.id }}" value="{{ sensor.x1|default_if_none:'' }}" style="width:65px;" placeholder="x1">
+            <span class="text-muted">→</span>
+            <input type="text" class="form-control form-control-sm text-center" name="y1_{{ sensor.id }}" value="{{ sensor.y1|default_if_none:'' }}" style="width:65px;" placeholder="y1">
+            <span class="text-muted mx-1">|</span>
+            <input type="text" class="form-control form-control-sm text-center" name="x2_{{ sensor.id }}" value="{{ sensor.x2|default_if_none:'' }}" style="width:65px;" placeholder="x2">
+            <span class="text-muted">→</span>
+            <input type="text" class="form-control form-control-sm text-center" name="y2_{{ sensor.id }}" value="{{ sensor.y2|default_if_none:'' }}" style="width:65px;" placeholder="y2">
+        </div>
+    </div>
+</div>

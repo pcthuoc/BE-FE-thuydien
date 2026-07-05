@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Datalogger Simulator — {{ stations[0].name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root { --bg: #0f1117; --card: #1a1d27; --border: #2a2d3a; --text: #c9d1d9;
+                --muted: #6e7681; --green: #3fb950; --red: #f85149; --blue: #58a6ff;
+                --yellow: #d29922; --purple: #bc8cff; }
+        body { background: var(--bg); color: var(--text); font-size: 13px; font-family: 'Segoe UI', system-ui, sans-serif; }
+        .card { background: var(--card); border: 1px solid var(--border); }
+        .card-header { background: rgba(255,255,255,.03); border-bottom: 1px solid var(--border); }
+        code { color: var(--purple); font-size: 12px; }
+        .badge-on { background: var(--green); }
+        .badge-off { background: var(--muted); }
+        .badge-code { background: var(--blue); font-size: 11px; font-weight: 600; }
+
+        /* JSON viewer */
+        .json-box {
+            background: #161b22; color: #7ee787; font-family: 'Cascadia Code', 'Fira Code', monospace;
+            font-size: 11.5px; border-radius: 6px; border: 1px solid var(--border);
+            padding: 10px 12px; overflow: auto; white-space: pre-wrap; word-break: break-all;
+            max-height: 320px; min-height: 100px;
+        }
+        .json-box.config { color: #79c0ff; }
+        .json-box .key { color: #ff7b72; }
+        .json-box .str { color: #a5d6ff; }
+        .json-box .num { color: #79c0ff; }
+        .json-box .null { color: var(--muted); }
+        .json-box .bool { color: var(--yellow); }
+
+        /* Log */
+        .log-box {
+            background: #161b22; color: #8b949e; font-family: monospace;
+            font-size: 11px; height: 200px; overflow-y: auto; padding: 8px 10px;
+            border-radius: 6px; border: 1px solid var(--border);
+        }
+        .log-box .log-config { color: var(--blue); }
+        .log-box .log-sent { color: var(--green); }
+        .log-box .log-error { color: var(--red); }
+
+        /* Sensor table */
+        .sensor-table { font-size: 12px; }
+        .sensor-table th { background: rgba(255,255,255,.04); color: var(--muted); font-weight: 600;
+                           font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .sensor-table td { vertical-align: middle; border-color: var(--border); }
+        .sensor-table tr.inactive { opacity: 0.4; }
+        .sensor-table .form-control, .sensor-table .form-select {
+            background: #0d1117; color: var(--text); border-color: var(--border);
+            font-size: 12px; padding: 2px 6px;
+        }
+        .sensor-table .form-control:focus, .sensor-table .form-select:focus {
+            border-color: var(--blue); box-shadow: 0 0 0 2px rgba(88,166,255,.15);
+        }
+        .sensor-table .form-check-input { background-color: #21262d; border-color: var(--border); }
+        .sensor-table .form-check-input:checked { background-color: var(--green); border-color: var(--green); }
+
+        /* Tabs */
+        .nav-tabs { border-color: var(--border); }
+        .nav-tabs .nav-link { color: var(--muted); border: none; font-size: 12px; font-weight: 600; }
+        .nav-tabs .nav-link.active { color: var(--blue); background: transparent;
+                                      border-bottom: 2px solid var(--blue); }
+        .nav-tabs .nav-link:hover { color: var(--text); }
+
+        /* Control bar */
+        .ctrl-bar { background: var(--card); border: 1px solid var(--border);
+                    border-radius: 8px; padding: 10px 16px; }
+        .ctrl-bar .form-control, .ctrl-bar .form-select {
+            background: #0d1117; color: var(--text); border-color: var(--border); font-size: 12px;
+        }
+
+        /* Stats */
+        .stat { text-align: center; }
+        .stat .num { font-size: 22px; font-weight: 700; color: var(--blue); }
+        .stat .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+
+        /* Group header */
+        .group-hdr { font-size: 11px; font-weight: 700; text-transform: uppercase;
+                     color: var(--muted); padding: 6px 0 2px; letter-spacing: 0.5px; }
+
+        .btn-sm { font-size: 12px; }
+        h5, h6 { color: #e6edf3; }
+        .text-muted { color: var(--muted) !important; }
+    </style>
+</head>
+<body>
+    {% set st = stations[0] %}
+    <div class="container-fluid py-3">
+
+        <!-- HEADER -->
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="d-flex align-items-center gap-3">
+                <h5 class="mb-0"><i class="bi bi-cpu"></i> Datalogger Simulator</h5>
+                <span class="badge badge-off" id="status-badge">OFFLINE</span>
+                <span class="badge d-none" id="debug-badge" style="background:var(--yellow);color:#000;font-size:11px">DEBUG</span>
+                <strong id="station-name">{{ stations[0].name }}</strong>
+                <code>{{ stations[0].device_id }}</code>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="input-group input-group-sm" style="width:260px">
+                    <span class="input-group-text bg-dark text-light border-secondary" style="font-size:12px">Broker</span>
+                    <input type="text" id="inp-broker" class="form-control" value="{{ broker }}" style="font-size:12px">
+                    <span class="input-group-text bg-dark text-light border-secondary" style="font-size:12px">:</span>
+                    <input type="number" id="inp-port" class="form-control" value="{{ port }}" style="width:65px;font-size:12px">
+                    <button class="btn btn-outline-info btn-sm" onclick="setBroker()">Set</button>
+                </div>
+                <div class="input-group input-group-sm" style="width:340px">
+                    <span class="input-group-text bg-dark text-light border-secondary" style="font-size:12px">User</span>
+                    <input type="text" id="inp-mqtt-user" class="form-control" value="{{ st.device_id }}" style="font-size:12px">
+                    <span class="input-group-text bg-dark text-light border-secondary" style="font-size:12px">Pass</span>
+                    <input type="text" id="inp-mqtt-pass" class="form-control" value="{{ st.mqtt_password }}" style="font-size:12px">
+                    <button class="btn btn-outline-info btn-sm" onclick="setMqttAuth()">Set</button>
+                </div>
+                <span class="text-success small d-none" id="auth-ok" style="font-size:11px">✓</span>
+            </div>
+        </div>
+
+        <!-- CONTROL BAR -->
+        <div class="ctrl-bar d-flex align-items-center justify-content-between mb-3">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-success btn-sm" id="btn-toggle" onclick="toggleStation()">
+                    <i class="bi bi-play-fill"></i> BẬT
+                </button>
+                <button class="btn btn-outline-light btn-sm" onclick="sendOnce()">
+                    <i class="bi bi-send"></i> Gửi 1 lần
+                </button>
+                <button class="btn btn-outline-warning btn-sm" onclick="pushConfig()" id="btn-push-config">
+                    <i class="bi bi-cloud-upload"></i> Push Config
+                </button>
+                <span class="text-success small d-none" id="push-ok" style="font-size:11px">✓ Đã gửi</span>
+                <!-- Kịch bản giả lập -->
+                <div class="d-flex align-items-center gap-1" id="scenario-section" title="Kịch bản giả lập sensor TCP">
+                    <span class="text-muted mb-0" style="font-size:12px"><i class="bi bi-sliders2"></i> Kịch bản:</span>
+                    <div class="btn-group btn-group-sm" id="scenario-btns">
+                        <button class="btn btn-outline-secondary btn-sm scenario-btn active" data-sc="normal"
+                                onclick="setScenario('normal')" style="font-size:11px">Bình thường</button>
+                        <button class="btn btn-outline-warning btn-sm scenario-btn" data-sc="flood"
+                                onclick="setScenario('flood')" style="font-size:11px">Mùa lũ</button>
+                        <button class="btn btn-outline-danger btn-sm scenario-btn" data-sc="spill"
+                                onclick="setScenario('spill')" style="font-size:11px">Kiểm tra tràn</button>
+                    </div>
+                    <span class="text-success small d-none" id="sc-ok" style="font-size:11px">✓</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <label class="text-muted mb-0" style="font-size:12px">Chu kỳ:</label>
+                    <input type="range" class="form-range" min="1" max="300" value="60"
+                           style="width:120px" id="inp-interval"
+                           oninput="setIntervalVal(this.value)">
+                    <span class="text-muted" id="lbl-interval" style="width:30px">60s</span>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-4">
+                <div class="stat">
+                    <div class="num" id="stat-sent">0</div>
+                    <div class="lbl">Sent</div>
+                </div>
+                <div class="stat">
+                    <div class="num" id="stat-config">0</div>
+                    <div class="lbl">Config nhận</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="row g-3">
+
+            <!-- LEFT: Sensor Config -->
+            <div class="col-lg-5">
+                <div class="card h-100">
+                    <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0"><i class="bi bi-sliders"></i> Sensor Config</h6>
+                        <span class="text-muted" style="font-size:11px" id="sensor-summary"></span>
+                    </div>
+                    <div class="card-body p-2" style="overflow-y:auto; max-height:calc(100vh - 310px);">
+                        <div id="sensor-container"></div>
+                    </div>
+                    <!-- Add dynamic sensor — always visible footer -->
+                    <div class="card-footer py-2 px-3" style="background:rgba(88,166,255,.06); border-top:1px solid var(--border);">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span style="font-size:11px; color:var(--muted); font-weight:600;"><i class="bi bi-plus-circle"></i> Thêm sensor:</span>
+                            <select class="form-select form-select-sm" id="add-group" style="width:130px; background:#0d1117; color:var(--text); border-color:var(--border); font-size:12px">
+                                <option value="rs485_1">RS485 Bus 1</option>
+                                <option value="rs485_2">RS485 Bus 2</option>
+                                <option value="tcp">Modbus TCP</option>
+                                <option value="iec62056">IEC 62056</option>
+                            </select>
+                            <input type="text" class="form-control form-control-sm" placeholder="Code (V2, V3...)"
+                                   id="add-code" style="width:100px; background:#0d1117; color:var(--text); border-color:var(--border); font-size:12px">
+                            <button class="btn btn-success btn-sm" onclick="addSensor()">
+                                <i class="bi bi-plus"></i> Thêm
+                            </button>
+                            <span class="text-success small d-none" id="add-ok" style="font-size:11px">✓ Đã thêm</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Monitor -->
+            <div class="col-lg-7">
+                <ul class="nav nav-tabs mb-0" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-payload">
+                            <i class="bi bi-arrow-up-circle"></i> Last Payload Sent
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-config">
+                            <i class="bi bi-arrow-down-circle"></i> Last Config Received
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-log">
+                            <i class="bi bi-terminal"></i> Log
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="tab-payload">
+                        <div class="card" style="border-top:none; border-radius: 0 0 6px 6px;">
+                            <div class="card-body p-2">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="text-muted" style="font-size:11px">
+                                        Topic: <code id="topic-data">station/{{ stations[0].device_id }}/data</code>
+                                    </span>
+                                    <span class="text-muted" style="font-size:11px" id="payload-ts">—</span>
+                                </div>
+                                <div class="json-box" id="json-payload">Chưa gửi data nào.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="tab-config">
+                        <div class="card" style="border-top:none; border-radius: 0 0 6px 6px;">
+                            <div class="card-body p-2">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="text-muted" style="font-size:11px">
+                                        Topic: <code id="topic-config">station/{{ stations[0].device_id }}/config</code>
+                                    </span>
+                                    <span class="text-muted" style="font-size:11px" id="config-ts">—</span>
+                                </div>
+                                <div class="json-box config" id="json-config">Chưa nhận config nào từ server.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="tab-log">
+                        <div class="card" style="border-top:none; border-radius: 0 0 6px 6px;">
+                            <div class="card-body p-2">
+                                <div class="log-box" id="log-box" style="height:300px"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    let DID = '{{ stations[0].device_id }}';
+    const GROUPS_DYNAMIC = ['rs485_1', 'rs485_2', 'tcp', 'iec62056'];
+    const GROUP_LABELS = {
+        analog: 'Analog (A1–A8)', encoder: 'Encoder (E1–E2)', di: 'Digital Input',
+        rs485_1: 'RS485 Bus 1', rs485_2: 'RS485 Bus 2',
+        tcp: 'Modbus TCP', iec62056: 'IEC 62056'
+    };
+    const GROUP_COLORS = {
+        analog: '#3fb950', encoder: '#58a6ff', di: '#d29922',
+        rs485_1: '#bc8cff', rs485_2: '#da7eff', tcp: '#f0883e', iec62056: '#8b949e'
+    };
+
+    let prevHash = '';
+
+    // ── API ─────────────────────────────────────
+    async function api(url, method='GET', body=null) {
+        const opts = { method, headers: {'Content-Type': 'application/json'} };
+        if (body) opts.body = JSON.stringify(body);
+        const r = await fetch(url, opts);
+        return r.json();
+    }
+
+    function setBroker() {
+        api('/api/broker', 'POST', {
+            broker: document.getElementById('inp-broker').value,
+            port: parseInt(document.getElementById('inp-port').value)
+        });
+    }
+
+    function setMqttAuth() {
+        api('/api/mqtt-auth/' + DID, 'POST', {
+            mqtt_user: document.getElementById('inp-mqtt-user').value,
+            mqtt_password: document.getElementById('inp-mqtt-pass').value
+        }).then(r => {
+            const ok = document.getElementById('auth-ok');
+            ok.textContent = r.ok ? '✓ Đã lưu (restart để áp dụng)' : '✗ Lỗi';
+            ok.className = r.ok ? 'text-warning small' : 'text-danger small';
+            ok.classList.remove('d-none');
+            setTimeout(() => ok.classList.add('d-none'), 4000);
+        });
+    }
+
+    function toggleStation() {
+        const btn = document.getElementById('btn-toggle');
+        const running = btn.dataset.running === '1';
+        api(running ? '/api/stop/' + DID : '/api/start/' + DID, 'POST');
+    }
+
+    function sendOnce() { api('/api/send-once/' + DID, 'POST'); }
+
+    function setScenario(name) {
+        api('/api/scenario/' + DID, 'POST', { scenario: name }).then(r => {
+            const ok = document.getElementById('sc-ok');
+            if (r.ok) {
+                document.querySelectorAll('.scenario-btn').forEach(b => {
+                    b.classList.toggle('active', b.dataset.sc === name);
+                    // highlight màu từng kịch bản
+                    if (b.dataset.sc === name) {
+                        b.classList.remove('btn-outline-secondary','btn-outline-warning','btn-outline-danger','btn-secondary','btn-warning','btn-danger');
+                        if (name === 'normal') b.classList.add('btn-secondary');
+                        else if (name === 'flood') b.classList.add('btn-warning');
+                        else b.classList.add('btn-danger');
+                    } else {
+                        b.classList.remove('btn-secondary','btn-warning','btn-danger');
+                        if (b.dataset.sc === 'normal') b.classList.add('btn-outline-secondary');
+                        else if (b.dataset.sc === 'flood') b.classList.add('btn-outline-warning');
+                        else b.classList.add('btn-outline-danger');
+                    }
+                });
+                ok.textContent = '✓ ' + { normal:'Bình thường', flood:'Mùa lũ', spill:'Tràn' }[name];
+                ok.className = 'text-success small';
+            } else {
+                ok.textContent = '✗ ' + (r.error || 'Lỗi');
+                ok.className = 'text-danger small';
+            }
+            ok.classList.remove('d-none');
+            setTimeout(() => ok.classList.add('d-none'), 3000);
+        });
+    }
+
+    function pushConfig() {
+        api('/api/push-config/' + DID, 'POST').then(r => {
+            const ok = document.getElementById('push-ok');
+            if (r.ok) {
+                ok.textContent = '✓ Config đã gửi lên server';
+                ok.className = 'text-success small';
+            } else {
+                ok.textContent = '✗ ' + (r.error || 'Lỗi');
+                ok.className = 'text-danger small';
+            }
+            ok.classList.remove('d-none');
+            setTimeout(() => ok.classList.add('d-none'), 3000);
+        });
+    }
+
+    function setIntervalVal(v) {
+        document.getElementById('lbl-interval').textContent = v + 's';
+        api('/api/interval/' + DID, 'POST', { interval: parseInt(v) });
+    }
+
+    // ── JSON syntax highlight ─────────────────
+    function highlightJSON(obj) {
+        const raw = JSON.stringify(obj, null, 2);
+        return raw
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"([^"]+)":/g, '<span class="key">"$1"</span>:')
+            .replace(/: "([^"]*)"/g, ': <span class="str">"$1"</span>')
+            .replace(/: (-?\d+\.?\d*)/g, ': <span class="num">$1</span>')
+            .replace(/: (null)/g, ': <span class="null">null</span>')
+            .replace(/: (true|false)/g, ': <span class="bool">$1</span>');
+    }
+
+    // ── Sensor table render ───────────────────
+    let sIdx = 0;
+    function renderSensors(sensors) {
+        const ct = document.getElementById('sensor-container');
+        let html = '';
+        let totalActive = 0, totalAll = 0;
+
+        for (const [group, list] of Object.entries(sensors)) {
+            if (!list || list.length === 0) continue;
+            const color = GROUP_COLORS[group] || '#8b949e';
+            const active = list.filter(s => s.is_active).length;
+            totalActive += active;
+            totalAll += list.length;
+
+            html += `<div class="group-hdr" style="color:${color}; border-bottom: 1px solid var(--border); padding-bottom:2px;">
+                ${GROUP_LABELS[group] || group}
+                <span style="float:right; font-size:10px; color:var(--muted)">${active}/${list.length} active</span>
+            </div>`;
+
+            html += `<table class="table table-sm sensor-table mb-1">
+            <thead><tr>
+                <th style="width:55px">Code</th>
+                <th style="width:45px">On</th>
+                <th style="width:70px">Calc</th>
+                <th>Weight</th>
+                <th>x1</th><th>y1</th><th>x2</th><th>y2</th>
+                <th style="width:55px">Min</th><th style="width:55px">Max</th>
+                <th style="width:80px"></th>
+            </tr></thead><tbody>`;
+
+            for (const s of list) {
+                const id = 'r' + (++sIdx);
+                const cls = s.is_active ? '' : 'inactive';
+                const isW = s.calc_mode === 'weight';
+                html += `<tr class="${cls}" id="${id}-row">
+                    <td><span class="badge badge-code">${s.channel_code}</span></td>
+                    <td><input type="checkbox" class="form-check-input" id="${id}-act" ${s.is_active ? 'checked' : ''}></td>
+                    <td><select class="form-select form-select-sm" id="${id}-calc" style="width:70px">
+                        <option value="weight" ${isW?'selected':''}>W</option>
+                        <option value="interpolation_2point" ${!isW?'selected':''}>2P</option>
+                    </select></td>
+                    <td><input type="number" step="any" class="form-control form-control-sm" id="${id}-w" value="${s.weight??''}" style="width:70px"></td>
+                    <td><input type="number" step="any" class="form-control form-control-sm" id="${id}-x1" value="${s.x1??''}" style="width:55px"></td>
+                    <td><input type="number" step="any" class="form-control form-control-sm" id="${id}-y1" value="${s.y1??''}" style="width:55px"></td>
+                    <td><input type="number" step="any" class="form-control form-control-sm" id="${id}-x2" value="${s.x2??''}" style="width:55px"></td>
+                    <td><input type="number" step="any" class="form-control form-control-sm" id="${id}-y2" value="${s.y2??''}" style="width:55px"></td>
+                    <td><input type="number" class="form-control form-control-sm" id="${id}-min" value="${s.raw_min??0}" style="width:55px"></td>
+                    <td><input type="number" class="form-control form-control-sm" id="${id}-max" value="${s.raw_max??4095}" style="width:55px"></td>
+                    <td>
+                        <button class="btn btn-outline-info btn-sm" style="font-size:10px; padding:1px 5px;"
+                            onclick="saveSensor('${group}','${s.channel_code}','${id}')">
+                            <i class="bi bi-check-lg"></i>
+                        </button>
+                        ${GROUPS_DYNAMIC.includes(group) ? `
+                        <button class="btn btn-outline-danger btn-sm" style="font-size:10px; padding:1px 5px;"
+                            onclick="removeSensor('${group}','${s.channel_code}')">
+                            <i class="bi bi-x"></i>
+                        </button>` : ''}
+                    </td>
+                </tr>`;
+            }
+            html += '</tbody></table>';
+        }
+        ct.innerHTML = html || '<span class="text-muted">Không có sensor</span>';
+        document.getElementById('sensor-summary').textContent = `${totalActive}/${totalAll} active`;
+    }
+
+    async function saveSensor(group, ch, id) {
+        const v = (s) => document.getElementById(s)?.value ?? '';
+        const n = (s) => { const x = v(s); return x === '' ? null : parseFloat(x); };
+        await api('/api/sensor/' + DID, 'POST', {
+            group, channel_code: ch,
+            is_active: document.getElementById(id + '-act').checked,
+            calc_mode: v(id + '-calc'),
+            weight: n(id + '-w'),
+            x1: n(id + '-x1'), y1: n(id + '-y1'),
+            x2: n(id + '-x2'), y2: n(id + '-y2'),
+            raw_min: parseInt(v(id + '-min')) || 0,
+            raw_max: parseInt(v(id + '-max')) || 4095,
+        });
+    }
+
+    function addSensor() {
+        const group = document.getElementById('add-group').value;
+        const ch = document.getElementById('add-code').value.trim();
+        if (!ch) return alert('Nhập channel code (VD: V2)');
+        api('/api/sensor/' + DID + '/add', 'POST', { group, channel_code: ch }).then(r => {
+            if (r.ok) {
+                const ok = document.getElementById('add-ok');
+                ok.textContent = `✓ Đã thêm ${ch} → ${group}`;
+                ok.classList.remove('d-none');
+                setTimeout(() => ok.classList.add('d-none'), 3000);
+            }
+        });
+        document.getElementById('add-code').value = '';
+    }
+
+    function removeSensor(group, ch) {
+        if (!confirm(`Xóa sensor ${ch} khỏi ${group}?`)) return;
+        api('/api/sensor/' + DID + '/remove', 'POST', { group, channel_code: ch });
+    }
+
+    // ── Polling ───────────────────────────────
+    function poll() {
+        api('/api/status').then(data => {
+            const st = data.stations.find(s => s.device_id === DID);
+            if (!st) return;
+
+            // Status badge
+            const badge = document.getElementById('status-badge');
+            if (st.connected) {
+                badge.textContent = 'ONLINE';
+                badge.className = 'badge badge-on';
+            } else {
+                badge.textContent = 'OFFLINE';
+                badge.className = 'badge badge-off';
+            }
+
+            // Toggle button
+            const btn = document.getElementById('btn-toggle');
+            if (st.running) {
+                btn.innerHTML = '<i class="bi bi-stop-fill"></i> TẮT';
+                btn.className = 'btn btn-danger btn-sm';
+                btn.dataset.running = '1';
+            } else {
+                btn.innerHTML = '<i class="bi bi-play-fill"></i> BẬT';
+                btn.className = 'btn btn-success btn-sm';
+                btn.dataset.running = '0';
+            }
+
+            // Interval
+            const iv = document.getElementById('inp-interval');
+            if (document.activeElement !== iv) iv.value = st.interval;
+            const eff = st.effective_interval || st.interval;
+            document.getElementById('lbl-interval').textContent =
+                st.debug_mode ? eff + 's (debug)' : st.interval + 's';
+
+            // Debug badge
+            const dbg = document.getElementById('debug-badge');
+            if (st.debug_mode) {
+                dbg.classList.remove('d-none');
+            } else {
+                dbg.classList.add('d-none');
+            }
+
+            // Stats
+            document.getElementById('stat-sent').textContent = st.send_count || 0;
+            document.getElementById('stat-config').textContent = st.config_count || 0;
+
+            // Sensors — only re-render when changed
+            const hash = JSON.stringify(st.sensors);
+            if (hash !== prevHash) {
+                prevHash = hash;
+                sIdx = 0;
+                renderSensors(st.sensors);
+            }
+
+            // Last payload
+            if (st.last_payload) {
+                document.getElementById('json-payload').innerHTML = highlightJSON(st.last_payload);
+                document.getElementById('payload-ts').textContent = st.last_payload_ts || '';
+            }
+
+            // Last config
+            if (st.last_config) {
+                document.getElementById('json-config').innerHTML = highlightJSON(st.last_config);
+                document.getElementById('config-ts').textContent = st.last_config_ts || '';
+            }
+
+            // Logs
+            const logBox = document.getElementById('log-box');
+            if (st.logs) {
+                logBox.innerHTML = st.logs.map(l => {
+                    if (l.includes('CONFIG')) return `<div class="log-config">${esc(l)}</div>`;
+                    if (l.includes('SENT')) return `<div class="log-sent">${esc(l)}</div>`;
+                    if (l.includes('error') || l.includes('Error') || l.includes('fail'))
+                        return `<div class="log-error">${esc(l)}</div>`;
+                    return `<div>${esc(l)}</div>`;
+                }).join('');
+                logBox.scrollTop = logBox.scrollHeight;
+            }
+        }).catch(() => {});
+    }
+
+    function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    poll();
+    setInterval(poll, 1500);
+    </script>
+</body>
+</html>

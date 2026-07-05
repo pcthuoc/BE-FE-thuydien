@@ -1,0 +1,150 @@
+{% extends "layouts/base.html" %}
+
+{% block title %} Hồ sơ tài khoản {% endblock %}
+
+<!-- Specific Page CSS goes HERE  -->
+{% block stylesheets %}{% endblock stylesheets %}
+
+{% block content %}
+                
+    <main class="content">
+
+        {% include 'includes/navigation.html' %}
+
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center py-4">
+            <div>
+                <h2 class="h4 mb-0">Hồ sơ người dùng</h2>
+                <p class="mb-0 text-muted">Thông tin tài khoản phục vụ hệ thống quản lý Thủy điện Nậm Xây Luông 3</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12 col-xl-8">
+                <div class="card card-body bg-white border-light shadow-sm mb-4">
+                    <h2 class="h5 mb-4">Thông tin chi tiết</h2>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4 text-muted">Tên đăng nhập</div>
+                        <div class="col-md-8 font-weight-bold">{{ request.user.username }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 text-muted">Họ và tên</div>
+                        <div class="col-md-8">{{ request.user.get_full_name|default:"Chưa cập nhật" }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 text-muted">Email</div>
+                        <div class="col-md-8">{{ request.user.email|default:"Chưa cập nhật" }}</div>
+                    </div>
+
+                    {% if profile %}
+                        <div class="row mb-3">
+                            <div class="col-md-4 text-muted">Tên hiển thị</div>
+                            <div class="col-md-8">{{ profile.display_name|default:"Chưa cập nhật" }}</div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4 text-muted">Vai trò</div>
+                            <div class="col-md-8">{{ profile.get_role_display }}</div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4 text-muted">Đơn vị</div>
+                            <div class="col-md-8">{{ profile.organization|default:"Chưa cập nhật" }}</div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4 text-muted">Điện thoại</div>
+                            <div class="col-md-8">{{ profile.phone|default:"Chưa cập nhật" }}</div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4 text-muted">Múi giờ</div>
+                            <div class="col-md-8">{{ profile.timezone }}</div>
+                        </div>
+                        <div class="row mb-0">
+                            <div class="col-md-4 text-muted">Cập nhật lần cuối</div>
+                            <div class="col-md-8">{{ profile.updated_at|date:"d/m/Y H:i" }}</div>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning mb-0" role="alert">
+                            Tài khoản chưa có hồ sơ Profile. Vui lòng tạo hồ sơ trong trang quản trị.
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="card card-body bg-white border-light shadow-sm mb-4">
+                    <h2 class="h5 mb-4">Cập nhật hồ sơ</h2>
+                    <form method="post" action="{% url 'profile' %}">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_display_name">Tên hiển thị</label>
+                                {{ profile_form.display_name }}
+                                {{ profile_form.display_name.errors }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="id_phone">Số điện thoại</label>
+                                {{ profile_form.phone }}
+                                {{ profile_form.phone.errors }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_organization">Đơn vị</label>
+                                {{ profile_form.organization }}
+                                {{ profile_form.organization.errors }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="id_timezone">Múi giờ</label>
+                                {{ profile_form.timezone }}
+                                {{ profile_form.timezone.errors }}
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-12 col-xl-4">
+                <div class="card card-body bg-white border-light shadow-sm mb-4">
+                    <h2 class="h5 mb-3">Trạng thái tài khoản</h2>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Trạng thái</span>
+                        {% if request.user.is_active %}
+                            <span class="badge badge-success">Đang hoạt động</span>
+                        {% else %}
+                            <span class="badge badge-danger">Bị khóa</span>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Quyền quản trị Django</span>
+                        {% if request.user.is_staff %}
+                            <span class="badge badge-info">Staff</span>
+                        {% else %}
+                            <span class="badge badge-light">User</span>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Ngày tham gia</span>
+                        <span>{{ request.user.date_joined|date:"d/m/Y" }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Đăng nhập gần nhất</span>
+                        <span>{{ request.user.last_login|date:"d/m/Y H:i"|default:"Chưa có" }}</span>
+                    </div>
+                </div>
+
+                <div class="card card-body bg-white border-light shadow-sm mb-4">
+                    <h2 class="h5 mb-3">Thao tác</h2>
+                    <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-block">
+                        <span class="fas fa-sign-out-alt mr-2"></span>Đăng xuất
+                    </a>
+                    <small class="text-muted mt-3 d-block">
+                        Chỉnh sửa thông tin hồ sơ có thể thực hiện qua trang quản trị khi cần phân quyền nâng cao.
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        {% include 'includes/footer.html' %}
+
+    </main>
+    
+{% endblock content %}
+
+<!-- Specific Page JS goes HERE  -->
+{% block javascripts %}{% endblock javascripts %}

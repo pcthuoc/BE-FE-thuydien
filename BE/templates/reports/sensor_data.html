@@ -1,0 +1,992 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}Báo cáo số liệu quan trắc{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+:root {
+    --ops-ink: #0f172a;
+    --ops-muted: #64748b;
+    --ops-border: #e2e8f0;
+    --ops-panel: #ffffff;
+    --ops-accent: #14b8a6;
+    --ops-accent-3: #0ea5e9;
+}
+
+main.content {
+    height: calc(100vh - 60px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 0 !important;
+}
+
+.rpt-dashboard {
+    font-family: "Nunito Sans", sans-serif;
+    background: radial-gradient(circle at 15% 10%, rgba(20,184,166,.08), transparent 45%),
+                radial-gradient(circle at 85% 5%, rgba(14,165,233,.08), transparent 50%),
+                linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    border: 1px solid var(--ops-border);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 18px 40px rgba(15,23,42,.08);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+    overflow: hidden;
+    min-height: 0;
+}
+
+/* ── Header ── */
+.rpt-header { display: flex; align-items: center; gap: 10px; }
+.rpt-header-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, #0ea5e9, #14b8a6);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: .9rem; flex-shrink: 0;
+}
+.rpt-header-title { font-size: 1.1rem; font-weight: 700; color: var(--ops-ink); letter-spacing: .02em; }
+.rpt-header-sub { font-size: .75rem; color: var(--ops-muted); margin-top: 1px; }
+
+/* ── Card ── */
+.rpt-card {
+    background: var(--ops-panel);
+    border: 1px solid var(--ops-border);
+    border-radius: 16px;
+    padding: 14px 18px;
+    box-shadow: 0 4px 16px rgba(15,23,42,.05);
+}
+.rpt-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--ops-border);
+}
+.rpt-card-title { font-size: .95rem; font-weight: 700; color: var(--ops-ink); }
+
+/* ── Controls bar ── */
+.rpt-controls {
+    display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap;
+}
+.rpt-ctrl-group {
+    display: flex; flex-direction: column; gap: 4px;
+}
+.rpt-ctrl-label {
+    font-size: .6rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: .09em; color: var(--ops-muted);
+}
+
+/* ── Date wrap ── */
+.rpt-date-wrap { position: relative; min-width: 220px; }
+.rpt-date-wrap .cal-icon {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    color: var(--ops-muted); pointer-events: none; font-size: .78rem; z-index: 1;
+}
+.rpt-date-input {
+    font-size: .86rem; border-radius: 10px; border: 1.5px solid var(--ops-border);
+    background: #fff; padding: 7px 32px 7px 32px; color: var(--ops-ink);
+    height: 36px; width: 100%; cursor: pointer; transition: border-color .2s, box-shadow .2s;
+    font-weight: 600;
+}
+.rpt-date-input:focus { outline: none; border-color: var(--ops-accent-3); box-shadow: 0 0 0 3px rgba(14,165,233,.12); }
+.rpt-date-wrap .clear-btn {
+    position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; color: #cbd5e1; cursor: pointer;
+    font-size: .7rem; padding: 2px; display: none; line-height: 1;
+    transition: color .15s;
+}
+.rpt-date-wrap .clear-btn:hover { color: var(--ops-muted); }
+.rpt-date-wrap.has-value .clear-btn { display: block; }
+
+/* ── Interval select ── */
+.rpt-select {
+    font-size: .86rem; border-radius: 10px;
+    border: 1.5px solid var(--ops-border);
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%2394a3b8' d='M5 7L1 3h8z'/%3E%3C/svg%3E") no-repeat right 10px center;
+    appearance: none; padding: 7px 30px 7px 12px;
+    color: var(--ops-ink); min-width: 120px; height: 36px; cursor: pointer;
+    font-weight: 600; transition: border-color .2s, box-shadow .2s;
+}
+.rpt-select:focus { outline: none; border-color: var(--ops-accent-3); box-shadow: 0 0 0 3px rgba(14,165,233,.12); }
+
+/* ── Avg toggle pill ── */
+.rpt-avg-toggle { position: relative; display: inline-block; }
+.rpt-avg-toggle input[type=checkbox] { position: absolute; opacity: 0; width: 0; height: 0; }
+.rpt-avg-btn {
+    height: 36px; padding: 0 14px; border-radius: 10px;
+    border: 1.5px solid var(--ops-border); background: #fff;
+    color: var(--ops-muted); font-size: .84rem; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+    transition: background .2s, border-color .2s, color .2s; white-space: nowrap; user-select: none;
+}
+.rpt-avg-btn .avg-icon { font-size: .78rem; }
+.rpt-avg-toggle input:checked + .rpt-avg-btn {
+    background: var(--ops-accent); border-color: var(--ops-accent); color: #fff;
+}
+
+/* ── Factor dropdown ── */
+.factor-wrap { position: relative; }
+.factor-btn {
+    height: 36px; padding: 0 13px; border-radius: 10px;
+    border: 1.5px solid var(--ops-border); background: #fff;
+    color: var(--ops-ink); font-size: .86rem; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    transition: border-color .2s, background .2s, color .2s; white-space: nowrap;
+    min-width: 148px;
+}
+.factor-btn .factor-icon { font-size: .75rem; color: var(--ops-accent); transition: color .2s; }
+.factor-btn.has-sel {
+    background: var(--ops-accent); border-color: var(--ops-accent); color: #fff;
+}
+.factor-btn.has-sel .factor-icon { color: rgba(255,255,255,.8); }
+.factor-btn .fchev {
+    margin-left: auto; font-size: .65rem; opacity: .6; transition: transform .2s;
+}
+.factor-btn.open .fchev { transform: rotate(180deg); }
+.factor-badge {
+    background: rgba(255,255,255,.25); color: inherit;
+    border-radius: 20px; font-size: .7rem; font-weight: 800;
+    padding: 1px 7px;
+}
+.factor-btn:not(.has-sel) .factor-badge {
+    background: var(--ops-accent-3); color: #fff;
+}
+
+.factor-panel {
+    display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 300;
+    background: #fff; border: 1.5px solid var(--ops-border); border-radius: 14px;
+    box-shadow: 0 20px 48px rgba(15,23,42,.16); padding: 8px 0;
+    min-width: 270px; max-height: 400px; overflow-y: auto;
+}
+.factor-panel.show { display: block; }
+
+.factor-panel-hd {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 2px 14px 8px; margin-bottom: 2px;
+    border-bottom: 1px solid var(--ops-border);
+}
+.factor-panel-hd span { font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; color: var(--ops-muted); }
+.factor-panel-hd-actions { display: flex; gap: 10px; }
+.factor-panel-hd-actions a { font-size: .75rem; color: var(--ops-accent-3); cursor: pointer; text-decoration: none; }
+.factor-panel-hd-actions a:hover { text-decoration: underline; }
+
+/* Fixed item (Thời gian) */
+.fi-fixed {
+    display: flex; align-items: center; gap: 9px;
+    padding: 5px 14px; opacity: .6; cursor: default;
+}
+.fi-fixed-chk {
+    width: 15px; height: 15px; accent-color: var(--ops-accent);
+    pointer-events: none; flex-shrink: 0;
+}
+.fi-fixed-lbl { font-size: .83rem; color: var(--ops-ink); font-weight: 600; }
+
+/* Leaf item */
+.fi-leaf {
+    display: flex; align-items: center; gap: 9px;
+    padding: 5px 14px; cursor: pointer; transition: background .12s;
+}
+.fi-leaf:hover { background: rgba(14,165,233,.05); }
+.fi-leaf input[type=checkbox] { width: 15px; height: 15px; accent-color: var(--ops-accent); cursor: pointer; flex-shrink: 0; }
+.fi-leaf-lbl { font-size: .83rem; color: var(--ops-ink); flex: 1; }
+.fi-leaf-unit { font-size: .68rem; color: var(--ops-muted); }
+
+/* Group row */
+.fi-group-row {
+    display: flex; align-items: center; gap: 9px;
+    padding: 5px 14px 5px 10px; cursor: pointer; transition: background .12s;
+    margin-top: 2px;
+}
+.fi-group-row:hover { background: rgba(14,165,233,.05); }
+.fi-group-arrow {
+    width: 16px; height: 16px; display: flex; align-items: center; justify-content: center;
+    font-size: .6rem; color: var(--ops-muted); transition: transform .2s; flex-shrink: 0;
+    border-radius: 4px;
+}
+.fi-group-row.expanded .fi-group-arrow { transform: rotate(90deg); }
+.fi-group-chk { width: 15px; height: 15px; accent-color: var(--ops-accent); cursor: pointer; flex-shrink: 0; }
+.fi-group-lbl { font-size: .83rem; font-weight: 700; color: var(--ops-ink); flex: 1; }
+.fi-group-cnt { font-size: .68rem; color: var(--ops-muted); }
+
+/* Children container */
+.fi-children {
+    display: none; padding-left: 16px;
+    border-left: 2px solid var(--ops-border); margin: 0 14px 4px 36px;
+    border-radius: 0 0 0 4px;
+}
+.fi-children.open { display: block; }
+
+/* ── Action buttons ── */
+.rpt-btn-dl {
+    height: 36px; padding: 0 18px; border-radius: 10px; border: none;
+    background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+    font-size: .84rem; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px; transition: opacity .2s, transform .1s;
+    white-space: nowrap;
+}
+.rpt-btn-dl:hover:not(:disabled) { opacity: .88; transform: translateY(-1px); }
+.rpt-btn-dl:disabled { opacity: .38; cursor: not-allowed; }
+
+.rpt-btn-refresh {
+    width: 36px; height: 36px; border-radius: 10px; border: 1.5px solid var(--ops-border);
+    background: #fff; color: var(--ops-ink); font-size: .86rem;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    transition: background .2s, border-color .2s, transform .2s;
+}
+.rpt-btn-refresh:hover:not(:disabled) { background: #f1f5f9; border-color: var(--ops-accent-3); color: var(--ops-accent-3); transform: rotate(180deg); }
+.rpt-btn-refresh:disabled { opacity: .38; cursor: not-allowed; }
+
+/* ── Placeholder / Loading ── */
+#rpt-placeholder {
+    min-height: 200px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px;
+    color: var(--ops-muted); background: #fafbfc;
+    border-radius: 10px; border: 2px dashed var(--ops-border);
+}
+#rpt-placeholder .ph-icon { font-size: 2.4rem; color: var(--ops-accent-3); }
+#rpt-placeholder .ph-text { font-size: .9rem; font-weight: 700; }
+#rpt-placeholder .ph-hint { font-size: .75rem; color: #cbd5e1; }
+
+.rpt-sheet-area { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#rpt-loading {
+    display: none; position: absolute; inset: 0;
+    background: rgba(248,250,252,.88); z-index: 50;
+    align-items: center; justify-content: center;
+    flex-direction: column; gap: 12px; border-radius: 10px;
+}
+#rpt-loading.show { display: flex; }
+.spinner-ring {
+    width: 36px; height: 36px; border: 3px solid var(--ops-border);
+    border-top-color: var(--ops-accent-3); border-radius: 50%;
+    animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Table ── */
+.rpt-table-wrap {
+    flex: 1; overflow: auto; min-height: 0; border-radius: 10px;
+    border: 1px solid var(--ops-border);
+}
+#rpt-table {
+    width: 100%; border-collapse: collapse; font-size: .8rem; white-space: nowrap;
+}
+#rpt-table thead th {
+    position: sticky; top: 0; z-index: 10;
+    background: #f1f5f9; padding: 6px 12px;
+    font-size: .64rem; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--ops-muted); font-weight: 800;
+    text-align: center;
+}
+/* Row 1 — group labels */
+#rpt-table thead tr.thead-grp th {
+    border-bottom: 1px solid var(--ops-border);
+    background: #e8edf5; color: #334155;
+    font-size: .63rem; letter-spacing: .05em;
+}
+#rpt-table thead tr.thead-grp th.th-grp-lbl { color: var(--ops-accent-3); }
+#rpt-table thead tr.thead-grp th.th-time-grp { color: var(--ops-ink); text-align: left; }
+/* Row 2 — column sub-labels */
+#rpt-table thead tr.thead-sub th {
+    border-bottom: 2px solid var(--ops-border);
+    background: #f1f5f9;
+    font-size: .62rem;
+}
+#rpt-table thead tr.thead-sub th.th-time-sub { text-align: left; }
+.th-u { font-weight: 600; opacity: .65; font-size: .6rem; text-transform: none; letter-spacing: 0; }
+#rpt-table tbody tr:hover { background: rgba(14,165,233,.04); }
+#rpt-table tbody tr:nth-child(even) { background: #f8fafc; }
+#rpt-table tbody tr:nth-child(even):hover { background: rgba(14,165,233,.06); }
+#rpt-table td {
+    padding: 5px 12px; border-bottom: 1px solid #f1f5f9;
+    color: var(--ops-ink); text-align: right; font-variant-numeric: tabular-nums;
+}
+#rpt-table td:first-child { text-align: left; font-weight: 600; color: var(--ops-muted); font-size: .77rem; }
+#rpt-table td.null-val { color: #cbd5e1; }
+
+/* ── Pagination ── */
+.rpt-pagination {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 2px 0; gap: 10px; flex-wrap: wrap;
+    font-size: .76rem; color: var(--ops-muted); flex-shrink: 0;
+}
+.rpt-pager { display: flex; gap: 3px; flex-wrap: wrap; }
+.rpt-page-btn {
+    min-width: 28px; height: 28px; border-radius: 7px; border: 1.5px solid var(--ops-border);
+    background: #fff; color: var(--ops-ink); font-size: .76rem; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    padding: 0 6px; transition: background .15s, border-color .15s, color .15s;
+}
+.rpt-page-btn:hover:not(:disabled):not(.active) { background: #f1f5f9; border-color: var(--ops-accent-3); color: var(--ops-accent-3); }
+.rpt-page-btn.active { background: var(--ops-accent-3); border-color: var(--ops-accent-3); color: #fff; }
+.rpt-page-btn:disabled { opacity: .3; cursor: not-allowed; }
+
+/* ── Flatpickr overrides ── */
+.flatpickr-calendar { border-radius: 12px !important; box-shadow: 0 12px 32px rgba(15,23,42,.14) !important; }
+.flatpickr-day.selected, .flatpickr-day.startRange, .flatpickr-day.endRange { background: var(--ops-accent-3) !important; border-color: var(--ops-accent-3) !important; }
+.flatpickr-day.inRange { background: rgba(14,165,233,.15) !important; box-shadow: -5px 0 0 rgba(14,165,233,.15), 5px 0 0 rgba(14,165,233,.15) !important; border-color: transparent !important; }
+.flatpickr-day:hover { background: #e0f2fe !important; }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+<main class="content">
+  {% include 'includes/navigation.html' %}
+
+  <div style="flex:1;overflow:hidden;display:flex;flex-direction:column;padding:12px 16px 8px;">
+  <div class="rpt-dashboard">
+
+    <!-- Header -->
+    <div class="rpt-header">
+      <div class="rpt-header-icon"><i class="fas fa-table"></i></div>
+      <div>
+        <div class="rpt-header-title">Báo cáo số liệu quan trắc</div>
+        <div class="rpt-header-sub">Chọn yếu tố, khoảng thời gian và chu kỳ để xuất bảng số liệu</div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="rpt-card" style="flex-shrink:0;">
+      <div class="rpt-controls">
+
+        <!-- Date -->
+        <div class="rpt-ctrl-group">
+          <div class="rpt-ctrl-label">Thời gian</div>
+          <div class="rpt-date-wrap" id="date-wrap">
+            <span class="cal-icon"><i class="far fa-calendar-alt"></i></span>
+            <input type="text" id="inp-date-range" class="rpt-date-input"
+                   placeholder="DD/MM/YYYY → DD/MM/YYYY" readonly>
+            <button class="clear-btn" id="btn-clear-date" type="button" title="Xóa">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Avg -->
+        <div class="rpt-ctrl-group">
+          <label class="rpt-avg-toggle">
+            <input type="checkbox" id="chk-avg">
+            <div class="rpt-avg-btn">
+              <i class="fas fa-chart-bar avg-icon"></i>
+              Giá trị trung bình
+            </div>
+          </label>
+        </div>
+
+        <!-- Interval -->
+        <div class="rpt-ctrl-group">
+          <div class="rpt-ctrl-label">Thời gian quan trắc</div>
+          <select id="sel-interval" class="rpt-select">
+            <option value="5">5 phút</option>
+            <option value="15">15 phút</option>
+            <option value="30">30 phút</option>
+            <option value="60" selected>1 giờ</option>
+            <option value="180">3 giờ</option>
+            <option value="720">12 giờ</option>
+            <option value="1440">1 ngày</option>
+          </select>
+        </div>
+
+        <!-- Factor selector -->
+        <div class="rpt-ctrl-group">
+          <div class="rpt-ctrl-label">Yếu tố</div>
+          <div class="factor-wrap">
+            <button class="factor-btn" id="factor-btn" type="button">
+              <i class="fas fa-check-square factor-icon"></i>
+              <span id="factor-btn-text">Chọn yếu tố</span>
+              <span class="factor-badge" id="factor-count">0</span>
+              <i class="fas fa-chevron-down fchev"></i>
+            </button>
+            <div class="factor-panel" id="factor-panel">
+              <div class="factor-panel-hd">
+                <span>Yếu tố quan trắc</span>
+                <div class="factor-panel-hd-actions">
+                  <a id="fa-all">Chọn tất cả</a>
+                  <a id="fa-none">Bỏ chọn</a>
+                </div>
+              </div>
+              <div id="factor-tree"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Buttons (push to right) -->
+        <div class="rpt-ctrl-group" style="margin-left:auto;">
+          <div style="display:flex;align-items:center;gap:7px;">
+            <button class="rpt-btn-dl" id="btn-download" disabled>
+              <i class="fas fa-file-download"></i> Lưu báo cáo
+            </button>
+            <button class="rpt-btn-refresh" id="btn-load" disabled title="Tải dữ liệu">
+              <i class="fas fa-sync-alt"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Table card -->
+    <div class="rpt-card" style="flex:1;overflow:hidden;min-height:0;display:flex;flex-direction:column;">
+      <div class="rpt-card-header" style="flex-shrink:0;">
+        <span class="rpt-card-title">
+          <i class="fas fa-database mr-1" style="color:var(--ops-accent-3);"></i> Bảng số liệu quan trắc
+        </span>
+        <span id="rpt-summary" style="font-size:.75rem;color:var(--ops-muted);"></span>
+      </div>
+
+      <div class="rpt-sheet-area">
+        <div id="rpt-placeholder">
+          <span class="ph-icon"><i class="fas fa-table"></i></span>
+          <span class="ph-text">Chưa có dữ liệu</span>
+          <span class="ph-hint">Chọn yếu tố và khoảng thời gian, nhấn nút làm mới</span>
+        </div>
+        <div id="rpt-loading">
+          <div class="spinner-ring"></div>
+          <span style="color:var(--ops-muted);font-size:.86rem;font-weight:600;">Đang tải dữ liệu...</span>
+        </div>
+        <div id="rpt-table-area" style="display:none;flex:1;min-height:0;flex-direction:column;">
+          <div class="rpt-table-wrap">
+            <table id="rpt-table">
+              <thead id="rpt-thead"><tr></tr></thead>
+              <tbody id="rpt-tbody"></tbody>
+            </table>
+          </div>
+          <div class="rpt-pagination">
+            <span id="pager-info"></span>
+            <div class="rpt-pager" id="pager-btns"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  </div>
+</main>
+{% endblock content %}
+
+{% block javascripts %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://npmcdn.com/flatpickr/dist/l10n/vn.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+"use strict";
+
+// ── Factor tree definition ────────────────────────────────────────
+// Each item is either a leaf: { key, label, unit }
+// or a group: { id, label, children: [...leaves] }
+// Special: { key:'__time__', label:'Thời gian', fixed:true }
+var FACTOR_TREE = [
+  { key: '__time__', label: 'Thời gian', fixed: true },
+  {
+    id: 'g_rain', label: 'Lượng mưa',
+    children: [
+      { key: 'Mua_cv',   label: 'Mưa lưu vực',       unit: 'mm' },
+      { key: 'Mua_tong', label: 'Tổng tích lũy mưa', unit: 'mm' },
+      { key: 'Mua_1',   label: 'Mưa trạm 1',         unit: 'mm' },
+      { key: 'Mua_2',   label: 'Mưa trạm 2',         unit: 'mm' },
+    ]
+  },
+  {
+    id: 'g_flow', label: 'Lưu lượng vào và dự báo 1h',
+    children: [
+      { key: 'Q_vao_ho',      label: 'Qv-Hồ chứa',     unit: 'm³/s' },
+      { key: 'Q_vao_tbt',     label: 'Qv tbt-Hồ chứa', unit: 'm³/s' },
+      { key: 'Q_vao_dubao',   label: 'Qv DB-Hồ chứa',  unit: 'm³/s' },
+      { key: 'Q_haluu',       label: 'Qv-Hạ lưu',       unit: 'm³/s' },
+      { key: 'Q_haluu_tbt',   label: 'Qv tbt-Hạ lưu',   unit: 'm³/s' },
+      { key: 'Q_haluu_dubao', label: 'Qv DB-Hạ lưu',    unit: 'm³/s' },
+    ]
+  },
+  {
+    id: 'g_level', label: 'Mực nước - Dung tích',
+    children: [
+      { key: 'Z_ho',          label: 'Z-Hồ chứa',    unit: 'm'   },
+      { key: 'Z_ho_dubao',    label: 'Z DB-Hồ chứa', unit: 'm'   },
+      { key: 'V_ho',          label: 'V-Hồ chứa',    unit: 'm³'  },
+      { key: 'Z_haluu',       label: 'Z-Hạ lưu',     unit: 'm'   },
+      { key: 'Z_haluu_dubao', label: 'Z DB-Hạ lưu',  unit: 'm'   },
+      { key: 'V_haluu',       label: 'V-Hạ lưu',     unit: 'm³'  },
+    ]
+  },
+  {
+    id: 'g_turbine', label: 'Tổ máy',
+    children: [
+      { key: 'Q_H1', label: 'Q-H1', unit: 'm³/s' },
+      { key: 'Q_H2', label: 'Q-H2', unit: 'm³/s' },
+    ]
+  },
+  {
+    id: 'g_gate', label: 'Cửa van',
+    children: [
+      { key: 'A_XTT_tt',  label: 'XTT',   unit: 'm'    },
+      { key: 'Q_XTT_tt',  label: 'Q-XTT', unit: 'm³/s' },
+    ]
+  },
+  {
+    id: 'g_tran', label: 'Tràn TD',
+    children: [
+      { key: 'Q_tran_td',  label: 'Tràn tự do', unit: 'm³/s' },
+      { key: 'Q_tran_xtt', label: 'XTT',         unit: 'm³/s' },
+    ]
+  },
+  { key: 'Q_xa',   label: 'QTT',     unit: 'm³/s' },
+  { key: 'Q_phat', label: 'ΣQ phát', unit: 'm³/s' },
+  {
+    id: 'g_xa_dap', label: 'ΣQ xả đập',
+    children: [
+      { key: 'Q_xa_ho', label: 'Hồ chứa', unit: 'm³/s' },
+      { key: 'Q_xa_hl', label: 'Hạ lưu',  unit: 'm³/s' },
+    ]
+  },
+  {
+    id: 'g_ra', label: 'ΣQ ra',
+    children: [
+      { key: 'Q_ra_ho', label: 'Hồ chứa', unit: 'm³/s' },
+      { key: 'Q_ra_hl', label: 'Hạ lưu',  unit: 'm³/s' },
+    ]
+  },
+];
+
+// Flatten all selectable (non-fixed) leaves
+var ALL_LEAVES = [];
+FACTOR_TREE.forEach(function(node) {
+  if (node.fixed) return;
+  if (node.children) node.children.forEach(function(c) { ALL_LEAVES.push(c); });
+  else ALL_LEAVES.push(node);
+});
+var TOTAL_SELECTABLE = ALL_LEAVES.length; // excludes __time__
+
+// key → { id, label } for group, or null for standalone leaves
+var KEY_TO_GROUP = {};
+FACTOR_TREE.forEach(function(node) {
+  if (node.fixed) return;
+  if (node.children) {
+    node.children.forEach(function(child) {
+      KEY_TO_GROUP[child.key] = { id: node.id, label: node.label };
+    });
+  }
+  // standalone leaf: key not added → undefined → treated as no group
+});
+
+// ── Build factor panel ────────────────────────────────────────────
+var grpStates = {};   // groupId → { el, arrow, chk, childrenEl }
+var leafChks  = {};   // key → checkbox element
+
+(function buildTree() {
+  var container = document.getElementById('factor-tree');
+
+  FACTOR_TREE.forEach(function(node) {
+    if (node.fixed) {
+      // Fixed item (Thời gian)
+      var div = document.createElement('div');
+      div.className = 'fi-fixed';
+      div.innerHTML = '<input type="checkbox" class="fi-fixed-chk" checked disabled>' +
+                      '<span class="fi-fixed-lbl">' + node.label + '</span>';
+      container.appendChild(div);
+      return;
+    }
+
+    if (!node.children) {
+      // Leaf item
+      var lbl = document.createElement('label');
+      lbl.className = 'fi-leaf';
+      var chk = document.createElement('input');
+      chk.type = 'checkbox'; chk.checked = true;
+      chk.dataset.key = node.key;
+      chk.addEventListener('change', onLeafChange);
+      leafChks[node.key] = chk;
+      lbl.appendChild(chk);
+      var span = document.createElement('span'); span.className = 'fi-leaf-lbl'; span.textContent = node.label;
+      lbl.appendChild(span);
+      var uspan = document.createElement('span'); uspan.className = 'fi-leaf-unit'; uspan.textContent = node.unit || '';
+      lbl.appendChild(uspan);
+      container.appendChild(lbl);
+      return;
+    }
+
+    // Group
+    var grpRow = document.createElement('div');
+    grpRow.className = 'fi-group-row';
+
+    var arrow = document.createElement('span');
+    arrow.className = 'fi-group-arrow';
+    arrow.innerHTML = '<i class="fas fa-chevron-right"></i>';
+
+    var grpChk = document.createElement('input');
+    grpChk.type = 'checkbox'; grpChk.className = 'fi-group-chk'; grpChk.checked = true;
+    grpChk.addEventListener('click', function(e) { e.stopPropagation(); onGroupChkChange(node.id); });
+
+    var grpLbl = document.createElement('span');
+    grpLbl.className = 'fi-group-lbl'; grpLbl.textContent = node.label;
+
+    grpRow.appendChild(arrow);
+    grpRow.appendChild(grpChk);
+    grpRow.appendChild(grpLbl);
+    grpRow.addEventListener('click', function() { toggleGroup(node.id); });
+    container.appendChild(grpRow);
+
+    var childrenEl = document.createElement('div');
+    childrenEl.className = 'fi-children';
+    node.children.forEach(function(c) {
+      var lbl2 = document.createElement('label');
+      lbl2.className = 'fi-leaf';
+      var chk2 = document.createElement('input');
+      chk2.type = 'checkbox'; chk2.checked = true;
+      chk2.dataset.key = c.key;
+      chk2.dataset.group = node.id;
+      chk2.addEventListener('change', function() { onLeafChange(); updateGroupState(node.id); });
+      leafChks[c.key] = chk2;
+      lbl2.appendChild(chk2);
+      var s2 = document.createElement('span'); s2.className = 'fi-leaf-lbl'; s2.textContent = c.label;
+      lbl2.appendChild(s2);
+      var u2 = document.createElement('span'); u2.className = 'fi-leaf-unit'; u2.textContent = c.unit || '';
+      lbl2.appendChild(u2);
+      childrenEl.appendChild(lbl2);
+    });
+    container.appendChild(childrenEl);
+
+    grpStates[node.id] = { row: grpRow, arrow: arrow, chk: grpChk, childrenEl: childrenEl, node: node };
+  });
+
+  refreshFactorBtn();
+})();
+
+function toggleGroup(id) {
+  var gs = grpStates[id];
+  var isOpen = gs.childrenEl.classList.contains('open');
+  gs.childrenEl.classList.toggle('open', !isOpen);
+  gs.row.classList.toggle('expanded', !isOpen);
+}
+
+function onGroupChkChange(id) {
+  var gs = grpStates[id];
+  var checked = gs.chk.checked;
+  gs.node.children.forEach(function(c) {
+    if (leafChks[c.key]) leafChks[c.key].checked = checked;
+  });
+  gs.chk.indeterminate = false;
+  onLeafChange();
+}
+
+function updateGroupState(id) {
+  var gs = grpStates[id];
+  var children = gs.node.children;
+  var checkedCount = children.filter(function(c) { return leafChks[c.key] && leafChks[c.key].checked; }).length;
+  if (checkedCount === 0) {
+    gs.chk.checked = false; gs.chk.indeterminate = false;
+  } else if (checkedCount === children.length) {
+    gs.chk.checked = true; gs.chk.indeterminate = false;
+  } else {
+    gs.chk.checked = false; gs.chk.indeterminate = true;
+  }
+}
+
+function onLeafChange() {
+  refreshFactorBtn();
+  updateLoadBtn();
+  scheduleLoad(800);
+}
+
+function getSelectedKeys() {
+  var keys = [];
+  // Preserve order from FACTOR_TREE
+  ALL_LEAVES.forEach(function(f) {
+    if (leafChks[f.key] && leafChks[f.key].checked) keys.push(f.key);
+  });
+  return keys;
+}
+
+function refreshFactorBtn() {
+  var count = getSelectedKeys().length;
+  var btn = document.getElementById('factor-btn');
+  var text = document.getElementById('factor-btn-text');
+  var badge = document.getElementById('factor-count');
+  badge.textContent = count + '/' + TOTAL_SELECTABLE;
+  text.textContent = count > 0 ? 'Đã chọn ' + count : 'Chọn yếu tố';
+  btn.classList.toggle('has-sel', count > 0);
+}
+
+// Select/deselect all
+document.getElementById('fa-all').addEventListener('click', function(e) {
+  e.preventDefault();
+  Object.values(leafChks).forEach(function(chk) { chk.checked = true; });
+  Object.keys(grpStates).forEach(function(id) { updateGroupState(id); });
+  onLeafChange();
+});
+document.getElementById('fa-none').addEventListener('click', function(e) {
+  e.preventDefault();
+  Object.values(leafChks).forEach(function(chk) { chk.checked = false; });
+  Object.keys(grpStates).forEach(function(id) { updateGroupState(id); });
+  onLeafChange();
+});
+
+// Toggle panel
+var factorBtn = document.getElementById('factor-btn');
+var factorPanel = document.getElementById('factor-panel');
+factorBtn.addEventListener('click', function(e) {
+  e.stopPropagation();
+  var isOpen = factorPanel.classList.toggle('show');
+  factorBtn.classList.toggle('open', isOpen);
+});
+document.addEventListener('click', function(e) {
+  if (!factorBtn.contains(e.target) && !factorPanel.contains(e.target)) {
+    factorPanel.classList.remove('show');
+    factorBtn.classList.remove('open');
+  }
+});
+
+// ── Flatpickr ─────────────────────────────────────────────────────
+var dateFrom = null, dateTo = null;
+var fp = flatpickr('#inp-date-range', {
+  mode: 'range', dateFormat: 'd/m/Y', locale: 'vn',
+  onChange: function(dates) {
+    if (dates.length === 2) {
+      dateFrom = dates[0]; dateTo = dates[1];
+      document.getElementById('date-wrap').classList.add('has-value');
+      scheduleLoad(400);
+    } else {
+      dateFrom = dateTo = null;
+      document.getElementById('date-wrap').classList.remove('has-value');
+    }
+    updateLoadBtn();
+  }
+});
+document.getElementById('btn-clear-date').addEventListener('click', function() {
+  fp.clear();
+  dateFrom = dateTo = null;
+  document.getElementById('date-wrap').classList.remove('has-value');
+  updateLoadBtn();
+});
+document.getElementById('sel-interval').addEventListener('change', function() { scheduleLoad(300); });
+document.getElementById('chk-avg').addEventListener('change', function() { scheduleLoad(300); });
+
+function updateLoadBtn() {
+  var ok = dateFrom && dateTo && getSelectedKeys().length > 0;
+  document.getElementById('btn-load').disabled = !ok;
+}
+
+var _loadTimer = null;
+function scheduleLoad(delay) {
+  clearTimeout(_loadTimer);
+  if (!dateFrom || !dateTo || getSelectedKeys().length === 0) return;
+  _loadTimer = setTimeout(function() { fetchPage(1); }, delay || 500);
+}
+
+// ── API ───────────────────────────────────────────────────────────
+var API_URL = '{% url "api-reports-sensor-series" %}';
+var currentData = null;
+
+document.getElementById('btn-load').addEventListener('click', function() {
+  fetchPage(1);
+});
+
+function padZ(n) { return ('0' + n).slice(-2); }
+function fmtDate(d) { return d.getFullYear() + '-' + padZ(d.getMonth()+1) + '-' + padZ(d.getDate()); }
+
+function buildParams(page, pageSize) {
+  return new URLSearchParams({
+    from:      fmtDate(dateFrom),
+    to:        fmtDate(dateTo),
+    interval:  document.getElementById('sel-interval').value,
+    avg:       document.getElementById('chk-avg').checked ? '1' : '0',
+    codes:     getSelectedKeys().join(','),
+    page:      page,
+    page_size: pageSize || 50,
+  });
+}
+
+function fetchPage(page) {
+  setLoading(true);
+  fetch(API_URL + '?' + buildParams(page, 50).toString())
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      setLoading(false);
+      if (data.error) { alert('Lỗi: ' + data.error); return; }
+      currentData = data;
+      renderTable(data);
+    })
+    .catch(function(err) {
+      setLoading(false);
+      console.error(err);
+      alert('Không thể tải dữ liệu.');
+    });
+}
+
+function setLoading(show) {
+  document.getElementById('rpt-loading').classList.toggle('show', show);
+  document.getElementById('btn-load').disabled = show;
+}
+
+function getFactorMeta(key) {
+  return ALL_LEAVES.find(function(f) { return f.key === key; });
+}
+
+function renderTable(data) {
+  var placeholder = document.getElementById('rpt-placeholder');
+  var tableArea   = document.getElementById('rpt-table-area');
+
+  if (!data.rows || data.rows.length === 0) {
+    placeholder.style.display = '';
+    tableArea.style.display = 'none';
+    document.getElementById('btn-download').disabled = true;
+    document.getElementById('rpt-summary').textContent = '';
+    return;
+  }
+
+  placeholder.style.display = 'none';
+  tableArea.style.display = 'flex';
+
+  // ── 2-row header ─────────────────────────────────────────────
+  var thead = document.getElementById('rpt-thead');
+  thead.innerHTML = '';
+
+  // Group consecutive cols that share the same group
+  var hgs = [];
+  data.cols.forEach(function(code) {
+    var g = KEY_TO_GROUP[code];
+    if (g) {
+      var last = hgs[hgs.length - 1];
+      if (last && last.gid === g.id) { last.codes.push(code); }
+      else { hgs.push({ gid: g.id, label: g.label, codes: [code], grouped: true }); }
+    } else {
+      hgs.push({ gid: null, label: null, codes: [code], grouped: false });
+    }
+  });
+
+  // Row 1: group labels
+  var tr1 = document.createElement('tr');
+  tr1.className = 'thead-grp';
+  var thT1 = document.createElement('th');
+  thT1.textContent = 'Thời gian'; thT1.className = 'th-time-grp';
+  tr1.appendChild(thT1);
+  hgs.forEach(function(hg) {
+    var th = document.createElement('th');
+    if (hg.grouped) {
+      th.colSpan = hg.codes.length;
+      th.textContent = hg.label;
+      th.className = 'th-grp-lbl';
+    } else {
+      var f = getFactorMeta(hg.codes[0]);
+      th.textContent = f ? f.label : hg.codes[0];
+      th.className = 'th-grp-lbl th-grp-leaf';
+    }
+    tr1.appendChild(th);
+  });
+  thead.appendChild(tr1);
+
+  // Row 2: individual column sub-headers
+  var tr2 = document.createElement('tr');
+  tr2.className = 'thead-sub';
+  var thT2 = document.createElement('th');
+  thT2.className = 'th-time-sub'; thT2.innerHTML = '';
+  tr2.appendChild(thT2);
+  hgs.forEach(function(hg) {
+    hg.codes.forEach(function(code) {
+      var f = getFactorMeta(code);
+      var th = document.createElement('th');
+      th.className = 'th-sub-col';
+      if (hg.grouped) {
+        th.innerHTML = (f ? f.label : code) +
+          (f && f.unit ? '<br><span class="th-u">(' + f.unit + ')</span>' : '');
+      } else {
+        th.innerHTML = f && f.unit ? '<span class="th-u">(' + f.unit + ')</span>' : '';
+      }
+      tr2.appendChild(th);
+    });
+  });
+  thead.appendChild(tr2);
+
+  // Fix sticky offset for row2 (below row1)
+  requestAnimationFrame(function() {
+    var r1h = tr1.getBoundingClientRect().height || 30;
+    Array.prototype.forEach.call(tr2.querySelectorAll('th'), function(th) {
+      th.style.top = r1h + 'px';
+    });
+  });
+
+  // Body
+  var tbody = document.getElementById('rpt-tbody');
+  tbody.innerHTML = '';
+  data.rows.forEach(function(row) {
+    var tr2b = document.createElement('tr');
+    var tdT = document.createElement('td'); tdT.textContent = row.t;
+    tr2b.appendChild(tdT);
+    data.cols.forEach(function(code) {
+      var td = document.createElement('td');
+      var v = row[code];
+      if (v == null) { td.textContent = '—'; td.className = 'null-val'; }
+      else { td.textContent = Number(v).toLocaleString('vi-VN', { maximumFractionDigits: 3 }); }
+      tr2b.appendChild(td);
+    });
+    tbody.appendChild(tr2b);
+  });
+
+  // Summary
+  document.getElementById('rpt-summary').textContent =
+    data.total + ' bản ghi · ' + data.cols.length + ' yếu tố';
+
+  renderPagination(data.page, data.pages, data.total, data.page_size);
+  document.getElementById('btn-download').disabled = false;
+}
+
+function renderPagination(page, pages, total, pageSize) {
+  var from = (page-1)*pageSize+1, to = Math.min(page*pageSize, total);
+  document.getElementById('pager-info').textContent = 'Hiển thị ' + from + '–' + to + ' / ' + total + ' bản ghi';
+
+  var btns = document.getElementById('pager-btns');
+  btns.innerHTML = '';
+
+  function mkBtn(label, p, active, disabled) {
+    var b = document.createElement('button');
+    b.className = 'rpt-page-btn' + (active ? ' active' : '');
+    b.disabled = disabled; b.textContent = label;
+    if (!disabled && !active) b.addEventListener('click', function() { fetchPage(p); });
+    return b;
+  }
+
+  btns.appendChild(mkBtn('‹', page-1, false, page<=1));
+  var maxP=7, start=Math.max(1,page-Math.floor(maxP/2)), end=Math.min(pages,start+maxP-1);
+  if (end-start<maxP-1) start=Math.max(1,end-maxP+1);
+  if (start>1) {
+    btns.appendChild(mkBtn('1',1,false,false));
+    if (start>2) { var e=document.createElement('span'); e.textContent='…'; e.style.cssText='padding:0 3px;color:var(--ops-muted);line-height:28px;font-size:.76rem;'; btns.appendChild(e); }
+  }
+  for (var i=start;i<=end;i++) btns.appendChild(mkBtn(i,i,i===page,false));
+  if (end<pages) {
+    if (end<pages-1) { var e2=document.createElement('span'); e2.textContent='…'; e2.style.cssText='padding:0 3px;color:var(--ops-muted);line-height:28px;font-size:.76rem;'; btns.appendChild(e2); }
+    btns.appendChild(mkBtn(pages,pages,false,false));
+  }
+  btns.appendChild(mkBtn('›', page+1, false, page>=pages));
+}
+
+// ── Download ──────────────────────────────────────────────────────
+document.getElementById('btn-download').addEventListener('click', function() {
+  if (!currentData) return;
+  var dlBtn = document.getElementById('btn-download');
+  dlBtn.disabled = true;
+  fetch(API_URL + '?' + buildParams(1, 5000).toString())
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      dlBtn.disabled = false;
+      if (!data.rows) return;
+      var header = ['Thời gian'];
+      data.cols.forEach(function(code) {
+        var f = getFactorMeta(code);
+        header.push((f ? f.label : code) + (f ? ' (' + f.unit + ')' : ''));
+      });
+      var wsData = [header];
+      data.rows.forEach(function(row) {
+        var r = [row.t];
+        data.cols.forEach(function(code) { r.push(row[code] != null ? row[code] : ''); });
+        wsData.push(r);
+      });
+      var ws = XLSX.utils.aoa_to_sheet(wsData);
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'SoLieu');
+      XLSX.writeFile(wb, 'BaoCao_SoLieu_' + fmtDate(dateFrom) + '_' + fmtDate(dateTo) + '.xlsx');
+    })
+    .catch(function() { dlBtn.disabled = false; });
+});
+</script>
+{% endblock javascripts %}
+

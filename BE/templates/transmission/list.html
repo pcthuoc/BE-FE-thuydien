@@ -1,0 +1,1510 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% load dict_filters %}
+
+{% block title %}Trạng thái truyền dữ liệu{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .status-dot {
+        width: 14px; height: 14px;
+        border-radius: 50%;
+        display: inline-block; flex-shrink: 0;
+    }
+    .dot-success { background: #28a745; box-shadow: 0 0 6px #28a745; }
+    .dot-danger  { background: #dc3545; box-shadow: 0 0 6px #dc3545; }
+    .dot-warning { background: #ffc107; }
+
+    .trans-block {
+        border: 1px solid #dee2e6;
+        border-radius: 0.5rem;
+        margin-bottom: 1.5rem;
+        background: #fff;
+    }
+    .trans-block .block-header {
+        border-bottom: 1px solid #e9ecef;
+        padding: 0.85rem 1rem;
+        background: #fff;
+        border-radius: 0.5rem 0.5rem 0 0;
+    }
+    .trans-meta { font-size: 0.82rem; color: #6c757d; }
+    .factor-table th {
+        font-size: 0.79rem; font-weight: 600;
+        color: #3d5170; border-top: none;
+        background: #f0f4ff; white-space: nowrap;
+    }
+    .factor-table td { font-size: 0.84rem; vertical-align: middle; }
+    .last-fresh { color: #28a745; font-weight: 500; }
+    .last-stale { color: #dc3545; font-weight: 500; }
+    .fl { font-size: 0.79rem; font-weight: 600; margin-bottom: 2px; }
+    .block-header .trans-info { flex: 1 1 auto; min-width: 0; }
+    .block-header .btn-toolbar { flex-shrink: 0; margin-left: 1rem; }
+    /* Badge bg-light cần chữ tối (Bootstrap 5 không tự override) */
+    .badge.bg-light { color: #262B40 !important; background: #eaedf2 !important; }
+    /* Factor badge group */
+    .sh-factor-wrap {
+        display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center;
+        border: 1px solid #d1d7e0; border-radius: 8px;
+        padding: 4px 8px; background: #fff; max-width: 340px;
+    }
+    .sh-factor-wrap .badge { font-size: .72rem; }
+    .sh-factor-extra { display: none; }
+    .sh-factor-wrap.sh-expanded .sh-factor-extra { display: inline-block; }
+    .sh-more-btn { cursor: pointer; user-select: none; }
+    .sh-more-btn:hover { background: #c6cbda !important; }
+
+    /* Custom instant tooltip */
+    .sh-tip {
+        position: relative;
+        cursor: pointer;
+        transition: filter .1s;
+    }
+    .sh-tip:hover { filter: brightness(.88); }
+    .sh-tip::after {
+        content: attr(data-tip);
+        position: absolute;
+        bottom: calc(100% + 5px);
+        left: 50%;
+        transform: translateX(-50%);
+        background: #262B40;
+        color: #fff;
+        font-size: .72rem;
+        font-weight: 500;
+        padding: 3px 9px;
+        border-radius: 5px;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        z-index: 1060;
+        transition: opacity 0s; /* không delay */
+    }
+    .sh-tip:hover::after { opacity: 1; }
+
+    /* ── Industrial Nexus style ── */
+    .tnx-page { padding: 16px 0; }
+    .tnx-header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:24px; }
+    .tnx-title { font-size:1.75rem; font-weight:700; color:#11162a; margin:0; letter-spacing:-.01em; }
+    .tnx-subtitle { color:#46464d; font-size:.875rem; margin:4px 0 0; }
+    .tnx-actions { display:flex; flex-wrap:wrap; gap:10px; }
+    .tnx-btn { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:8px; font-size:.78rem; font-weight:600; cursor:pointer; transition:all .15s; border:1px solid #c7c6cd; background:#fff; color:#11162a; }
+    .tnx-btn:hover { background:#f2f4f7; color:#11162a; text-decoration:none; }
+    .tnx-btn-primary { background:#11162a; color:#fff; border-color:#11162a; box-shadow:0 2px 6px rgba(17,22,42,.18); }
+    .tnx-btn-primary:hover { background:#262b40; color:#fff; }
+    .tnx-btn i, .tnx-btn .material-icon { font-size:.85rem; }
+
+    .tnx-kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-bottom:24px; }
+    .tnx-kpi { background:#fff; border:1px solid #E2E8F0; border-radius:12px; padding:18px 20px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 1px 2px rgba(17,22,42,.04); }
+    .tnx-kpi-label { font-size:.7rem; font-weight:700; color:#46464d; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
+    .tnx-kpi-value { font-size:1.5rem; font-weight:700; color:#11162a; line-height:1.1; }
+    .tnx-kpi-value.danger { color:#EF4444; }
+    .tnx-kpi-icon { width:44px; height:44px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
+    .tnx-icon-success { background:rgba(16,185,129,.1); color:#10B981; }
+    .tnx-icon-info    { background:rgba(0,88,190,.1);  color:#0058be; }
+    .tnx-icon-warn    { background:rgba(245,158,11,.12); color:#F59E0B; }
+    .tnx-icon-danger  { background:#ffdad6; color:#ba1a1a; }
+
+    .tnx-list { background:#fff; border:1px solid #E2E8F0; border-radius:12px; overflow:hidden; box-shadow:0 1px 2px rgba(17,22,42,.04); margin-bottom:20px; }
+    .tnx-list-head { display:grid; grid-template-columns: 4fr 1.6fr 4fr 2fr; gap:16px; padding:14px 20px; background:#f2f4f7; border-bottom:1px solid #E2E8F0; font-size:.68rem; font-weight:700; color:#46464d; text-transform:uppercase; letter-spacing:.05em; }
+    .tnx-list-head > div:nth-child(2) { text-align:center; }
+    .tnx-list-head > div:nth-child(4) { text-align:right; }
+    .tnx-row { display:grid; grid-template-columns: 4fr 1.6fr 4fr 2fr; gap:16px; padding:14px 20px; align-items:center; border-bottom:1px solid #E2E8F0; transition:background .15s, transform .15s; }
+    .tnx-row:last-child { border-bottom:none; }
+    .tnx-row:hover { background:#f7f9fc; }
+    .tnx-row.is-error { background:rgba(239,68,68,.04); }
+    .tnx-row.is-inactive { opacity:.85; }
+    @media (max-width: 991px) {
+        .tnx-list-head { display:none; }
+        .tnx-row { grid-template-columns:1fr; gap:10px; }
+    }
+
+    .tnx-unit { display:flex; align-items:center; gap:12px; min-width:0; }
+    .tnx-unit-ico { width:42px; height:42px; border-radius:8px; background:#262b40; color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:1.1rem; }
+    .tnx-unit.is-error .tnx-unit-ico { background:#ba1a1a; }
+    .tnx-unit-name { font-weight:700; color:#11162a; font-size:.9rem; line-height:1.2; margin:0; word-break:break-word; }
+    .tnx-unit.is-error .tnx-unit-name { color:#ba1a1a; }
+    .tnx-unit-meta { font-size:.72rem; color:#46464d; margin-top:2px; line-height:1.2; }
+
+    .tnx-status { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:999px; font-size:.7rem; font-weight:600; }
+    .tnx-status-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; position:relative; }
+    .tnx-status.success { background:rgba(16,185,129,.1); color:#10B981; }
+    .tnx-status.success .tnx-status-dot { background:#10B981; }
+    .tnx-status.warn { background:rgba(245,158,11,.12); color:#F59E0B; }
+    .tnx-status.warn .tnx-status-dot { background:#F59E0B; }
+    .tnx-status.danger { background:#ffdad6; color:#ba1a1a; }
+    .tnx-status.danger .tnx-status-dot { background:#ba1a1a; }
+    .tnx-status.muted { background:#eceef1; color:#46464d; }
+    .tnx-status.muted .tnx-status-dot { background:#77767d; }
+    .tnx-status-dot::after { content:''; position:absolute; inset:0; border-radius:50%; background:currentColor; opacity:.5; animation:tnx-pulse 1.6s ease-out infinite; }
+    @keyframes tnx-pulse { 0% { transform:scale(1); opacity:.5; } 100% { transform:scale(3); opacity:0; } }
+
+    .tnx-metrics { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .tnx-chip { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; background:#f2f4f7; border:1px solid #c7c6cd; border-radius:6px; font-size:.7rem; font-family:'Be Vietnam Pro', monospace; color:#11162a; font-weight:500; letter-spacing:.01em; cursor:default; }
+    .tnx-chip.is-err { background:#ffdad6; border-color:rgba(186,26,26,.2); color:#ba1a1a; font-style:italic; }
+    .tnx-chip-more { background:#fff; cursor:pointer; user-select:none; }
+    .tnx-chip-more:hover { background:#e0e3e6; }
+
+    .tnx-row-actions { display:flex; justify-content:flex-end; gap:4px; flex-wrap:wrap; }
+    .tnx-icon-btn { width:34px; height:34px; border-radius:8px; border:none; background:transparent; color:#46464d; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; transition:all .15s; padding:0; }
+    .tnx-icon-btn:hover { background:#eceef1; color:#11162a; }
+    .tnx-icon-btn.danger:hover { background:#ffdad6; color:#ba1a1a; }
+    .tnx-icon-btn.add { background:rgba(16,185,129,.1); color:#10B981; }
+    .tnx-icon-btn.add:hover { background:rgba(16,185,129,.2); color:#0a7c5a; }
+
+    .tnx-section { background:#fff; border:1px solid #E2E8F0; border-radius:12px; box-shadow:0 1px 2px rgba(17,22,42,.04); margin-bottom:20px; overflow:hidden; }
+    .tnx-section-head { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 20px; background:#fff; border-bottom:1px solid #E2E8F0; flex-wrap:wrap; }
+    .tnx-section-head.is-error { background:rgba(239,68,68,.04); }
+    .tnx-factor-table { width:100%; border-collapse:collapse; }
+    .tnx-factor-table thead th { background:#f2f4f7; padding:10px 16px; text-align:left; font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#46464d; white-space:nowrap; border-bottom:1px solid #E2E8F0; }
+    .tnx-factor-table tbody td { padding:10px 16px; font-size:.82rem; color:#11162a; border-bottom:1px solid #E2E8F0; vertical-align:middle; }
+    .tnx-factor-table tbody tr:last-child td { border-bottom:none; }
+    .tnx-factor-table tbody tr:hover { background:#f7f9fc; }
+    .tnx-factor-table .empty-row td { text-align:center; color:#46464d; padding:30px 16px; font-style:italic; }
+    .tnx-factor-table .center { text-align:center; }
+
+    /* Quick nav: danh sách đơn vị click để cuộn */
+    .tnx-quicknav { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
+    .tnx-qn-card { flex:1 1 220px; min-width:220px; background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:12px 14px; cursor:pointer; transition:all .15s; display:flex; align-items:center; gap:10px; text-decoration:none; color:#11162a; }
+    .tnx-qn-card:hover { border-color:#11162a; box-shadow:0 4px 10px rgba(17,22,42,.08); transform:translateY(-1px); text-decoration:none; color:#11162a; }
+    .tnx-qn-card .qn-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; position:relative; }
+    .tnx-qn-card .qn-dot.success { background:#10B981; }
+    .tnx-qn-card .qn-dot.danger { background:#ba1a1a; }
+    .tnx-qn-card .qn-dot.muted { background:#77767d; }
+    .tnx-qn-card .qn-dot::after { content:''; position:absolute; inset:0; border-radius:50%; background:currentColor; opacity:.4; animation:tnx-pulse 1.6s ease-out infinite; }
+    .tnx-qn-card .qn-body { min-width:0; flex:1; }
+    .tnx-qn-card .qn-name { font-weight:600; font-size:.82rem; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .tnx-qn-card .qn-meta { font-size:.7rem; color:#46464d; margin-top:2px; }
+    .tnx-qn-card.is-error .qn-name { color:#ba1a1a; }
+
+    /* Highlight khi cuộn tới */
+    .tnx-section.is-highlight { box-shadow:0 0 0 3px rgba(17,22,42,.25); transition:box-shadow .4s; }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+<main class="content">
+    {% include 'includes/navigation.html' %}
+
+    <div class="tnx-page">
+
+        <!-- Page Header -->
+        <div class="tnx-header">
+            <div>
+                <h2 class="tnx-title">Trạng thái truyền dữ liệu</h2>
+                <p class="tnx-subtitle">Giám sát hạ tầng truyền tin thời gian thực</p>
+            </div>
+            <div class="tnx-actions">
+                <button type="button" class="tnx-btn" onclick="document.getElementById('tnx-anchor-list').scrollIntoView({behavior:'smooth'})">
+                    <i class="fas fa-history"></i> Lịch sử
+                </button>
+                {% if transmissions %}
+                {% with first=transmissions.0 %}
+                <button type="button" class="tnx-btn" data-toggle="modal" data-target="#backfillModal{{ first.pk }}">
+                    <i class="fas fa-sync-alt"></i> Truyền bù
+                </button>
+                {% endwith %}
+                {% endif %}
+                <button type="button" class="tnx-btn tnx-btn-primary" data-toggle="modal" data-target="#addTransModal">
+                    <i class="fas fa-plus"></i> Thêm cấu hình
+                </button>
+            </div>
+        </div>
+
+        {% if transmissions %}
+        {# ── Tính nhanh các KPI từ list transmissions ── #}
+        {% with total=transmissions|length %}
+        <div class="tnx-kpi-grid">
+            <div class="tnx-kpi">
+                <div>
+                    <p class="tnx-kpi-label">Tổng đơn vị</p>
+                    <p class="tnx-kpi-value">{{ total }}</p>
+                </div>
+                <div class="tnx-kpi-icon tnx-icon-info"><i class="fas fa-broadcast-tower"></i></div>
+            </div>
+            <div class="tnx-kpi">
+                <div>
+                    <p class="tnx-kpi-label">Đang hoạt động</p>
+                    <p class="tnx-kpi-value">{{ transmissions|count_active }}</p>
+                </div>
+                <div class="tnx-kpi-icon tnx-icon-success"><i class="fas fa-heart"></i></div>
+            </div>
+            <div class="tnx-kpi">
+                <div>
+                    <p class="tnx-kpi-label">Truyền thành công</p>
+                    <p class="tnx-kpi-value">{{ transmissions|count_ok }}</p>
+                </div>
+                <div class="tnx-kpi-icon tnx-icon-info"><i class="fas fa-check-circle"></i></div>
+            </div>
+            <div class="tnx-kpi">
+                <div>
+                    <p class="tnx-kpi-label">Lỗi truyền</p>
+                    <p class="tnx-kpi-value danger">{{ transmissions|count_err }}</p>
+                </div>
+                <div class="tnx-kpi-icon tnx-icon-danger"><i class="fas fa-exclamation-triangle"></i></div>
+            </div>
+        </div>
+        {% endwith %}
+        {% endif %}
+
+        <div id="tnx-anchor-list"></div>
+
+        {% if transmissions %}
+        <!-- Quick nav: click 1 đơn vị để cuộn thẳng xuống khối chi tiết -->
+        <div class="tnx-quicknav">
+            {% for trans in transmissions %}
+            <a href="#trans-{{ trans.pk }}" class="tnx-qn-card {% if trans.is_active and not trans.last_transmission_status %}is-error{% endif %}"
+               onclick="tnxScrollTo(event,'trans-{{ trans.pk }}')">
+                <span class="qn-dot {% if trans.is_active and trans.last_transmission_status %}success{% elif trans.is_active %}danger{% else %}muted{% endif %}"></span>
+                <div class="qn-body">
+                    <div class="qn-name">{{ trans.name|default:trans.get_receiver_type_display }}</div>
+                    <div class="qn-meta">
+                        {{ trans.get_receiver_type_display }}
+                        {% if trans.last_transmission_at %}
+                        · {{ trans.last_transmission_at|date:"d/m H:i" }}
+                        {% else %}· Chưa có{% endif %}
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down" style="color:#77767d; font-size:.75rem;"></i>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Chi tiết từng đơn vị -->
+        {% for trans in transmissions %}
+        <div class="tnx-section" id="trans-{{ trans.pk }}">
+            <div class="tnx-section-head{% if trans.is_active and not trans.last_transmission_status %} is-error{% endif %}">
+                <div class="tnx-unit {% if trans.is_active and not trans.last_transmission_status %}is-error{% endif %}" style="flex:1; min-width:240px;">
+                    <div class="tnx-unit-ico">
+                        {% if trans.is_active and not trans.last_transmission_status %}
+                        <i class="fas fa-plug"></i>
+                        {% else %}
+                        <i class="fas fa-broadcast-tower"></i>
+                        {% endif %}
+                    </div>
+                    <div style="min-width:0; flex:1;">
+                        <h3 class="tnx-unit-name">{{ trans.name|default:trans.get_receiver_type_display }}</h3>
+                        <div class="tnx-unit-meta">
+                            <strong>{{ trans.get_receiver_type_display }}</strong>
+                            &nbsp;·&nbsp; Mã tỉnh: <strong>{{ trans.province_code }}</strong>
+                            &nbsp;·&nbsp; Ký hiệu TĐ: <strong>{{ trans.plant_symbol }}</strong>
+                            &nbsp;·&nbsp; Tần suất: <strong>{{ trans.interval_minutes }} phút</strong>
+                        </div>
+                        <div class="tnx-unit-meta" style="margin-top:3px;">
+                            Cập nhật gần nhất:
+                            {% if trans.last_transmission_at %}
+                            <strong style="color:{% if trans.last_transmission_status %}#10B981{% else %}#ba1a1a{% endif %};">{{ trans.last_transmission_at|date:"d/m/Y H:i" }}</strong>
+                            {% else %}<em>Chưa có</em>{% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    {% if trans.is_active and trans.last_transmission_status %}
+                    <span class="tnx-status success"><span class="tnx-status-dot"></span> Hoạt động</span>
+                    {% elif trans.is_active %}
+                    <span class="tnx-status danger"><span class="tnx-status-dot"></span> Lỗi server đơn vị nhận</span>
+                    {% else %}
+                    <span class="tnx-status muted"><span class="tnx-status-dot"></span> Tạm dừng</span>
+                    {% endif %}
+
+                    <button class="tnx-icon-btn" data-toggle="modal" data-target="#backfillModal{{ trans.pk }}" title="Truyền bù">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="tnx-icon-btn" onclick="openSessionHistory({{ trans.pk }}, '{{ trans.name|escapejs }}')" title="Lịch sử truyền">
+                        <i class="fas fa-history"></i>
+                    </button>
+                    <button class="tnx-icon-btn" data-toggle="modal" data-target="#editTransModal{{ trans.pk }}" title="Cài đặt">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <button class="tnx-icon-btn add" data-toggle="modal" data-target="#addFactorModal{{ trans.pk }}" title="Thêm yếu tố">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <button class="tnx-icon-btn danger"
+                            onclick="if(confirm('Xóa cấu hình \'{{ trans.name|escapejs }}\'?')) document.getElementById('delT{{ trans.pk }}').submit()"
+                            title="Xóa cấu hình">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="tnx-factor-table">
+                    <thead>
+                        <tr>
+                            <th>Ký hiệu</th>
+                            <th>Loại ký hiệu</th>
+                            <th>Trạng thái</th>
+                            <th>Đơn vị</th>
+                            <th>Kết nối cuối</th>
+                            <th>Kiểu DL</th>
+                            <th class="center" style="width:90px;">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for factor in trans.factors.all %}
+                        <tr>
+                            <td><strong>{{ factor.symbol|default:"—" }}</strong></td>
+                            <td>{{ factor.symbol_type|default:"—" }}</td>
+                            <td>
+                                {% if factor.status == 'live' %}
+                                <span class="tnx-status success" style="padding:2px 8px;"><span class="tnx-status-dot" style="width:6px;height:6px;"></span> Truyền thực</span>
+                                {% elif factor.status == 'test' %}
+                                <span class="tnx-status warn" style="padding:2px 8px;"><i class="fas fa-flask" style="font-size:.65rem;"></i> Truyền thử</span>
+                                {% else %}
+                                <span class="tnx-status danger" style="padding:2px 8px;"><i class="fas fa-exclamation-triangle" style="font-size:.65rem;"></i> Lỗi thiết bị</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ factor.unit|default:"—" }}</td>
+                            <td>
+                                {% if factor.last_connected_at %}
+                                <span style="color:#10B981; font-weight:500;">{{ factor.last_connected_at|date:"d/m/Y H:i" }}</span>
+                                {% else %}<span style="color:#77767d;">—</span>{% endif %}
+                            </td>
+                            <td>{{ factor.data_format|default:"—" }}</td>
+                            <td class="center">
+                                <button class="tnx-icon-btn" style="width:28px;height:28px;"
+                                        data-toggle="modal"
+                                        data-target="#editFactorModal{{ factor.pk }}"
+                                        onclick="efInitModal({{ factor.pk }})"
+                                        title="Sửa"><i class="fas fa-edit"></i></button>
+                                <button class="tnx-icon-btn danger" style="width:28px;height:28px;"
+                                        onclick="if(confirm('Xóa \'{{ factor.symbol|default:factor.get_factor_type_display|escapejs }}\'?')) document.getElementById('delF{{ factor.pk }}').submit()"
+                                        title="Xóa"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr class="empty-row"><td colspan="7">Chưa có yếu tố — bấm <i class="fas fa-plus" style="color:#10B981;"></i> ở thanh tiêu đề để thêm</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {# Edit modals moved outside <table> to prevent HTML foster-parenting from breaking form fields #}
+        {% for factor in trans.factors.all %}
+                        <!-- Modal sửa yếu tố -->
+                        <div class="modal fade" id="editFactorModal{{ factor.pk }}" tabindex="-1"
+                             data-pk="{{ factor.pk }}"
+                             data-selected="{{ factor.transmission_objects_json }}"
+                             data-symtype="{{ factor.symbol_type }}"
+                             data-datafmt="{{ factor.data_format }}">
+                            <div class="modal-dialog modal-lg">
+                                <div class="modal-content">
+                                    <form method="POST" action="{% url 'data-transmission-factor-symbol' trans.pk factor.pk %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="_obj_present" value="1">
+                                        <div class="modal-header bg-warning py-2">
+                                            <h5 class="modal-title"><i class="fas fa-edit mr-1"></i> Sửa — {{ factor.symbol }}</h5>
+                                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <!-- Row 1: Symbol + Symbol_type -->
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="fl">Yếu tố truyền <span class="text-danger">*</span></label>
+                                                        <input type="text" name="symbol" class="form-control form-control-sm" value="{{ factor.symbol }}" required>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="fl">Loại yếu tố <span class="text-danger">*</span></label>
+                                                        <select name="symbol_type" class="form-control form-control-sm ef-symbol-type" data-pk="{{ factor.pk }}">
+                                                            <option value="">-- Chọn --</option>
+                                                            {% for code, label in symbol_type_choices %}
+                                                            <option value="{{ code }}" {% if factor.symbol_type == code %}selected{% endif %}>{{ code }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- Row 2: Đối tượng truyền smart multiselect -->
+                                            <div class="row" id="efObjRow{{ factor.pk }}" style="{% if not factor.symbol_type or factor.symbol_type == 'LUONGMUA' %}display:none;{% endif %}">
+                                                <div class="col-md-12">
+                                                    <div class="form-group mb-2">
+                                                        <label class="fl">Đối tượng truyền</label>
+                                                        <div id="efMultisel{{ factor.pk }}" class="af-multisel border rounded" style="position:relative;min-height:36px;padding:4px 32px 4px 6px;cursor:pointer;background:#fff;">
+                                                            <span id="efTags{{ factor.pk }}"></span>
+                                                            <span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);pointer-events:none;">▾</span>
+                                                            <div id="efDropdown{{ factor.pk }}" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:999;background:#fff;border:1px solid #ced4da;border-radius:0 0 4px 4px;max-height:200px;overflow-y:auto;"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- Row 3: Status + Unit + Data format -->
+                                            <div class="row">
+                                                <div class="col-md-4">
+                                                    <div class="form-group">
+                                                        <label class="fl">Trạng thái</label>
+                                                        <select name="status" class="form-control form-control-sm">
+                                                            {% for code, label in status_choices %}
+                                                            <option value="{{ code }}" {% if factor.status == code %}selected{% endif %}>{{ label }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="form-group">
+                                                        <label class="fl">Đơn vị</label>
+                                                        <input type="text" name="unit" class="form-control form-control-sm" value="{{ factor.unit }}">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="form-group">
+                                                        <label class="fl">Kiểu dữ liệu</label>
+                                                        <select name="data_format" class="form-control form-control-sm ef-data-format" data-pk="{{ factor.pk }}">
+                                                            <option value="">-- Chọn --</option>
+                                                            {% for code, label in data_format_choices %}
+                                                            <option value="{{ code }}" {% if factor.data_format == code %}selected{% endif %}>{{ label }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- Observation fields -->
+                                            <div id="efObsFields{{ factor.pk }}" style="{% if factor.data_format != 'observation' %}display:none;{% endif %}">
+                                                <div class="row">
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label class="fl">Ký hiệu phụ</label>
+                                                            <input type="text" name="sub_symbol" class="form-control form-control-sm" maxlength="50" value="{{ factor.sub_symbol }}" placeholder="R, HTL...">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label class="fl">Kinh độ</label>
+                                                            <input type="text" name="longitude" class="form-control form-control-sm" value="{{ factor.longitude|default:'' }}" placeholder="1041813">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label class="fl">Vĩ độ</label>
+                                                            <input type="text" name="latitude" class="form-control form-control-sm" value="{{ factor.latitude|default:'' }}" placeholder="219347">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer py-2">
+                                            <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Hủy</button>
+                                            <button type="submit" class="btn btn-primary btn-sm">Lưu</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>                        </div>        {% endfor %}
+
+        <!-- Modal thêm yếu tố -->
+        <div class="modal fade" id="addFactorModal{{ trans.pk }}" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <form method="POST" action="{% url 'data-transmission-factor-create' trans.pk %}">
+                        {% csrf_token %}
+                        <div class="modal-header bg-primary text-white py-2">
+                            <h5 class="modal-title"><i class="fas fa-plus mr-1"></i> Thêm yếu tố — {{ trans.name }}</h5>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="fl">Yếu tố truyền <span class="text-danger">*</span></label>
+                                        <input type="text" name="symbol" class="form-control form-control-sm" placeholder="VD: QDEN, HTL..." required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="fl">Loại yếu tố <span class="text-danger">*</span></label>
+                                        <select name="symbol_type" class="form-control form-control-sm af-symbol-type-{{ trans.pk }}" required>
+                                            <option value="">-- Chọn --</option>
+                                            {% for code, label in symbol_type_choices %}
+                                            <option value="{{ code }}">{{ code }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Đối tượng truyền — tự động hiện theo loại yếu tố -->
+                            <div class="row af-obj-row-{{ trans.pk }}" style="display:none;">
+                                <div class="col-md-12">
+                                    <div class="form-group mb-2">
+                                        <label class="fl">Đối tượng truyền</label>
+                                        <div class="af-multisel-{{ trans.pk }} af-multisel border rounded" style="position:relative; min-height:36px; padding:4px 32px 4px 6px; cursor:pointer; background:#fff;">
+                                            <span class="af-tags-{{ trans.pk }}"></span>
+                                            <span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);pointer-events:none;">▾</span>
+                                            <div class="af-dropdown-{{ trans.pk }}" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:999;background:#fff;border:1px solid #ced4da;border-radius:0 0 4px 4px;max-height:200px;overflow-y:auto;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sensor chọn cho lượng mưa -->
+                            <div class="row af-sensor-row-{{ trans.pk }}" style="display:none;">
+                                <div class="col-md-12">
+                                    <div class="form-group mb-2">
+                                        <label class="fl">Cảm biến trạm</label>
+                                        <div class="af-sensor-multisel-{{ trans.pk }} af-multisel border rounded" style="position:relative; min-height:36px; padding:4px 32px 4px 6px; cursor:pointer; background:#fff;">
+                                            <span class="af-sensor-tags-{{ trans.pk }}"></span>
+                                            <span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);pointer-events:none;">▾</span>
+                                            <div class="af-sensor-dropdown-{{ trans.pk }}" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:999;background:#fff;border:1px solid #ced4da;border-radius:0 0 4px 4px;max-height:200px;overflow-y:auto;">
+                                                {% for s in station_sensors %}
+                                                <div class="af-dropdown-item" data-val="{{ s.id }}" data-label="{{ s.name }} — {{ s.station.name }}">{{ s.name }} — {{ s.station.name }}</div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="fl">Trạng thái truyền</label>
+                                        <select name="status" class="form-control form-control-sm">
+                                            {% for code, label in status_choices %}
+                                            <option value="{{ code }}" {% if code == 'live' %}selected{% endif %}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="fl">Đơn vị</label>
+                                        <input type="text" name="unit" class="form-control form-control-sm" placeholder="m³/s, m, mm...">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="fl">Kiểu dữ liệu <span class="text-danger">*</span></label>
+                                        <select name="data_format" class="form-control form-control-sm af-data-format-{{ trans.pk }}" required>
+                                            {% for code, label in data_format_choices %}
+                                            <option value="{{ code }}" {% if code == 'calculation' %}selected{% endif %}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="af-observation-fields-{{ trans.pk }}" style="display:none;">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label class="fl">Ký hiệu phụ</label>
+                                            <input type="text" name="sub_symbol" class="form-control form-control-sm" maxlength="50" placeholder="R, HTL...">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label class="fl">Kinh độ</label>
+                                            <input type="text" name="longitude" class="form-control form-control-sm" placeholder="1041813">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label class="fl">Vĩ độ</label>
+                                            <input type="text" name="latitude" class="form-control form-control-sm" placeholder="219347">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="modal-footer py-2">
+                            <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Hủy</button>
+                            <button type="submit" class="btn btn-primary btn-sm">Lưu</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal cài đặt -->
+        <div class="modal fade" id="editTransModal{{ trans.pk }}" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <form method="POST" action="{% url 'data-transmission-update' trans.pk %}">
+                        {% csrf_token %}
+                        <div class="modal-header py-2">
+                            <h5 class="modal-title"><i class="fas fa-cog mr-1"></i> Cài đặt — {{ trans.name }}</h5>
+                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="fl">Tên đơn vị truyền <span class="text-danger">*</span></label>
+                                        <input type="text" name="name" class="form-control form-control-sm" value="{{ trans.name }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="fl">Đơn vị tiếp nhận</label>
+                                        <select name="receiver_type" class="form-control form-control-sm">
+                                            {% for code, label in receiver_choices %}
+                                            <option value="{{ code }}" {% if trans.receiver_type == code %}selected{% endif %}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="fl">Mã tỉnh <span class="text-danger">*</span></label>
+                                        <input type="text" name="province_code" class="form-control form-control-sm" value="{{ trans.province_code }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="fl">Ký hiệu thủy điện <span class="text-danger">*</span></label>
+                                        <input type="text" name="plant_symbol" class="form-control form-control-sm" value="{{ trans.plant_symbol }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label class="fl">Tần suất (phút)</label>
+                                        <input type="number" name="interval_minutes" class="form-control form-control-sm" value="{{ trans.interval_minutes }}" min="1">
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label class="fl">Trễ (phút)</label>
+                                        <input type="number" name="delay_minutes" class="form-control form-control-sm" value="{{ trans.delay_minutes }}" min="0">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="fl">Đường dẫn FTP/API <span class="text-danger">*</span></label>
+                                <input type="text" name="endpoint_url" class="form-control form-control-sm" value="{{ trans.endpoint_url }}" required>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="fl">Tên đăng nhập</label>
+                                        <input type="text" name="username" class="form-control form-control-sm" value="{{ trans.username }}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="fl">Mật khẩu</label>
+                                        <input type="password" name="password" class="form-control form-control-sm" value="{{ trans.password }}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-check">
+                                <input type="checkbox" name="is_active" class="form-check-input" id="ea{{ trans.pk }}" {% if trans.is_active %}checked{% endif %}>
+                                <label class="form-check-label small" for="ea{{ trans.pk }}">Hoạt động</label>
+                            </div>
+                        </div>
+                        <div class="modal-footer py-2">
+                            <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Hủy</button>
+                            <button type="submit" class="btn btn-primary btn-sm">Cập nhật</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal truyền bù -->
+        <div class="modal fade" id="backfillModal{{ trans.pk }}" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="POST" action="{% url 'data-transmission-backfill' trans.pk %}">
+                        {% csrf_token %}
+                        <div class="modal-header bg-info text-white py-2">
+                            <h5 class="modal-title"><i class="fas fa-sync-alt mr-1"></i> Truyền bù — {{ trans.name }}</h5>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label class="fl">Từ ngày <span class="text-danger">*</span></label>
+                                <input type="datetime-local" name="start_datetime" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="fl">Đến ngày <span class="text-danger">*</span></label>
+                                <input type="datetime-local" name="end_datetime" class="form-control form-control-sm" required>
+                            </div>
+                        </div>
+                        <div class="modal-footer py-2">
+                            <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Hủy</button>
+                            <button type="submit" class="btn btn-info btn-sm">Thực hiện</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        {% empty %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-cloud-upload-alt fa-4x text-muted mb-3"></i>
+                <h5>Chưa có cấu hình truyền dữ liệu</h5>
+                <button class="btn btn-primary btn-sm mt-2" data-toggle="modal" data-target="#addTransModal">
+                    <i class="fas fa-plus mr-1"></i> Thêm mới
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div><!-- /.py-4 -->
+</main>
+
+<!-- Hidden delete forms -->
+{% for trans in transmissions %}
+<form id="delT{{ trans.pk }}" method="POST" action="{% url 'data-transmission-delete' trans.pk %}" style="display:none;">{% csrf_token %}</form>
+{% for factor in trans.factors.all %}
+<form id="delF{{ factor.pk }}" method="POST" action="{% url 'data-transmission-factor-delete' trans.pk factor.pk %}" style="display:none;">{% csrf_token %}</form>
+{% endfor %}
+{% endfor %}
+
+<!-- Modal thêm cấu hình mới -->
+<div class="modal fade" id="addTransModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="{% url 'data-transmission-create' %}">
+                {% csrf_token %}
+                <div class="modal-header bg-primary text-white py-2">
+                    <h5 class="modal-title"><i class="fas fa-plus mr-1"></i> Thêm cấu hình truyền dữ liệu</h5>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="fl">Tên đơn vị truyền <span class="text-danger">*</span></label>
+                                <input type="text" name="name" class="form-control form-control-sm" required placeholder="VD: Truyền dữ liệu Cục TNN">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="fl">Đơn vị tiếp nhận <span class="text-danger">*</span></label>
+                                <select name="receiver_type" class="form-control form-control-sm" required>
+                                    {% for code, label in receiver_choices %}
+                                    <option value="{{ code }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="fl">Mã tỉnh <span class="text-danger">*</span></label>
+                                <input type="text" name="province_code" class="form-control form-control-sm" required placeholder="VD: LCa">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="fl">Ký hiệu thủy điện <span class="text-danger">*</span></label>
+                                <input type="text" name="plant_symbol" class="form-control form-control-sm" required>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label class="fl">Tần suất (phút)</label>
+                                <input type="number" name="interval_minutes" class="form-control form-control-sm" value="15" min="1">
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label class="fl">Trễ (phút)</label>
+                                <input type="number" name="delay_minutes" class="form-control form-control-sm" value="0" min="0">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="fl">Đường dẫn FTP/API <span class="text-danger">*</span></label>
+                        <input type="text" name="endpoint_url" class="form-control form-control-sm" required placeholder="VD: ftp://...">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="fl">Tên đăng nhập</label>
+                                <input type="text" name="username" class="form-control form-control-sm">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="fl">Mật khẩu</label>
+                                <input type="password" name="password" class="form-control form-control-sm">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-check">
+                        <input type="checkbox" name="is_active" class="form-check-input" id="new_active" checked>
+                        <label class="form-check-label small" for="new_active">Hoạt động</label>
+                    </div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Hoàn thành</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ── Modal: Lịch sử truyền dữ liệu ───────────────────────────── -->
+<div class="modal fade" id="sessionHistoryModal" tabindex="-1" role="dialog"
+     aria-labelledby="sessionHistoryModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl" role="document">
+    <div class="modal-content">
+
+      <div class="modal-header bg-info text-white py-2">
+        <h5 class="modal-title" id="sessionHistoryModalLabel">
+          <i class="fas fa-history mr-2"></i> Lịch sử truyền dữ liệu
+          <span id="sh-trans-name" class="ml-2" style="font-size:.9rem;opacity:.8"></span>
+        </h5>
+        <button type="button" class="btn-close btn-close-white" onclick="shClose()" aria-label="Đóng"></button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Filters -->
+        <div class="row mb-3 align-items-end">
+          <div class="col-auto">
+            <label class="small mb-1">Ngày</label>
+            <input type="date" id="sh-filter-date" class="form-control form-control-sm"
+                   value="{{ today_str }}">
+          </div>
+          <div class="col-auto">
+            <label class="small mb-1">Trạng thái</label>
+            <select id="sh-filter-status" class="form-control form-control-sm">
+              <option value="">Tất cả trạng thái</option>
+              <option value="success">Thành công</option>
+              <option value="partial">Một phần</option>
+              <option value="error">Lỗi</option>
+              <option value="pending">Đang xử lý</option>
+            </select>
+          </div>
+          <div class="col-auto">
+            <button class="btn btn-sm btn-primary" onclick="shLoad(1)">
+              <i class="fas fa-search mr-1"></i> Lọc
+            </button>
+          </div>
+          <div class="col-auto ml-auto">
+            <small class="text-muted" id="sh-total-label"></small>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive">
+          <table class="table table-sm table-hover mb-0">
+            <thead class="thead-light">
+              <tr>
+                <th style="width:32px">
+                  <input type="checkbox" id="sh-check-all" title="Chọn tất cả">
+                </th>
+                <th>Thời gian</th>
+                <th>Loại dữ liệu</th>
+                <th>Trạng thái</th>
+                <th>OK / Lỗi</th>
+                <th>Kích hoạt</th>
+                <th>Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="sh-tbody">
+              <tr><td colspan="7" class="text-center text-muted py-4">Đang tải...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <button class="btn btn-warning btn-sm" id="sh-retry-selected" onclick="shRetrySelected()" disabled>
+            <i class="fas fa-sync-alt mr-1"></i> Gửi lại đã chọn
+          </button>
+          <nav>
+            <ul class="pagination pagination-sm mb-0" id="sh-pagination"></ul>
+          </nav>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endblock content %}
+
+{% block javascripts %}
+<script>
+// Quick-nav: scroll mượt tới section + highlight viền
+function tnxScrollTo(ev, id) {
+    if (ev) ev.preventDefault();
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.classList.add('is-highlight');
+    setTimeout(function () { el.classList.remove('is-highlight'); }, 1600);
+}
+</script>
+<style>
+.af-multisel { user-select: none; }
+.af-tag { display:inline-flex; align-items:center; background:#e9ecef; border-radius:3px; padding:1px 6px; margin:1px 3px 1px 0; font-size:.8rem; }
+.af-tag .af-tag-x { margin-left:4px; cursor:pointer; color:#666; font-weight:700; }
+.af-tag .af-tag-x:hover { color:#dc3545; }
+.af-dropdown-item { padding:7px 12px; cursor:pointer; font-size:.875rem; }
+.af-dropdown-item:hover { background:#f0f4ff; }
+.af-dropdown-item.selected { color:#1d4ed8; font-weight:600; }
+</style>
+<script>
+var SYMBOL_OBJ_MAP = {{ symbol_type_obj_map|safe }};
+var TRANS_OBJ_LABELS = {
+    'HO_CHUA':'Hồ chứa','HA_LUU':'Hạ lưu',
+    'H1':'H1','H2':'H2','TRAN_TU_DO':'Tràn tự do','XTT':'XTT','Q':'Q phát (tổng tổ máy H1+H2+...)'
+};
+
+function initAddFactorModal(pk) {
+    var symbolTypeEl = document.querySelector('.af-symbol-type-' + pk);
+    var objRow      = document.querySelector('.af-obj-row-' + pk);
+    var sensorRow   = document.querySelector('.af-sensor-row-' + pk);
+    var dataFormatEl= document.querySelector('.af-data-format-' + pk);
+    var obsFields   = document.querySelector('.af-observation-fields-' + pk);
+    var tagsEl         = document.querySelector('.af-tags-' + pk);
+    var dropdown       = document.querySelector('.af-dropdown-' + pk);
+    var multisel       = document.querySelector('.af-multisel-' + pk);
+    var sensorTagsEl   = document.querySelector('.af-sensor-tags-' + pk);
+    var sensorDropdown = document.querySelector('.af-sensor-dropdown-' + pk);
+    var sensorMultisel = document.querySelector('.af-sensor-multisel-' + pk);
+    var selected       = [];
+    var selectedSensors = [];
+
+    if (!symbolTypeEl) return;
+
+    function renderTags() {
+        tagsEl.innerHTML = '';
+        selected.forEach(function(val) {
+            var tag = document.createElement('span');
+            tag.className = 'af-tag';
+            tag.innerHTML = (TRANS_OBJ_LABELS[val] || val) + '<span class="af-tag-x" data-val="' + val + '">&times;</span>';
+            tagsEl.appendChild(tag);
+        });
+        // sync hidden inputs
+        multisel.querySelectorAll('input[name="transmission_objects"]').forEach(function(el){ el.remove(); });
+        selected.forEach(function(val) {
+            var inp = document.createElement('input');
+            inp.type = 'hidden'; inp.name = 'transmission_objects'; inp.value = val;
+            multisel.appendChild(inp);
+        });
+    }
+
+    function renderDropdown(objs) {
+        dropdown.innerHTML = '';
+        objs.forEach(function(obj) {
+            var item = document.createElement('div');
+            item.className = 'af-dropdown-item' + (selected.indexOf(obj) > -1 ? ' selected' : '');
+            item.textContent = TRANS_OBJ_LABELS[obj] || obj;
+            item.dataset.val = obj;
+            item.addEventListener('click', function(e) {
+                e.stopPropagation();
+                var v = this.dataset.val;
+                var idx = selected.indexOf(v);
+                if (idx > -1) { selected.splice(idx, 1); this.classList.remove('selected'); }
+                else { selected.push(v); this.classList.add('selected'); }
+                renderTags();
+            });
+            dropdown.appendChild(item);
+        });
+    }
+
+    function renderSensorTags() {
+        sensorTagsEl.innerHTML = '';
+        selectedSensors.forEach(function(s) {
+            var tag = document.createElement('span');
+            tag.className = 'af-tag';
+            tag.innerHTML = s.label + '<span class="af-tag-x" data-val="' + s.val + '">&times;</span>';
+            sensorTagsEl.appendChild(tag);
+        });
+        sensorMultisel.querySelectorAll('input[name="station_sensor_ids"]').forEach(function(el){ el.remove(); });
+        selectedSensors.forEach(function(s) {
+            var inp = document.createElement('input');
+            inp.type = 'hidden'; inp.name = 'station_sensor_ids'; inp.value = s.val;
+            sensorMultisel.appendChild(inp);
+        });
+    }
+
+    if (sensorMultisel) {
+        sensorMultisel.addEventListener('click', function(e) {
+            if (e.target.classList.contains('af-tag-x')) {
+                var v = e.target.dataset.val;
+                selectedSensors = selectedSensors.filter(function(s){ return s.val !== v; });
+                renderSensorTags();
+                sensorDropdown.querySelectorAll('.af-dropdown-item').forEach(function(el){
+                    el.classList.toggle('selected', selectedSensors.some(function(s){ return s.val === el.dataset.val; }));
+                });
+                return;
+            }
+            var isOpen = sensorDropdown.style.display !== 'none';
+            sensorDropdown.style.display = isOpen ? 'none' : 'block';
+        });
+        sensorDropdown.querySelectorAll('.af-dropdown-item').forEach(function(item) {
+            item.addEventListener('click', function(e) {
+                e.stopPropagation();
+                var v = this.dataset.val;
+                var lbl = this.dataset.label;
+                var exists = selectedSensors.some(function(s){ return s.val === v; });
+                if (exists) {
+                    selectedSensors = selectedSensors.filter(function(s){ return s.val !== v; });
+                    this.classList.remove('selected');
+                } else {
+                    selectedSensors.push({val: v, label: lbl});
+                    this.classList.add('selected');
+                }
+                renderSensorTags();
+            });
+        });
+        document.addEventListener('click', function(e) {
+            if (!sensorMultisel.contains(e.target)) sensorDropdown.style.display = 'none';
+        });
+    }
+
+    // Toggle dropdown
+    multisel.addEventListener('click', function(e) {
+        if (e.target.classList.contains('af-tag-x')) {
+            var v = e.target.dataset.val;
+            selected.splice(selected.indexOf(v), 1);
+            renderTags();
+            // sync selected class in dropdown
+            dropdown.querySelectorAll('.af-dropdown-item').forEach(function(el){
+                el.classList.toggle('selected', selected.indexOf(el.dataset.val) > -1);
+            });
+            return;
+        }
+        var isOpen = dropdown.style.display !== 'none';
+        dropdown.style.display = isOpen ? 'none' : 'block';
+    });
+    document.addEventListener('click', function(e) {
+        if (!multisel.contains(e.target)) dropdown.style.display = 'none';
+    });
+
+    // Khi chọn loại yếu tố
+    symbolTypeEl.addEventListener('change', function() {
+        var type = this.value;
+        selected = [];
+        renderTags();
+        dropdown.style.display = 'none';
+
+        if (type === 'LUONGMUA') {
+            objRow.style.display = 'none';
+            sensorRow.style.display = '';
+            selectedSensors = [];
+            renderSensorTags();
+        } else if (type && SYMBOL_OBJ_MAP[type]) {
+            var objs = SYMBOL_OBJ_MAP[type];
+            sensorRow.style.display = 'none';
+            if (objs.length > 0) {
+                objRow.style.display = '';
+                renderDropdown(objs);
+            } else {
+                objRow.style.display = 'none';
+            }
+        } else {
+            objRow.style.display = 'none';
+            sensorRow.style.display = 'none';
+        }
+    });
+
+    // Kiểu dữ liệu → ẩn/hiện quan trắc fields
+    if (dataFormatEl && obsFields) {
+        dataFormatEl.addEventListener('change', function() {
+            obsFields.style.display = (this.value === 'observation') ? '' : 'none';
+        });
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    {% for trans in transmissions %}
+    initAddFactorModal({{ trans.pk }});
+    {% endfor %}
+});
+
+// ── Edit factor modal: event delegation (hoạt động với bất kỳ số lượng yếu tố) ──
+var efState = {};
+
+function efRenderTags(pk) {
+    var selected = efState[pk] || [];
+    var tagsEl  = document.getElementById('efTags' + pk);
+    var multisel= document.getElementById('efMultisel' + pk);
+    if (!tagsEl || !multisel) return;
+    tagsEl.innerHTML = '';
+    selected.forEach(function(val) {
+        var tag = document.createElement('span');
+        tag.className = 'af-tag';
+        tag.innerHTML = (TRANS_OBJ_LABELS[val] || val) +
+            '<span class="af-tag-x" data-val="' + val + '">&times;</span>';
+        tagsEl.appendChild(tag);
+    });
+    var form = multisel.closest('form');
+    var host = form || multisel;
+    host.querySelectorAll('input[type="hidden"][name="transmission_objects"][data-pk="'+pk+'"]').forEach(function(el){ el.remove(); });
+    // also clean any legacy inputs sitting inside multisel
+    multisel.querySelectorAll('input[name="transmission_objects"]').forEach(function(el){ el.remove(); });
+    selected.forEach(function(val) {
+        var inp = document.createElement('input');
+        inp.type = 'hidden'; inp.name = 'transmission_objects'; inp.value = val;
+        inp.setAttribute('data-pk', pk);
+        host.appendChild(inp);
+    });
+}
+
+function efRenderDropdown(pk, symbolType) {
+    var selected = efState[pk] || [];
+    var dropdown = document.getElementById('efDropdown' + pk);
+    if (!dropdown) return;
+    var objs = (symbolType && SYMBOL_OBJ_MAP[symbolType]) ? SYMBOL_OBJ_MAP[symbolType] : [];
+    dropdown.innerHTML = '';
+    objs.forEach(function(obj) {
+        var item = document.createElement('div');
+        item.className = 'af-dropdown-item' + (selected.indexOf(obj) > -1 ? ' selected' : '');
+        item.textContent = TRANS_OBJ_LABELS[obj] || obj;
+        item.setAttribute('data-val', obj);
+        dropdown.appendChild(item);
+    });
+}
+
+// Init khi mở edit modal — goi tu onclick tren nut Sua
+window.efInitModal = function(pk) {
+    pk = String(pk);
+    var modalEl = document.getElementById('editFactorModal' + pk);
+    if (!modalEl) return;
+    var sel = [];
+    try { sel = JSON.parse(modalEl.dataset.selected || '[]'); } catch(e) {}
+    var symbolType = modalEl.dataset.symtype || '';
+    var dataFormat = modalEl.dataset.datafmt || '';
+    efState[pk] = sel.slice();
+    var objRow = document.getElementById('efObjRow' + pk);
+    var obsFields = document.getElementById('efObsFields' + pk);
+    if (objRow) {
+        if (symbolType && SYMBOL_OBJ_MAP[symbolType] && SYMBOL_OBJ_MAP[symbolType].length > 0) {
+            objRow.style.display = '';
+            efRenderDropdown(pk, symbolType);
+        } else {
+            objRow.style.display = 'none';
+        }
+    }
+    if (obsFields) obsFields.style.display = (dataFormat === 'observation') ? '' : 'none';
+    efRenderTags(pk);
+};
+
+// Event delegation cho click vao item trong dropdown (chon/bo chon)
+document.addEventListener('click', function(e) {
+    var item = e.target.closest('[id^="efDropdown"] .af-dropdown-item');
+    if (item) {
+        e.stopPropagation();
+        var pk = item.parentElement.id.replace('efDropdown', '');
+        var v = item.dataset.val;
+        var selected = efState[pk] || [];
+        var idx = selected.indexOf(v);
+        if (idx > -1) { selected.splice(idx, 1); item.classList.remove('selected'); }
+        else { selected.push(v); item.classList.add('selected'); }
+        efState[pk] = selected;
+        efRenderTags(pk);
+        return;
+    }
+    // Click vao nut x tren tag de xoa
+    if (e.target.classList && e.target.classList.contains('af-tag-x')) {
+        var tagsParent = e.target.closest('[id^="efTags"]');
+        if (tagsParent) {
+            var pk2 = tagsParent.id.replace('efTags', '');
+            var v2 = e.target.dataset.val;
+            var sel2 = efState[pk2] || [];
+            var idx2 = sel2.indexOf(v2);
+            if (idx2 > -1) sel2.splice(idx2, 1);
+            efState[pk2] = sel2;
+            efRenderTags(pk2);
+            document.querySelectorAll('#efDropdown' + pk2 + ' .af-dropdown-item').forEach(function(el){
+                el.classList.toggle('selected', sel2.indexOf(el.dataset.val) > -1);
+            });
+            return;
+        }
+    }
+    // Click vao multisel (mo/dong dropdown)
+    var multisel = e.target.closest('[id^="efMultisel"]');
+    if (multisel) {
+        if (e.target.classList.contains('af-tag-x')) return;
+        if (e.target.closest('.af-dropdown-item')) return;
+        var pk3 = multisel.id.replace('efMultisel', '');
+        var dd = document.getElementById('efDropdown' + pk3);
+        if (dd) dd.style.display = dd.style.display !== 'none' ? 'none' : 'block';
+        return;
+    }
+    // Click ngoai bat ky multisel nao -> dong tat ca dropdown
+    document.querySelectorAll('[id^="efDropdown"]').forEach(function(dd){ dd.style.display = 'none'; });
+});
+
+// Thay doi loai yeu to -> render lai dropdown
+document.addEventListener('change', function(e) {
+    if (e.target.classList.contains('ef-symbol-type')) {
+        var pk = e.target.dataset.pk;
+        var type = e.target.value;
+        efState[pk] = [];
+        efRenderTags(pk);
+        var dropdown = document.getElementById('efDropdown' + pk);
+        if (dropdown) dropdown.style.display = 'none';
+        var objRow = document.getElementById('efObjRow' + pk);
+        if (objRow) {
+            if (type && SYMBOL_OBJ_MAP[type] && SYMBOL_OBJ_MAP[type].length > 0) {
+                objRow.style.display = '';
+                efRenderDropdown(pk, type);
+            } else {
+                objRow.style.display = 'none';
+            }
+        }
+    } else if (e.target.classList.contains('ef-data-format')) {
+        var pk2 = e.target.dataset.pk;
+        var obsFields = document.getElementById('efObsFields' + pk2);
+        if (obsFields) obsFields.style.display = (e.target.value === 'observation') ? '' : 'none';
+    }
+});
+</script>
+
+<script>
+/* ── Session History Modal ────────────────────────────────────────── */
+(function () {
+    var _transId = null;
+    var _currentPage = 1;
+
+    // Status badge helper
+    var STATUS_LABELS = {
+        success: '<span class="badge bg-success text-white">Thành công</span>',
+        partial:  '<span class="badge bg-warning text-dark">Một phần</span>',
+        error:    '<span class="badge bg-danger text-white">Lỗi</span>',
+        pending:  '<span class="badge bg-light">Đang xử lý</span>',
+    };
+
+    window.openSessionHistory = function (transId, transName) {
+        _transId = transId;
+        _currentPage = 1;
+        document.getElementById('sh-trans-name').textContent = '— ' + transName;
+        // Default date = today
+        var today = new Date();
+        var yyyy = today.getFullYear();
+        var mm   = String(today.getMonth() + 1).padStart(2, '0');
+        var dd   = String(today.getDate()).padStart(2, '0');
+        document.getElementById('sh-filter-date').value = yyyy + '-' + mm + '-' + dd;
+        document.getElementById('sh-filter-status').value = '';
+        var modalEl = document.getElementById('sessionHistoryModal');
+        if (typeof bootstrap !== 'undefined') {
+            var inst = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+            inst.show();
+        } else if (typeof $ !== 'undefined') {
+            $(modalEl).modal('show');
+        } else {
+            modalEl.style.display = 'block';
+            modalEl.classList.add('show');
+            document.body.classList.add('modal-open');
+        }
+        shLoad(1);
+    };
+
+    window.shLoad = function (page) {
+        _currentPage = page || 1;
+        if (!_transId) return;
+        var date   = document.getElementById('sh-filter-date').value;
+        var status = document.getElementById('sh-filter-status').value;
+        var url    = '/data-transmission/' + _transId + '/sessions/?page=' + _currentPage;
+        if (date)   url += '&date='   + encodeURIComponent(date);
+        if (status) url += '&status=' + encodeURIComponent(status);
+
+        var tbody = document.getElementById('sh-tbody');
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">' +
+            '<i class="fas fa-spinner fa-spin"></i> Đang tải...</td></tr>';
+        document.getElementById('sh-pagination').innerHTML = '';
+        document.getElementById('sh-total-label').textContent = '';
+
+        fetch(url, {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+            .then(function (r) { return r.json(); })
+            .then(function (data) { shRender(data); })
+            .catch(function () {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger py-3">Lỗi tải dữ liệu</td></tr>';
+            });
+    };
+
+    function shRender(data) {
+        var tbody = document.getElementById('sh-tbody');
+        var sessions = data.sessions || [];
+        document.getElementById('sh-total-label').textContent = 'Tổng: ' + (data.total || 0) + ' phiên';
+
+        if (!sessions.length) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Không có dữ liệu</td></tr>';
+            shRenderPagination(data);
+            return;
+        }
+
+        var rows = sessions.map(function (s) {
+            var logs = s.logs || [];
+            var MAX_SHOW = 2;
+            var factorBadges;
+            if (!logs.length) {
+                factorBadges = '<span class="text-muted">—</span>';
+            } else {
+                var fhtml = '<div class="sh-factor-wrap" id="shfw' + s.id + '">';
+                logs.forEach(function (lg, i) {
+                    var extra = i >= MAX_SHOW ? ' sh-factor-extra' : '';
+                    var isErr = lg.status === 'error';
+                    var bgCls = isErr ? 'bg-danger text-white' : 'bg-light border';
+                    var valTip = lg.value !== null
+                        ? lg.symbol_type + ': ' + lg.value + (lg.unit ? ' (' + lg.unit + ')' : '')
+                        : (lg.error || lg.symbol_type);
+                    fhtml += '<span class="badge ' + bgCls + extra + ' sh-tip" data-tip="' + shEsc(valTip) + '">' +
+                             shEsc(lg.symbol_type) + '</span>';
+                });
+                if (logs.length > MAX_SHOW) {
+                    var remaining = logs.length - MAX_SHOW;
+                    fhtml += '<span class="badge bg-light border sh-more-btn" data-fwid="shfw' + s.id + '"' +
+                             ' onclick="shToggleFactor(this)">+' + remaining +
+                             ' <i class="fas fa-chevron-down" style="font-size:.6rem"></i></span>';
+                }
+                fhtml += '</div>';
+                factorBadges = fhtml;
+            }
+            var statusBadge = STATUS_LABELS[s.status] || ('<span class="badge bg-light">' + shEsc(s.status) + '</span>');
+            var trigger = s.triggered_by === 'manual'
+                ? '<span class="badge bg-info text-white">Thủ công</span>'
+                : '<span class="badge bg-light border">Tự động</span>';
+            return '<tr>' +
+                '<td><input type="checkbox" class="sh-row-check" data-id="' + s.id + '"></td>' +
+                '<td class="text-nowrap"><small>' + shEsc(s.scheduled_at) + '</small></td>' +
+                '<td>' + factorBadges + '</td>' +
+                '<td>' + statusBadge + '</td>' +
+                '<td><small class="text-success">' + s.ok + ' ok</small> / ' +
+                    '<small class="text-danger">' + s.fail + ' lỗi</small></td>' +
+                '<td>' + trigger + '</td>' +
+                '<td><button class="btn btn-sm btn-outline-warning" onclick="shRetryOne(' + s.id + ', this)">' +
+                    '<i class="fas fa-sync-alt"></i> Gửi lại</button></td>' +
+                '</tr>';
+        });
+
+        tbody.innerHTML = rows.join('');
+        shRenderPagination(data);
+        shUpdateBulkBtn();
+
+        // Checkbox listeners
+        tbody.querySelectorAll('.sh-row-check').forEach(function (cb) {
+            cb.addEventListener('change', shUpdateBulkBtn);
+        });
+        document.getElementById('sh-check-all').checked = false;
+    }
+
+    function shRenderPagination(data) {
+        var ul = document.getElementById('sh-pagination');
+        ul.innerHTML = '';
+        if (!data.pages || data.pages <= 1) return;
+        var p = data.page;
+        var total = data.pages;
+
+        function li(lbl, pg, disabled, active) {
+            var cls = 'page-item' + (disabled ? ' disabled' : '') + (active ? ' active' : '');
+            var href = disabled ? '#' : 'javascript:shLoad(' + pg + ')';
+            return '<li class="' + cls + '"><a class="page-link" href="' + href + '">' + lbl + '</a></li>';
+        }
+
+        ul.innerHTML = li('«', p - 1, p <= 1, false) +
+            (p > 2 ? li('1', 1, false, false) : '') +
+            (p > 3 ? '<li class="page-item disabled"><a class="page-link">…</a></li>' : '') +
+            (p > 1 ? li(p - 1, p - 1, false, false) : '') +
+            li(p, p, false, true) +
+            (p < total ? li(p + 1, p + 1, false, false) : '') +
+            (p < total - 2 ? '<li class="page-item disabled"><a class="page-link">…</a></li>' : '') +
+            (p < total - 1 ? li(total, total, false, false) : '') +
+            li('»', p + 1, p >= total, false);
+    }
+
+    function shUpdateBulkBtn() {
+        var checked = document.querySelectorAll('#sh-tbody .sh-row-check:checked').length;
+        document.getElementById('sh-retry-selected').disabled = (checked === 0);
+    }
+
+    window.shRetryOne = function (sessionId, btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        shPostRetry('/data-transmission/session/' + sessionId + '/retry/')
+            .then(function (r) {
+                if (r.success) {
+                    btn.innerHTML = '<i class="fas fa-check text-success"></i> Đã gửi';
+                    setTimeout(function () { shLoad(_currentPage); }, 800);
+                } else {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-sync-alt"></i> Gửi lại';
+                    alert('Lỗi: ' + (r.error || 'không xác định'));
+                }
+            })
+            .catch(function () {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-sync-alt"></i> Gửi lại';
+                alert('Lỗi kết nối');
+            });
+    };
+
+    window.shRetrySelected = function () {
+        var checks = document.querySelectorAll('#sh-tbody .sh-row-check:checked');
+        if (!checks.length) return;
+        var ids = Array.from(checks).map(function (c) { return parseInt(c.dataset.id); });
+        var btn = document.getElementById('sh-retry-selected');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang gửi...';
+        var promises = ids.map(function (id) {
+            return shPostRetry('/data-transmission/session/' + id + '/retry/');
+        });
+        Promise.all(promises).then(function () {
+            btn.innerHTML = '<i class="fas fa-sync-alt mr-1"></i> Gửi lại đã chọn';
+            setTimeout(function () { shLoad(_currentPage); }, 600);
+        });
+    };
+
+    function shPostRetry(url) {
+        var csrfToken = document.cookie.split(';')
+            .map(function (c) { return c.trim(); })
+            .filter(function (c) { return c.startsWith('csrftoken='); })
+            .map(function (c) { return c.split('=')[1]; })[0] || '';
+        return fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        }).then(function (r) { return r.json(); });
+    }
+
+    // Select-all checkbox
+    document.getElementById('sh-check-all').addEventListener('change', function () {
+        var checked = this.checked;
+        document.querySelectorAll('#sh-tbody .sh-row-check').forEach(function (cb) {
+            cb.checked = checked;
+        });
+        shUpdateBulkBtn();
+    });
+
+    function shEsc(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    window.shClose = function () {
+        var modalEl = document.getElementById('sessionHistoryModal');
+        if (typeof bootstrap !== 'undefined') {
+            var inst = bootstrap.Modal.getInstance(modalEl);
+            if (inst) inst.hide();
+        } else if (typeof $ !== 'undefined') {
+            $(modalEl).modal('hide');
+        } else {
+            modalEl.style.display = 'none';
+            modalEl.classList.remove('show');
+            document.body.classList.remove('modal-open');
+            var bk = document.querySelector('.modal-backdrop');
+            if (bk) bk.remove();
+        }
+    };
+
+    window.shToggleFactor = function (btn) {
+        var wrap = document.getElementById(btn.dataset.fwid);
+        if (!wrap) return;
+        var expanded = wrap.classList.toggle('sh-expanded');
+        var extras = wrap.querySelectorAll('.sh-factor-extra');
+        var count = extras.length;
+        btn.innerHTML = expanded
+            ? '<i class="fas fa-chevron-up" style="font-size:.6rem"></i>'
+            : '+' + count + ' <i class="fas fa-chevron-down" style="font-size:.6rem"></i>';
+    };
+})();
+</script>
+{% endblock javascripts %}

@@ -1,0 +1,75 @@
+<div class="table-responsive">
+    <table class="table table-centered table-nowrap mb-0 rounded">
+        <thead class="thead-light">
+            <tr>
+                <th class="border-0 text-center" style="width: 5%;">Code</th>
+                <th class="border-0" style="width: 13%;">Tên</th>
+                <th class="border-0 text-center" style="width: 5%;">Đơn vị</th>
+                <th class="border-0 text-center" style="width: 5%;">Slave</th>
+                <th class="border-0 text-center" style="width: 6%;">Address</th>
+                <th class="border-0 text-center" style="width: 7%;">Raw Value</th>
+                <th class="border-0 text-center" style="width: 7%;">Real Value</th>
+                <th class="border-0 text-center" style="width: 38%;">Công thức tính giá trị</th>
+                <th class="border-0 text-center" style="width: 5%;">On</th>
+                <th class="border-0 text-center" style="width: 5%;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sensor in sensors %}
+            <tr>
+                <td class="text-primary font-weight-bold text-center">{{ sensor.channel_code|default:sensor.id }}</td>
+                <td><input type="text" class="form-control form-control-sm" name="name_{{ sensor.id }}" value="{{ sensor.sensor_name }}"></td>
+                <td><input type="text" class="form-control form-control-sm text-center" name="unit_{{ sensor.id }}" value="{{ sensor.unit }}"></td>
+                <td>
+                    <input type="number" class="form-control form-control-sm text-center" name="slave_{{ sensor.id }}" 
+                           value="{{ sensor.slave_id|default:1 }}" min="1" max="247" style="width: 60px;">
+                </td>
+                <td>
+                    <input type="number" class="form-control form-control-sm text-center" name="address_{{ sensor.id }}" 
+                           value="{{ sensor.register_address|default:0 }}" min="0" style="width: 70px;">
+                </td>
+                <td class="text-center">
+                    <span class="badge badge-light raw-value" data-sensor-id="{{ sensor.id }}">--</span>
+                </td>
+                <td class="text-center">
+                    <span class="badge badge-light real-value" data-sensor-id="{{ sensor.id }}">--</span>
+                </td>
+                <td>
+                    <div class="d-flex align-items-center justify-content-center">
+                        <select class="form-control form-control-sm calc-mode-select text-center" name="calc_mode_{{ sensor.id }}" data-sensor-id="{{ sensor.id }}" style="width: 80px;">
+                            <option value="weight" {% if sensor.calc_mode == 'weight' %}selected{% endif %}>Hệ số</option>
+                            <option value="interpolation_2point" {% if sensor.calc_mode == 'interpolation_2point' %}selected{% endif %}>Nội suy</option>
+                        </select>
+                        <span class="mx-2 text-muted">=</span>
+                        <div class="mode-weight {% if sensor.calc_mode == 'interpolation_2point' %}d-none{% endif %}" data-sensor-id="{{ sensor.id }}" style="display: flex; align-items: center;">
+                            <span class="text-muted mr-2">raw ×</span>
+                            <input type="text" class="form-control form-control-sm text-center" name="weight_{{ sensor.id }}" value="{{ sensor.weight|default_if_none:'' }}" style="width: 80px;">
+                        </div>
+                        <div class="mode-interp {% if sensor.calc_mode != 'interpolation_2point' %}d-none{% endif %}" data-sensor-id="{{ sensor.id }}" style="display: flex; align-items: center; gap: 5px;">
+                            <input type="text" class="form-control form-control-sm text-center" name="x1_{{ sensor.id }}" value="{{ sensor.x1|default_if_none:'' }}" style="width: 60px;" placeholder="x1">
+                            <span class="text-muted">→</span>
+                            <input type="text" class="form-control form-control-sm text-center" name="y1_{{ sensor.id }}" value="{{ sensor.y1|default_if_none:'' }}" style="width: 60px;" placeholder="y1">
+                            <span class="text-muted mx-1">|</span>
+                            <input type="text" class="form-control form-control-sm text-center" name="x2_{{ sensor.id }}" value="{{ sensor.x2|default_if_none:'' }}" style="width: 60px;" placeholder="x2">
+                            <span class="text-muted">→</span>
+                            <input type="text" class="form-control form-control-sm text-center" name="y2_{{ sensor.id }}" value="{{ sensor.y2|default_if_none:'' }}" style="width: 60px;" placeholder="y2">
+                        </div>
+                    </div>
+                </td>
+                <td class="text-center">
+                    <input type="checkbox" name="is_active_{{ sensor.id }}" {% if sensor.is_active %}checked{% endif %}>
+                </td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteSensor({{ sensor.id }}, '{{ sensor.sensor_name|escapejs }}', '{{ bus_name|escapejs }}')" title="Xóa">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="10" class="text-center text-muted py-4">Chưa có cảm biến Modbus.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

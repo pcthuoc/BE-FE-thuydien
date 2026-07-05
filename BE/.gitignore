@@ -1,0 +1,34 @@
+# ── Database ──────────────────────────────────────────────
+*.sqlite3
+db.sqlite3
+
+# ── Simulator runtime config ──────────────────────────────
+simulator/broker_config.json
+
+# ── Local/production settings ─────────────────────────────
+iot_monitor/local_settings.py
+.env
+*.env
+
+# ── Python ────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# ── Virtual environment ───────────────────────────────────
+venv/
+env/
+.venv/
+
+# ── Static & Media ────────────────────────────────────────
+staticfiles/
+media/
+
+# ── Logs ─────────────────────────────────────────────────
+*.log
+
+# ── OS ────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db

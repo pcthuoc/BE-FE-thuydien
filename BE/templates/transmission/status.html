@@ -1,0 +1,393 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}Trạng thái truyền dữ liệu{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .status-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+    }
+    .dot-success { background: #28a745; box-shadow: 0 0 6px #28a745; }
+    .dot-danger  { background: #dc3545; box-shadow: 0 0 6px #dc3545; }
+    .dot-warning { background: #ffc107; }
+
+    .trans-card {
+        border: 1px solid #dee2e6;
+        border-radius: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .trans-card .card-header {
+        background: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+        padding: 0.75rem 1rem;
+    }
+    .trans-card .card-header .trans-title {
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    .trans-meta {
+        font-size: 0.82rem;
+        color: #6c757d;
+    }
+    .factor-table th {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #3d5170;
+        border-top: none;
+        background: #f0f4ff;
+    }
+    .factor-table td {
+        font-size: 0.85rem;
+        vertical-align: middle;
+    }
+    .factor-table .last-connected.fresh { color: #28a745; font-weight: 500; }
+    .factor-table .last-connected.stale { color: #dc3545; font-weight: 500; }
+
+    .summary-cards .card {
+        border: 1px solid #dee2e6;
+        border-radius: 0.5rem;
+        text-align: center;
+    }
+    .summary-cards .card-body { padding: 0.75rem; }
+
+    .edit-symbol-modal .form-label { font-size: 0.82rem; font-weight: 600; }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+<main class="content">
+    {% include 'includes/navigation.html' %}
+
+    <div class="py-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb breadcrumb-dark breadcrumb-transparent">
+                <li class="breadcrumb-item"><a href="/"><span class="fas fa-home"></span></a></li>
+                <li class="breadcrumb-item">Cấu hình</li>
+                <li class="breadcrumb-item active">Trạng thái truyền dữ liệu</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0">TRẠNG THÁI TRUYỀN DỮ LIỆU</h2>
+            <a href="{% url 'data-transmission' %}" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-cog mr-1"></i> Quản lý cấu hình
+            </a>
+        </div>
+
+        {% if messages %}
+        {% for msg in messages %}
+        <div class="alert alert-{{ msg.tags }} alert-dismissible fade show" role="alert">
+            {{ msg }}
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- Tóm tắt trạng thái -->
+        <div class="row summary-cards mb-4">
+            {% for trans in transmissions %}
+            <div class="col-12 col-md-4 col-lg-3 mb-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-1">
+                            {% if trans.is_active and trans.last_transmission_status %}
+                            <span class="status-dot dot-success mr-2"></span>
+                            {% elif trans.is_active %}
+                            <span class="status-dot dot-danger mr-2"></span>
+                            {% else %}
+                            <span class="status-dot dot-warning mr-2"></span>
+                            {% endif %}
+                            <strong class="small">{{ trans.name }}</strong>
+                        </div>
+                        {% if trans.is_active and trans.last_transmission_status %}
+                        <div class="text-success small">Thành công</div>
+                        {% elif trans.is_active %}
+                        <div class="text-danger small">Lỗi server đơn vị nhận</div>
+                        {% else %}
+                        <div class="text-warning small">Tạm dừng</div>
+                        {% endif %}
+                        {% if trans.last_transmission_at %}
+                        <div class="text-muted" style="font-size:0.75rem;">
+                            Cập nhật gần nhất: {{ trans.last_transmission_at|date:"d/m/Y H:i" }}
+                        </div>
+                        {% endif %}
+                        <div class="text-muted" style="font-size:0.75rem;">
+                            Tần suất: {{ trans.interval_minutes }} phút
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info">Chưa có cấu hình truyền dữ liệu nào.</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Chi tiết từng đơn vị truyền -->
+        {% for trans in transmissions %}
+        <div class="trans-card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-start flex-wrap">
+                <div class="d-flex align-items-center">
+                    {% if trans.is_active and trans.last_transmission_status %}
+                    <span class="status-dot dot-success mr-2 mt-1"></span>
+                    {% elif trans.is_active %}
+                    <span class="status-dot dot-danger mr-2 mt-1"></span>
+                    {% else %}
+                    <span class="status-dot dot-warning mr-2 mt-1"></span>
+                    {% endif %}
+                    <div>
+                        <div class="trans-title">{{ trans.name }}</div>
+                        <div class="trans-meta">
+                            Lần truyền cuối:
+                            {% if trans.last_transmission_at %}
+                            {{ trans.last_transmission_at|date:"d/m/Y H:i" }} -
+                            {% if trans.is_active and trans.last_transmission_status %}
+                            <span class="text-success">Thành công</span>
+                            {% else %}
+                            <span class="text-danger">Lỗi server đơn vị nhận</span>
+                            {% endif %}
+                            {% else %}
+                            <span class="text-muted">Chưa có</span>
+                            {% endif %}
+                        </div>
+                        <div class="trans-meta">
+                            Mã tỉnh: <strong>{{ trans.province_code }}</strong>
+                            &nbsp;&nbsp;Ký hiệu thủy điện: <strong>{{ trans.plant_symbol }}</strong>
+                            &nbsp;&nbsp;Mẫu truyền: <strong>{{ trans.get_receiver_type_display }}</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="btn-group btn-group-sm mt-1">
+                    <a href="{% url 'data-transmission' %}" class="btn btn-outline-primary" title="Cài đặt yếu tố">
+                        <i class="fas fa-cog"></i> Cài đặt
+                    </a>
+                    <a href="{% url 'data-transmission-logs' trans.pk %}" class="btn btn-outline-secondary" title="Lịch sử">
+                        <i class="fas fa-history"></i> Lịch sử truyền
+                    </a>
+                    <button type="button" class="btn btn-outline-danger"
+                            onclick="confirmDeleteTrans({{ trans.pk }}, '{{ trans.name|escapejs }}')" title="Xóa">
+                        <i class="fas fa-trash"></i> Xoá
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover factor-table mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width:18%;">Ký hiệu</th>
+                            <th style="width:18%;">Loại ký hiệu</th>
+                            <th style="width:10%;">Ký hiệu phụ</th>
+                            <th style="width:15%;">Trạng thái dữ liệu</th>
+                            <th style="width:8%;">Đơn vị</th>
+                            <th style="width:16%;">Kết nối cuối</th>
+                            <th style="width:8%;">Kiểu DL</th>
+                            <th style="width:8%;" class="text-center">
+                                <a href="{% url 'data-transmission' %}"
+                                   class="btn btn-success btn-sm" title="Thêm yếu tố">
+                                    <i class="fas fa-plus"></i>
+                                </a>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for factor in trans.factors.all %}
+                        <tr>
+                            <td>
+                                <strong>{{ factor.symbol|default:factor.get_factor_type_display }}</strong>
+                            </td>
+                            <td>{{ factor.symbol_type|default:"—" }}</td>
+                            <td>{{ factor.sub_symbol|default:"—" }}</td>
+                            <td>
+                                {% if factor.status == 'live' %}
+                                <span class="text-success"><i class="fas fa-circle" style="font-size:.6rem;"></i> Truyền thực</span>
+                                {% elif factor.status == 'test' %}
+                                <span class="text-warning"><i class="fas fa-flask" style="font-size:.6rem;"></i> Truyền thử</span>
+                                {% else %}
+                                <span class="text-danger"><i class="fas fa-exclamation-triangle" style="font-size:.6rem;"></i> Lỗi thiết bị</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if factor.calculated_value %}{{ factor.calculated_value.unit }}
+                                {% elif factor.station_sensor %}{{ factor.station_sensor.unit }}
+                                {% else %}—{% endif %}
+                            </td>
+                            <td>
+                                {% if factor.last_connected_at %}
+                                <span class="last-connected fresh">
+                                    {{ factor.last_connected_at|date:"d/m/Y H:i" }}
+                                </span>
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ factor.data_format|default:"—" }}</td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-secondary btn-sm"
+                                            data-toggle="modal"
+                                            data-target="#editSymbolModal{{ factor.pk }}"
+                                            title="Sửa ký hiệu">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <form method="POST"
+                                          action="{% url 'data-transmission-factor-delete' trans.pk factor.pk %}"
+                                          style="display:inline;"
+                                          onsubmit="return confirm('Xóa yếu tố {{ factor.get_factor_type_display|escapejs }}?')">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Xóa">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Modal sửa ký hiệu -->
+                        <div class="modal fade edit-symbol-modal" id="editSymbolModal{{ factor.pk }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <form method="POST"
+                                          action="{% url 'data-transmission-factor-symbol' trans.pk factor.pk %}">
+                                        {% csrf_token %}
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Sửa ký hiệu — {{ factor.get_factor_type_display }}</h5>
+                                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="form-label">Ký hiệu</label>
+                                                        <input type="text" name="symbol" class="form-control form-control-sm"
+                                                               value="{{ factor.symbol }}"
+                                                               placeholder="VD: Tramdomua1">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="form-label">Ký hiệu phụ</label>
+                                                        <input type="text" name="sub_symbol" class="form-control form-control-sm"
+                                                               value="{{ factor.sub_symbol }}"
+                                                               placeholder="VD: R, HTL, HHL">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="form-label">Loại ký hiệu</label>
+                                                        <select name="symbol_type" class="form-control form-control-sm">
+                                                            <option value="">-- Chọn --</option>
+                                                            {% for code, label in symbol_type_choices %}
+                                                            <option value="{{ code }}" {% if factor.symbol_type == code %}selected{% endif %}>{{ label }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="form-label">Kiểu dữ liệu</label>
+                                                        <select name="data_format" class="form-control form-control-sm">
+                                                            <option value="">-- Chọn --</option>
+                                                            {% for code, label in data_format_choices %}
+                                                            <option value="{{ code }}" {% if factor.data_format == code %}selected{% endif %}>{{ label }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-4">
+                                                    <div class="form-group">
+                                                        <label class="form-label">Trạng thái</label>
+                                                        <select name="status" class="form-control form-control-sm">
+                                                            {% for code, label in status_choices %}
+                                                            <option value="{{ code }}" {% if factor.status == code %}selected{% endif %}>{{ label }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="form-group">
+                                                        <label class="form-label">Kinh độ</label>
+                                                        <input type="text" name="longitude" class="form-control form-control-sm"
+                                                               value="{{ factor.longitude|default:'' }}"
+                                                               placeholder="VD: 1041813">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="form-group">
+                                                        <label class="form-label">Vĩ độ</label>
+                                                        <input type="text" name="latitude" class="form-control form-control-sm"
+                                                               value="{{ factor.latitude|default:'' }}"
+                                                               placeholder="VD: 219347">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="form-group mb-0">
+                                                <label class="form-label">Nguồn dữ liệu</label>
+                                                <div class="form-control-static small text-muted">
+                                                    {% if factor.calculated_value %}
+                                                    <span class="badge bg-info text-white">Giá trị tính toán</span>
+                                                    {{ factor.calculated_value.name }} ({{ factor.calculated_value.unit }})
+                                                    {% elif factor.station_sensor %}
+                                                    <span class="badge bg-secondary text-white">Cảm biến</span>
+                                                    {{ factor.station_sensor.name }}
+                                                    {% else %}
+                                                    <span class="text-danger">Chưa cấu hình nguồn</span> — vào
+                                                    <a href="{% url 'data-transmission' %}">Cài đặt</a> để chọn.
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Hủy</button>
+                                            <button type="submit" class="btn btn-primary btn-sm">Lưu</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-3">
+                                Chưa có yếu tố nào —
+                                <a href="{% url 'data-transmission' %}">Thêm yếu tố</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div><!-- /.table-responsive -->
+        </div><!-- /.trans-card -->
+        {% endfor %}
+
+    </div><!-- /.py-4 -->
+</main>
+
+<!-- Delete confirm forms (hidden) -->
+{% for trans in transmissions %}
+<form id="deleteTransForm{{ trans.pk }}" method="POST"
+      action="{% url 'data-transmission-delete' trans.pk %}" style="display:none;">
+    {% csrf_token %}
+</form>
+{% endfor %}
+
+{% endblock content %}
+
+{% block javascripts %}
+<script>
+function confirmDeleteTrans(pk, name) {
+    if (confirm('Xóa cấu hình truyền "' + name + '"?\nToàn bộ yếu tố và log sẽ bị xóa.')) {
+        document.getElementById('deleteTransForm' + pk).submit();
+    }
+}
+</script>
+{% endblock javascripts %}

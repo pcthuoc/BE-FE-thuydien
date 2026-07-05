@@ -1,0 +1,49 @@
+{% comment %}Modbus connection row: shared by RS485-1, RS485-2, TCP. Pass is_tcp=True to include Host + Port.{% endcomment %}
+<div class="wb-row-conn" style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px 12px; align-items:end;">
+    {% if is_tcp %}
+    <div class="wb-field">
+        <label class="wb-label">Host / IP</label>
+        <input type="text" class="form-control form-control-sm" name="host_{{ sensor.id }}" value="{{ sensor.host }}" placeholder="192.168.1.100">
+    </div>
+    <div class="wb-field">
+        <label class="wb-label">Port</label>
+        <input type="number" class="form-control form-control-sm text-center" name="port_{{ sensor.id }}" value="{{ sensor.port }}" min="1" max="65535">
+    </div>
+    {% endif %}
+    <div class="wb-field">
+        <label class="wb-label">Slave ID</label>
+        <input type="number" class="form-control form-control-sm text-center" name="slave_{{ sensor.id }}" value="{{ sensor.slave_id }}" min="1" max="247">
+    </div>
+    <div class="wb-field">
+        <label class="wb-label">FC</label>
+        <select class="form-control form-control-sm text-center" name="fc_{{ sensor.id }}">
+            <option value="03" {% if sensor.function_code == '03' %}selected{% endif %}>03 RD</option>
+            <option value="04" {% if sensor.function_code == '04' %}selected{% endif %}>04 IN</option>
+        </select>
+    </div>
+    <div class="wb-field">
+        <label class="wb-label">Register</label>
+        <input type="number" class="form-control form-control-sm text-center" name="addr_{{ sensor.id }}" value="{{ sensor.register_address }}" min="0" max="65535">
+    </div>
+    <div class="wb-field">
+        <label class="wb-label">Kiểu dữ liệu</label>
+        <select class="form-control form-control-sm text-center" name="dtype_{{ sensor.id }}">
+            <option value="int16"   {% if sensor.data_type == 'int16'   %}selected{% endif %}>INT16 (1 reg)</option>
+            <option value="uint16"  {% if sensor.data_type == 'uint16'  %}selected{% endif %}>UINT16 (1 reg)</option>
+            <option value="int32"   {% if sensor.data_type == 'int32'   %}selected{% endif %}>INT32 (2 reg)</option>
+            <option value="uint32"  {% if sensor.data_type == 'uint32'  %}selected{% endif %}>UINT32 (2 reg)</option>
+            <option value="float32" {% if sensor.data_type == 'float32' %}selected{% endif %}>FLOAT32 (2 reg)</option>
+            <option value="float64" {% if sensor.data_type == 'float64' %}selected{% endif %}>FLOAT64 (4 reg)</option>
+        </select>
+    </div>
+    <div class="wb-field">
+        <label class="wb-label">Byte order</label>
+        <select class="form-control form-control-sm text-center" name="registerorder_{{ sensor.id }}">
+            <option value="BE"  {% if sensor.register_order == 'BE'  %}selected{% endif %}>BE — ABCD</option>
+            <option value="LE"  {% if sensor.register_order == 'LE'  %}selected{% endif %}>LE — DCBA</option>
+            <option value="MBE" {% if sensor.register_order == 'MBE' %}selected{% endif %}>MBE — CDAB</option>
+            <option value="MLE" {% if sensor.register_order == 'MLE' %}selected{% endif %}>MLE — BADC</option>
+        </select>
+    </div>
+    <input type="hidden" name="is_active_{{ sensor.id }}" value="1">
+</div>

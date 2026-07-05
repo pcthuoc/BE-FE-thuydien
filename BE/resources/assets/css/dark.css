@@ -1,0 +1,956 @@
+/*
+ * Dark Mode — Poteco Vietnam
+ * Chỉ kích hoạt khi <body class="dark">
+ * Không đụng volt.css gốc
+ */
+
+/* ── Biến màu ───────────────────────────────────────────── */
+body.dark {
+    --dk-bg:        #0b1120;
+    --dk-bg-soft:   #111827;
+    --dk-card:      #1a2236;
+    --dk-card-2:    #1f2d42;
+    --dk-border:    #2d3f57;
+    --dk-text:      #e2e8f0;
+    --dk-muted:     #94a3b8;
+    --dk-primary:   #3b82f6;
+    --dk-sidebar:   #0e1929;
+    --dk-navbar:    #101b2e;
+    --dk-input-bg:  #1f2d42;
+    --dk-hover:     #263347;
+    /* Accent palette */
+    --dk-blue:      #3b82f6;
+    --dk-cyan:      #06b6d4;
+    --dk-teal:      #14b8a6;
+    --dk-green:     #22c55e;
+    --dk-orange:    #f97316;
+    --dk-amber:     #f59e0b;
+    --dk-purple:    #a78bfa;
+    --dk-rose:      #f43f5e;
+}
+
+/* ── Nền tổng thể ──────────────────────────────────────── */
+body.dark,
+body.dark .bg-soft,
+body.dark .container-fluid.bg-soft {
+    background-color: var(--dk-bg) !important;
+    color: var(--dk-text) !important;
+}
+
+/* ── Navbar mobile ─────────────────────────────────────── */
+body.dark .navbar.navbar-theme-primary {
+    background-color: var(--dk-navbar) !important;
+}
+
+/* ── Sidebar ───────────────────────────────────────────── */
+body.dark .sidebar,
+body.dark #sidebarMenu {
+    background: linear-gradient(180deg, #0e1929 0%, #0b1528 100%) !important;
+    border-right: 1px solid var(--dk-border);
+}
+
+body.dark .sidebar .nav-link {
+    color: #7a90aa !important;
+}
+
+body.dark .sidebar .nav-link:hover,
+body.dark .sidebar .nav-item.active .nav-link {
+    color: #fff !important;
+    background: linear-gradient(90deg, rgba(59,130,246,0.18) 0%, rgba(59,130,246,0.04) 100%) !important;
+    border-radius: 8px;
+    border-left: 3px solid var(--dk-blue) !important;
+    padding-left: calc(0.75rem - 3px) !important;
+}
+
+body.dark .sidebar .nav-link .sidebar-icon {
+    color: #7a90aa !important;
+}
+
+body.dark .sidebar .nav-item.active .nav-link .sidebar-icon,
+body.dark .sidebar .nav-link:hover .sidebar-icon {
+    color: var(--dk-blue) !important;
+}
+
+/* ── Cards / Panels ────────────────────────────────────── */
+body.dark .card,
+body.dark .ops-card,
+body.dark .ops-kpi-card,
+body.dark .settings-card {
+    background-color: var(--dk-card) !important;
+    border-color: var(--dk-border) !important;
+    color: var(--dk-text) !important;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.35) !important;
+}
+
+body.dark .card-header,
+body.dark .card-footer {
+    background-color: var(--dk-card-2) !important;
+    border-color: var(--dk-border) !important;
+}
+
+/* KPI cards — màu accent theo loại chỉ số */
+body.dark .ops-kpis .ops-kpi-card:nth-child(1) { /* Mực nước hồ → cyan */
+    border-top: 3px solid var(--dk-cyan) !important;
+    background: linear-gradient(160deg, #1a2a3d 0%, var(--dk-card) 60%) !important;
+}
+body.dark .ops-kpis .ops-kpi-card:nth-child(1) .ops-kpi-title { color: var(--dk-cyan) !important; }
+
+body.dark .ops-kpis .ops-kpi-card:nth-child(2) { /* Mưa lưu vực → blue */
+    border-top: 3px solid var(--dk-blue) !important;
+    background: linear-gradient(160deg, #1a2438 0%, var(--dk-card) 60%) !important;
+}
+body.dark .ops-kpis .ops-kpi-card:nth-child(2) .ops-kpi-title { color: var(--dk-blue) !important; }
+
+body.dark .ops-kpis .ops-kpi-card:nth-child(3) { /* Q về hồ → teal */
+    border-top: 3px solid var(--dk-teal) !important;
+    background: linear-gradient(160deg, #192e30 0%, var(--dk-card) 60%) !important;
+}
+body.dark .ops-kpis .ops-kpi-card:nth-child(3) .ops-kpi-title { color: var(--dk-teal) !important; }
+
+body.dark .ops-kpis .ops-kpi-card:nth-child(4) { /* Tổng Q xả → orange */
+    border-top: 3px solid var(--dk-orange) !important;
+    background: linear-gradient(160deg, #2a2018 0%, var(--dk-card) 60%) !important;
+}
+body.dark .ops-kpis .ops-kpi-card:nth-child(4) .ops-kpi-title { color: var(--dk-orange) !important; }
+
+body.dark .ops-kpis .ops-kpi-card:nth-child(5) { /* Tổng XTT → purple */
+    border-top: 3px solid var(--dk-purple) !important;
+    background: linear-gradient(160deg, #22213a 0%, var(--dk-card) 60%) !important;
+}
+body.dark .ops-kpis .ops-kpi-card:nth-child(5) .ops-kpi-title { color: var(--dk-purple) !important; }
+
+body.dark .ops-kpis .ops-kpi-card:nth-child(6) { /* Tổng Q phát → amber */
+    border-top: 3px solid var(--dk-amber) !important;
+    background: linear-gradient(160deg, #272516 0%, var(--dk-card) 60%) !important;
+}
+body.dark .ops-kpis .ops-kpi-card:nth-child(6) .ops-kpi-title { color: var(--dk-amber) !important; }
+
+/* ── Text ──────────────────────────────────────────────── */
+body.dark h1, body.dark h2, body.dark h3,
+body.dark h4, body.dark h5, body.dark h6,
+body.dark .h1, body.dark .h2, body.dark .h3,
+body.dark .h4, body.dark .h5, body.dark .h6 {
+    color: var(--dk-text) !important;
+}
+
+body.dark .text-dark {
+    color: var(--dk-text) !important;
+}
+
+body.dark .text-muted {
+    color: var(--dk-muted) !important;
+}
+
+/* ── Navigation top bar ────────────────────────────────── */
+body.dark .navbar-top,
+body.dark .navbar-dashboard {
+    background: linear-gradient(90deg, #101b2e 0%, #0e1929 100%) !important;
+    border-bottom: 1px solid var(--dk-border) !important;
+}
+
+body.dark .navbar-top .text-dark,
+body.dark .navbar-dashboard .text-dark {
+    color: var(--dk-text) !important;
+}
+
+/* ── Dropdown ──────────────────────────────────────────── */
+body.dark .dropdown-menu,
+body.dark .dashboard-dropdown {
+    background-color: var(--dk-card-2) !important;
+    border-color: var(--dk-border) !important;
+}
+
+body.dark .dropdown-item {
+    color: var(--dk-text) !important;
+}
+
+body.dark .dropdown-item:hover {
+    background-color: var(--dk-hover) !important;
+    color: #fff !important;
+}
+
+body.dark .dropdown-divider {
+    border-color: var(--dk-border) !important;
+}
+
+/* ── Tables ────────────────────────────────────────────── */
+body.dark .table,
+body.dark table {
+    color: var(--dk-text) !important;
+}
+
+body.dark .table th,
+body.dark .table td {
+    border-color: var(--dk-border) !important;
+}
+
+body.dark .table thead th {
+    background-color: var(--dk-card-2) !important;
+    color: var(--dk-muted) !important;
+}
+
+body.dark .table-hover tbody tr:hover {
+    background-color: var(--dk-hover) !important;
+}
+
+body.dark .table-striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(255,255,255,0.03) !important;
+}
+
+/* ── Forms / Inputs ────────────────────────────────────── */
+body.dark .form-control,
+body.dark input,
+body.dark select,
+body.dark textarea {
+    background-color: var(--dk-input-bg) !important;
+    border-color: var(--dk-border) !important;
+    color: var(--dk-text) !important;
+}
+
+body.dark .form-control:focus,
+body.dark input:focus,
+body.dark select:focus {
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.2) !important;
+}
+
+body.dark .form-label,
+body.dark label {
+    color: var(--dk-muted) !important;
+}
+
+/* ── Buttons ───────────────────────────────────────────── */
+body.dark .btn-outline-secondary {
+    color: var(--dk-muted) !important;
+    border-color: var(--dk-border) !important;
+}
+
+body.dark .btn-outline-secondary:hover {
+    background-color: var(--dk-hover) !important;
+    color: #fff !important;
+}
+
+/* ── Dashboard ops styles ──────────────────────────────── */
+body.dark .ops-dashboard {
+    background: linear-gradient(160deg, #0e1929 0%, #111c30 100%) !important;
+    border-color: var(--dk-border) !important;
+}
+
+body.dark .ops-name {
+    color: #60a5fa !important; /* station name → blue */
+}
+
+body.dark .ops-card-title {
+    color: var(--dk-text) !important;
+}
+
+body.dark .ops-kpi-value {
+    color: #fff !important;
+    text-shadow: 0 0 20px rgba(99,179,237,0.15);
+}
+
+body.dark .ops-list-item {
+    color: var(--dk-muted) !important;
+    border-color: var(--dk-border) !important;
+}
+
+body.dark .ops-card-header {
+    border-bottom: 1px solid var(--dk-border) !important;
+}
+
+body.dark .ops-card {
+    background: var(--dk-card) !important;
+    border: 1px solid var(--dk-border) !important;
+    border-radius: 14px;
+}
+
+body.dark .ops-chart-controls .ops-field select {
+    background-color: var(--dk-input-bg) !important;
+    border-color: var(--dk-border) !important;
+    color: var(--dk-text) !important;
+}
+
+/* Chart area header label */
+body.dark .ops-chart-section .ops-card-title {
+    color: var(--dk-cyan) !important;
+}
+
+/* ── Borders / Dividers ────────────────────────────────── */
+body.dark .border,
+body.dark .border-light,
+body.dark hr {
+    border-color: var(--dk-border) !important;
+}
+
+/* ── List groups ───────────────────────────────────────── */
+body.dark .list-group-item {
+    background-color: var(--dk-card) !important;
+    border-color: var(--dk-border) !important;
+    color: var(--dk-text) !important;
+}
+
+body.dark .list-group-item:hover {
+    background-color: var(--dk-hover) !important;
+}
+
+/* ── Badges ────────────────────────────────────────────── */
+body.dark .badge-light {
+    background-color: var(--dk-card-2) !important;
+    color: var(--dk-text) !important;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────── */
+body.dark ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+body.dark ::-webkit-scrollbar-track {
+    background: var(--dk-bg);
+}
+
+body.dark ::-webkit-scrollbar-thumb {
+    background: var(--dk-border);
+    border-radius: 3px;
+}
+
+/* ── Toggle button ─────────────────────────────────────── */
+#dark-toggle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    transition: background 0.2s;
+    color: var(--dk-muted, #64748b);
+}
+
+#dark-toggle:hover {
+    background: rgba(100,116,139,0.15);
+}
+
+body.dark #dark-toggle {
+    color: #fbbf24;
+}
+
+/* ════════════════════════════════════════════════════════
+   REPORT PAGES (legal.html + data_table.html)
+   — dùng chung bộ class rpt-*
+   ═══════════════════════════════════════════════════════ */
+
+/* Dashboard wrapper */
+body.dark .rpt-dashboard {
+    background:
+        radial-gradient(circle at 15% 10%, rgba(20,184,166,.05), transparent 45%),
+        radial-gradient(circle at 85% 5%, rgba(14,165,233,.05), transparent 50%),
+        linear-gradient(180deg, #0b1120 0%, #0e1929 100%) !important;
+    border-color: var(--dk-border) !important;
+    box-shadow: 0 18px 40px rgba(0,0,0,.4) !important;
+}
+
+/* Card */
+body.dark .rpt-card {
+    background: var(--dk-card) !important;
+    border-color: var(--dk-border) !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,.3) !important;
+}
+body.dark .rpt-card-header {
+    border-bottom-color: var(--dk-border) !important;
+}
+body.dark .rpt-card-title {
+    color: var(--dk-text) !important;
+}
+
+/* Header */
+body.dark .rpt-header-title {
+    color: var(--dk-text) !important;
+}
+body.dark .rpt-header-sub {
+    color: var(--dk-muted) !important;
+}
+
+/* Field label */
+body.dark .rpt-field label {
+    color: var(--dk-muted) !important;
+}
+
+/* Select & date input */
+body.dark .rpt-select {
+    background-color: var(--dk-input-bg) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8L1 3h10z'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 11px center !important;
+    border-color: var(--dk-border) !important;
+    color: var(--dk-text) !important;
+}
+body.dark .rpt-select:focus {
+    border-color: var(--dk-blue) !important;
+    box-shadow: 0 0 0 3px rgba(59,130,246,.2) !important;
+}
+
+body.dark .rpt-date-input {
+    background-color: var(--dk-input-bg) !important;
+    border-color: var(--dk-border) !important;
+    color: var(--dk-text) !important;
+}
+body.dark .rpt-date-input:focus {
+    border-color: var(--dk-blue) !important;
+    box-shadow: 0 0 0 3px rgba(59,130,246,.2) !important;
+}
+body.dark .rpt-date-wrap .cal-icon,
+body.dark .rpt-date-wrap .clear-btn {
+    color: var(--dk-muted) !important;
+}
+
+/* Load button (already dark bg, just ensure hover visible) */
+body.dark .rpt-btn-load {
+    background: #1e3a5f !important;
+}
+body.dark .rpt-btn-load:hover:not(:disabled) {
+    background: #1d4ed8 !important;
+}
+
+/* Flatpickr calendar */
+body.dark .flatpickr-calendar {
+    background: var(--dk-card) !important;
+    border-color: var(--dk-border) !important;
+    box-shadow: 0 8px 30px rgba(0,0,0,.5) !important;
+}
+body.dark .flatpickr-months,
+body.dark .flatpickr-month {
+    background: var(--dk-card-2) !important;
+    color: var(--dk-text) !important;
+}
+body.dark .flatpickr-weekday {
+    background: var(--dk-card-2) !important;
+    color: var(--dk-muted) !important;
+}
+body.dark .flatpickr-day {
+    color: var(--dk-text) !important;
+}
+body.dark .flatpickr-day:hover {
+    background: var(--dk-hover) !important;
+    border-color: var(--dk-border) !important;
+}
+body.dark .flatpickr-day.selected,
+body.dark .flatpickr-day.startRange,
+body.dark .flatpickr-day.endRange {
+    background: var(--dk-blue) !important;
+    border-color: var(--dk-blue) !important;
+    color: #fff !important;
+}
+body.dark .flatpickr-day.inRange {
+    background: rgba(59,130,246,.2) !important;
+    border-color: transparent !important;
+}
+body.dark .flatpickr-day.flatpickr-disabled {
+    color: #475569 !important;
+}
+body.dark .numInputWrapper input,
+body.dark .flatpickr-current-month input.cur-year {
+    background: transparent !important;
+    color: var(--dk-text) !important;
+}
+body.dark .flatpickr-current-month .flatpickr-monthDropdown-months {
+    background: var(--dk-card-2) !important;
+    color: var(--dk-text) !important;
+}
+
+/* ── Forecast / Advice card ────────────────────────────── */
+body.dark .ops-forecast .ops-card {
+    border-top: 3px solid var(--dk-cyan) !important;
+    background: linear-gradient(160deg, #141f2e 0%, var(--dk-card) 70%) !important;
+}
+
+body.dark .ops-advice .ops-card {
+    border-top: 3px solid var(--dk-green) !important;
+    background: linear-gradient(160deg, #142218 0%, var(--dk-card) 70%) !important;
+}
+
+/* Forecast weather icon */
+body.dark .ops-forecast .text-muted,
+body.dark .ops-forecast small {
+    color: var(--dk-muted) !important;
+}
+
+/* ── Status indicators / badges ────────────────────────── */
+body.dark .badge-primary {
+    background-color: var(--dk-blue) !important;
+}
+
+body.dark .badge-success {
+    background-color: #166534 !important;
+    color: #bbf7d0 !important;
+}
+
+body.dark .badge-danger {
+    background-color: #7f1d1d !important;
+    color: #fecaca !important;
+}
+
+/* ── Highlighted/selected rows ─────────────────────────── */
+body.dark tr.selected,
+body.dark .table tbody tr.active {
+    background-color: rgba(59,130,246,0.15) !important;
+}
+
+/* ── Progress bars ─────────────────────────────────────── */
+body.dark .progress {
+    background-color: var(--dk-card-2) !important;
+}
+
+/* ── Forecast rain range text ──────────────────────────── */
+body.dark .ops-forecast strong {
+    color: var(--dk-cyan) !important;
+}
+
+/* ════════════════════════════════════════════════════════
+   MONITOR DETAIL PAGE (detail.html)
+   ═══════════════════════════════════════════════════════ */
+
+/* Summary box — override ALL inline-style colors */
+body.dark .summary-box,
+body.dark .summary-box[style],
+body.dark .bg-soft-indigo.summary-box {
+    background: rgba(30, 41, 59, 0.85) !important;
+    border-left: 3px solid var(--dk-blue) !important;
+    border-radius: 8px !important;
+}
+
+/* Keep the text color per section matching the light theme accent */
+body.dark .summary-value.text-quaternary { color: #818cf8 !important; }
+body.dark .summary-unit.text-quaternary  { color: #818cf8 !important; }
+body.dark .summary-value.text-tertiary   { color: var(--dk-teal) !important; }
+body.dark .summary-unit.text-tertiary    { color: var(--dk-teal) !important; }
+body.dark .summary-value.text-warning    { color: var(--dk-amber) !important; }
+body.dark .summary-unit.text-warning     { color: var(--dk-amber) !important; }
+body.dark .summary-value.text-success    { color: var(--dk-green) !important; }
+body.dark .summary-unit.text-success     { color: var(--dk-green) !important; }
+body.dark .summary-value.text-danger     { color: #f87171 !important; }
+body.dark .summary-unit.text-danger      { color: #f87171 !important; }
+
+/* Data rows */
+body.dark .data-row {
+    border-bottom-color: var(--dk-border) !important;
+}
+body.dark .data-name {
+    color: var(--dk-muted) !important;
+}
+body.dark .data-time {
+    color: #64748b !important;
+}
+body.dark .data-value {
+    color: var(--dk-text) !important;
+}
+body.dark .data-unit {
+    color: var(--dk-muted) !important;
+}
+
+/* Sub-column boxes (Q-H1, Q-H2, XTT...) */
+body.dark .data-column {
+    background: var(--dk-card-2) !important;
+}
+body.dark .column-label {
+    color: var(--dk-muted) !important;
+}
+body.dark .column-time {
+    color: #64748b !important;
+}
+body.dark .column-value {
+    color: var(--dk-text) !important;
+}
+
+/* Monitor header */
+body.dark .monitor-header {
+    background: #0e1929 !important;
+    border: 1px solid var(--dk-border) !important;
+}
+
+/* Monitor footer */
+body.dark .monitor-footer {
+    background: var(--dk-card) !important;
+    border-color: var(--dk-border) !important;
+}
+
+/* Card footer bg-white in stations-dashboard */
+body.dark .card-footer.bg-white {
+    background: var(--dk-card-2) !important;
+    border-top-color: var(--dk-border) !important;
+}
+
+/* Station card header gradients — giảm bão hoà trên nền tối */
+body.dark .card-header-gradient {
+    background: linear-gradient(135deg, #3730a3 0%, #4c1d95 100%) !important; /* muted purple */
+}
+body.dark .card-header-gradient.online {
+    background: linear-gradient(135deg, #065f46 0%, #064e3b 100%) !important; /* deep green */
+}
+body.dark .card-header-gradient.warning {
+    background: linear-gradient(135deg, #78350f 0%, #92400e 100%) !important; /* deep amber */
+}
+body.dark .card-header-gradient.offline {
+    background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%) !important; /* deep red — không chói */
+}
+
+/* ════════════════════════════════════════════════════════
+   DATA TRANSMISSION PAGE (/data-transmission/)
+   ═══════════════════════════════════════════════════════ */
+
+/* Trans block wrapper */
+body.dark .trans-block {
+    background: var(--dk-card) !important;
+    border-color: var(--dk-border) !important;
+}
+
+/* Block header */
+body.dark .trans-block .block-header {
+    background: var(--dk-card-2) !important;
+    border-bottom-color: var(--dk-border) !important;
+}
+
+/* Factor table header */
+body.dark .factor-table th {
+    background: var(--dk-card-2) !important;
+    color: var(--dk-muted) !important;
+    border-color: var(--dk-border) !important;
+}
+body.dark .factor-table td {
+    color: var(--dk-text) !important;
+    border-color: var(--dk-border) !important;
+}
+
+/* Trans meta text */
+body.dark .trans-meta {
+    color: var(--dk-muted) !important;
+}
+
+/* ════════════════════════════════════════════════════════   WORKBENCH PAGE (/stations/*/workbench/)
+   ═══════════════════════════════════════════════════════ */
+
+/* Menu sidebar */
+body.dark .wb-menu-item {
+    color: var(--dk-muted) !important;
+}
+body.dark .wb-menu-item:hover {
+    background: var(--dk-hover) !important;
+    color: var(--dk-text) !important;
+}
+body.dark .wb-menu-item.active {
+    background: var(--dk-hover) !important;
+    border-left-color: var(--dk-blue) !important;
+    color: var(--dk-text) !important;
+}
+body.dark .wb-menu-item .icon {
+    color: var(--dk-muted) !important;
+}
+body.dark .wb-menu-item.active .icon {
+    color: var(--dk-blue) !important;
+}
+
+/* Sensor card */
+body.dark .sensor-card {
+    background: var(--dk-card) !important;
+    border-color: var(--dk-border) !important;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3) !important;
+}
+body.dark .sensor-card,
+body.dark .sensor-card label,
+body.dark .sensor-card span,
+body.dark .sensor-card div {
+    color: var(--dk-text) !important;
+}
+body.dark .sensor-card .text-muted {
+    color: var(--dk-muted) !important;
+}
+body.dark .sensor-card .form-control,
+body.dark .sensor-card .form-control-sm,
+body.dark .sensor-card select,
+body.dark .sensor-card input {
+    background-color: var(--dk-input-bg) !important;
+    border-color: var(--dk-border) !important;
+    color: var(--dk-text) !important;
+}
+
+/* Sensor card header */
+body.dark .sensor-card-header {
+    border-bottom-color: var(--dk-border) !important;
+}
+body.dark .sensor-card-header .code {
+    color: var(--dk-text) !important;
+}
+
+/* Live values */
+body.dark .live-val .lbl {
+    color: var(--dk-muted) !important;
+}
+body.dark .live-val .num {
+    color: #60a5fa !important;
+}
+body.dark .live-val .num.raw {
+    color: var(--dk-muted) !important;
+}
+body.dark .live-val .ts {
+    color: #475569 !important;
+}
+
+/* Calc row labels */
+body.dark .calc-row label {
+    color: var(--dk-text) !important;
+}
+
+/* Toggle active */
+body.dark .toggle-active span {
+    color: var(--dk-muted) !important;
+}
+body.dark .toggle-active input[type="checkbox"]:checked + span {
+    color: #4ade80 !important;
+}
+
+/* Badge fixes */
+body.dark .badge.bg-light {
+    background: var(--dk-card-2) !important;
+    color: var(--dk-text) !important;
+}
+
+/* ════════════════════════════════════════════════════════
+   READINGS PAGE (/stations/*/readings/)
+   ═══════════════════════════════════════════════════════ */
+
+/* Filter bar */
+body.dark .filter-bar {
+    background: var(--dk-card) !important;
+    border-color: var(--dk-border) !important;
+}
+body.dark .filter-bar label,
+body.dark .filter-bar .form-label {
+    color: var(--dk-muted) !important;
+}
+
+/* Batch rows */
+body.dark .batch-row:hover {
+    background: var(--dk-hover) !important;
+}
+body.dark .batch-detail {
+    background: var(--dk-card-2) !important;
+}
+
+/* Row status highlight */
+body.dark .row-miss {
+    background: rgba(239,68,68,0.07) !important;
+}
+body.dark .row-warn {
+    background: rgba(245,158,11,0.07) !important;
+}
+
+/* Stats cards */
+body.dark .stats-card .card-body {
+    background: var(--dk-card) !important;
+}
+
+/* Card chart header */
+body.dark .card-header[style*="font-size:.9rem"] {
+    background: var(--dk-card-2) !important;
+    border-bottom-color: var(--dk-border) !important;
+}
+
+/* ════════════════════════════════════════════════════════   CALCULATED VALUES PAGE (/calculated-values/)
+   ═══════════════════════════════════════════════════════ */
+
+/* Group header */
+body.dark .group-header {
+    background: linear-gradient(135deg, #1e3a5f 0%, #1e3050 100%) !important;
+    color: var(--dk-text) !important;
+    border: 1px solid var(--dk-border);
+}
+
+/* Calc card */
+body.dark .calc-card {
+    background: var(--dk-card) !important;
+    border-color: var(--dk-border) !important;
+}
+body.dark .calc-card:hover {
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4) !important;
+}
+/* keep accent left-border colors, just mute slightly */
+body.dark .calc-card.color-primary { border-left-color: #3b82f6 !important; }
+body.dark .calc-card.color-success { border-left-color: #22c55e !important; }
+body.dark .calc-card.color-warning { border-left-color: #f59e0b !important; }
+body.dark .calc-card.color-danger  { border-left-color: #f87171 !important; }
+body.dark .calc-card.color-info    { border-left-color: #38bdf8 !important; }
+
+/* Config detail box */
+body.dark .config-detail {
+    background: var(--dk-card-2) !important;
+    color: var(--dk-muted) !important;
+}
+body.dark .config-detail strong {
+    color: var(--dk-text) !important;
+}
+body.dark .config-detail code {
+    color: #93c5fd !important;
+}
+body.dark .config-detail a {
+    color: var(--dk-blue) !important;
+}
+
+/* Method badges — muted dark tones */
+body.dark .method-badge.method-interpolation { background: rgba(59,130,246,0.15)  !important; color: #93c5fd !important; }
+body.dark .method-badge.method-formula       { background: rgba(34,197,94,0.15)   !important; color: #86efac !important; }
+body.dark .method-badge.method-direct        { background: rgba(167,139,250,0.15) !important; color: #c4b5fd !important; }
+body.dark .method-badge.method-balance       { background: rgba(245,158,11,0.15)  !important; color: #fcd34d !important; }
+body.dark .method-badge.method-moving_avg    { background: rgba(99,102,241,0.15)  !important; color: #a5b4fc !important; }
+
+/* Config status badges */
+body.dark .config-status.configured { background: rgba(34,197,94,0.15)  !important; color: #86efac !important; }
+body.dark .config-status.pending    { background: rgba(245,158,11,0.15)  !important; color: #fcd34d !important; }
+
+/* Station badge */
+body.dark .station-badge {
+    background: rgba(14,165,233,0.15) !important;
+    color: #7dd3fc !important;
+}
+
+/* Breadcrumb */
+body.dark .breadcrumb {
+    background: transparent !important;
+}
+body.dark .breadcrumb-item a {
+    color: var(--dk-blue) !important;
+}
+body.dark .breadcrumb-item.active,
+body.dark .breadcrumb-item + .breadcrumb-item::before {
+    color: var(--dk-muted) !important;
+}
+
+/* card body text */
+body.dark .calc-card .card-body h6,
+body.dark .calc-card .card-body .font-weight-bold {
+    color: var(--dk-text) !important;
+}
+body.dark .calc-card .card-body code.text-muted {
+    color: var(--dk-muted) !important;
+}
+
+/* ════════════════════════════════════════════════════════
+   STATION LIST PAGE (station/list.html)
+   ═══════════════════════════════════════════════════════ */
+
+/* Sticky thead background */
+body.dark thead .col-sticky-actions,
+body.dark thead .col-sticky-status {
+    background: var(--dk-card-2) !important;
+}
+
+/* Sticky column inherit background */
+body.dark .col-sticky-actions,
+body.dark .col-sticky-status {
+    background: var(--dk-card) !important;
+}
+
+/* thead-light → dark */
+body.dark .thead-light th {
+    background: var(--dk-card-2) !important;
+    color: var(--dk-muted) !important;
+    border-color: var(--dk-border) !important;
+}
+
+/* Modal */
+body.dark .modal-content {
+    background: var(--dk-card) !important;
+    border-color: var(--dk-border) !important;
+}
+body.dark .modal-header,
+body.dark .modal-footer {
+    background: var(--dk-card-2) !important;
+    border-color: var(--dk-border) !important;
+}
+body.dark .modal-title {
+    color: var(--dk-text) !important;
+}
+body.dark .modal-body label {
+    color: var(--dk-muted) !important;
+}
+body.dark .btn-close {
+    filter: invert(1);
+}
+
+/* Alert messages */
+body.dark .alert-info    { background: rgba(59,130,246,0.12)  !important; color: #93c5fd !important; border-color: rgba(59,130,246,0.3)  !important; }
+body.dark .alert-success { background: rgba(34,197,94,0.12)   !important; color: #86efac !important; border-color: rgba(34,197,94,0.3)   !important; }
+body.dark .alert-warning { background: rgba(245,158,11,0.12)  !important; color: #fcd34d !important; border-color: rgba(245,158,11,0.3)  !important; }
+body.dark .alert-danger  { background: rgba(239,68,68,0.12)   !important; color: #fca5a5 !important; border-color: rgba(239,68,68,0.3)   !important; }
+
+/* Sensor mini items — light bg → dark */
+body.dark .sensor-mini {
+    background: var(--dk-card-2) !important;
+    border-left-color: var(--dk-border) !important;
+}
+body.dark .sensor-mini:nth-child(odd) {
+    background: rgba(59,130,246,0.1) !important;
+    border-left-color: var(--dk-blue) !important;
+}
+body.dark .sensor-mini:nth-child(even) {
+    background: rgba(20,184,166,0.08) !important;
+    border-left-color: var(--dk-teal) !important;
+}
+body.dark .sensor-value {
+    color: var(--dk-text) !important;
+}
+body.dark .sensor-time {
+    color: #60a5fa !important;
+}
+
+/* Province section title */
+body.dark .province-title {
+    color: var(--dk-muted) !important;
+    border-bottom-color: var(--dk-border) !important;
+}
+
+/* Filter buttons */
+body.dark .filter-btn {
+    background: var(--dk-card) !important;
+    border-color: var(--dk-border) !important;
+    color: var(--dk-muted) !important;
+}
+body.dark .filter-btn:hover,
+body.dark .filter-btn.active {
+    background: var(--dk-blue) !important;
+    border-color: var(--dk-blue) !important;
+    color: #fff !important;
+}
+
+/* View toggle */
+body.dark .view-toggle .btn {
+    background: var(--dk-card) !important;
+    border-color: var(--dk-border) !important;
+    color: var(--dk-muted) !important;
+}
+body.dark .view-toggle .btn.active {
+    background: var(--dk-blue) !important;
+    border-color: var(--dk-blue) !important;
+    color: #fff !important;
+}
+
+/* Station card hover */
+body.dark .station-card .card-body:hover {
+    background: var(--dk-hover) !important;
+}
+
+/* Horizontal scrollbar */
+body.dark .stations-scroll::-webkit-scrollbar-track {
+    background: var(--dk-bg-soft) !important;
+}
+body.dark .stations-scroll::-webkit-scrollbar-thumb {
+    background: var(--dk-border) !important;
+}
+
+/* Stat cards (totals row) */
+body.dark .stat-card {
+    background: var(--dk-card) !important;
+    border: 1px solid var(--dk-border) !important;
+}

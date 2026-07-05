@@ -1,0 +1,8810 @@
+[
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "admin",
+    "model": "logentry"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "auth",
+    "model": "permission"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "auth",
+    "model": "group"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "auth",
+    "model": "user"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "contenttypes",
+    "model": "contenttype"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "sessions",
+    "model": "session"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "profile"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "station"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "encoderchannelconfig"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "iec62056sensorconfig"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "sensorreading"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "modbustcpsensorconfig"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "analogchannelconfig"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "rs485bus2sensorconfig"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "rs485bus1sensorconfig"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "digitalinputconfig"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "interpolationrow"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "interpolationtable"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "stationsensor"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "calculatedreading"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "calculatedvalue"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "datatransmissionlog"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "datatransmission"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "datatransmissionfactor"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "sitesettings"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "sites",
+    "model": "site"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "siteprofile"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "notificationread"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "notification"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "watershedzone"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "weatherforecast"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "django_celery_beat",
+    "model": "crontabschedule"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "django_celery_beat",
+    "model": "intervalschedule"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "django_celery_beat",
+    "model": "periodictask"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "django_celery_beat",
+    "model": "periodictasks"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "django_celery_beat",
+    "model": "solarschedule"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "django_celery_beat",
+    "model": "clockedschedule"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "rainfallresetlog"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "stationautoreset"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "autoresetlog"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "precipforecast"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "schedulerowunit"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "operationschedulerow"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "operationplan"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "station",
+    "model": "datatransmissionsession"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add log entry",
+    "content_type": [
+      "admin",
+      "logentry"
+    ],
+    "codename": "add_logentry"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change log entry",
+    "content_type": [
+      "admin",
+      "logentry"
+    ],
+    "codename": "change_logentry"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete log entry",
+    "content_type": [
+      "admin",
+      "logentry"
+    ],
+    "codename": "delete_logentry"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view log entry",
+    "content_type": [
+      "admin",
+      "logentry"
+    ],
+    "codename": "view_logentry"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add permission",
+    "content_type": [
+      "auth",
+      "permission"
+    ],
+    "codename": "add_permission"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change permission",
+    "content_type": [
+      "auth",
+      "permission"
+    ],
+    "codename": "change_permission"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete permission",
+    "content_type": [
+      "auth",
+      "permission"
+    ],
+    "codename": "delete_permission"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view permission",
+    "content_type": [
+      "auth",
+      "permission"
+    ],
+    "codename": "view_permission"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add group",
+    "content_type": [
+      "auth",
+      "group"
+    ],
+    "codename": "add_group"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change group",
+    "content_type": [
+      "auth",
+      "group"
+    ],
+    "codename": "change_group"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete group",
+    "content_type": [
+      "auth",
+      "group"
+    ],
+    "codename": "delete_group"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view group",
+    "content_type": [
+      "auth",
+      "group"
+    ],
+    "codename": "view_group"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add user",
+    "content_type": [
+      "auth",
+      "user"
+    ],
+    "codename": "add_user"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change user",
+    "content_type": [
+      "auth",
+      "user"
+    ],
+    "codename": "change_user"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete user",
+    "content_type": [
+      "auth",
+      "user"
+    ],
+    "codename": "delete_user"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view user",
+    "content_type": [
+      "auth",
+      "user"
+    ],
+    "codename": "view_user"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add content type",
+    "content_type": [
+      "contenttypes",
+      "contenttype"
+    ],
+    "codename": "add_contenttype"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change content type",
+    "content_type": [
+      "contenttypes",
+      "contenttype"
+    ],
+    "codename": "change_contenttype"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete content type",
+    "content_type": [
+      "contenttypes",
+      "contenttype"
+    ],
+    "codename": "delete_contenttype"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view content type",
+    "content_type": [
+      "contenttypes",
+      "contenttype"
+    ],
+    "codename": "view_contenttype"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add session",
+    "content_type": [
+      "sessions",
+      "session"
+    ],
+    "codename": "add_session"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change session",
+    "content_type": [
+      "sessions",
+      "session"
+    ],
+    "codename": "change_session"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete session",
+    "content_type": [
+      "sessions",
+      "session"
+    ],
+    "codename": "delete_session"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view session",
+    "content_type": [
+      "sessions",
+      "session"
+    ],
+    "codename": "view_session"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add profile",
+    "content_type": [
+      "station",
+      "profile"
+    ],
+    "codename": "add_profile"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change profile",
+    "content_type": [
+      "station",
+      "profile"
+    ],
+    "codename": "change_profile"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete profile",
+    "content_type": [
+      "station",
+      "profile"
+    ],
+    "codename": "delete_profile"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view profile",
+    "content_type": [
+      "station",
+      "profile"
+    ],
+    "codename": "view_profile"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add station",
+    "content_type": [
+      "station",
+      "station"
+    ],
+    "codename": "add_station"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change station",
+    "content_type": [
+      "station",
+      "station"
+    ],
+    "codename": "change_station"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete station",
+    "content_type": [
+      "station",
+      "station"
+    ],
+    "codename": "delete_station"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view station",
+    "content_type": [
+      "station",
+      "station"
+    ],
+    "codename": "view_station"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add Kênh Encoder",
+    "content_type": [
+      "station",
+      "encoderchannelconfig"
+    ],
+    "codename": "add_encoderchannelconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change Kênh Encoder",
+    "content_type": [
+      "station",
+      "encoderchannelconfig"
+    ],
+    "codename": "change_encoderchannelconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete Kênh Encoder",
+    "content_type": [
+      "station",
+      "encoderchannelconfig"
+    ],
+    "codename": "delete_encoderchannelconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view Kênh Encoder",
+    "content_type": [
+      "station",
+      "encoderchannelconfig"
+    ],
+    "codename": "view_encoderchannelconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add IEC 62056 Sensor",
+    "content_type": [
+      "station",
+      "iec62056sensorconfig"
+    ],
+    "codename": "add_iec62056sensorconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change IEC 62056 Sensor",
+    "content_type": [
+      "station",
+      "iec62056sensorconfig"
+    ],
+    "codename": "change_iec62056sensorconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete IEC 62056 Sensor",
+    "content_type": [
+      "station",
+      "iec62056sensorconfig"
+    ],
+    "codename": "delete_iec62056sensorconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view IEC 62056 Sensor",
+    "content_type": [
+      "station",
+      "iec62056sensorconfig"
+    ],
+    "codename": "view_iec62056sensorconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add Dữ liệu đo",
+    "content_type": [
+      "station",
+      "sensorreading"
+    ],
+    "codename": "add_sensorreading"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change Dữ liệu đo",
+    "content_type": [
+      "station",
+      "sensorreading"
+    ],
+    "codename": "change_sensorreading"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete Dữ liệu đo",
+    "content_type": [
+      "station",
+      "sensorreading"
+    ],
+    "codename": "delete_sensorreading"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view Dữ liệu đo",
+    "content_type": [
+      "station",
+      "sensorreading"
+    ],
+    "codename": "view_sensorreading"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add Modbus TCP Sensor",
+    "content_type": [
+      "station",
+      "modbustcpsensorconfig"
+    ],
+    "codename": "add_modbustcpsensorconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change Modbus TCP Sensor",
+    "content_type": [
+      "station",
+      "modbustcpsensorconfig"
+    ],
+    "codename": "change_modbustcpsensorconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete Modbus TCP Sensor",
+    "content_type": [
+      "station",
+      "modbustcpsensorconfig"
+    ],
+    "codename": "delete_modbustcpsensorconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view Modbus TCP Sensor",
+    "content_type": [
+      "station",
+      "modbustcpsensorconfig"
+    ],
+    "codename": "view_modbustcpsensorconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add Kênh Analog",
+    "content_type": [
+      "station",
+      "analogchannelconfig"
+    ],
+    "codename": "add_analogchannelconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change Kênh Analog",
+    "content_type": [
+      "station",
+      "analogchannelconfig"
+    ],
+    "codename": "change_analogchannelconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete Kênh Analog",
+    "content_type": [
+      "station",
+      "analogchannelconfig"
+    ],
+    "codename": "delete_analogchannelconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view Kênh Analog",
+    "content_type": [
+      "station",
+      "analogchannelconfig"
+    ],
+    "codename": "view_analogchannelconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add RS485 Bus 2 Sensor",
+    "content_type": [
+      "station",
+      "rs485bus2sensorconfig"
+    ],
+    "codename": "add_rs485bus2sensorconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change RS485 Bus 2 Sensor",
+    "content_type": [
+      "station",
+      "rs485bus2sensorconfig"
+    ],
+    "codename": "change_rs485bus2sensorconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete RS485 Bus 2 Sensor",
+    "content_type": [
+      "station",
+      "rs485bus2sensorconfig"
+    ],
+    "codename": "delete_rs485bus2sensorconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view RS485 Bus 2 Sensor",
+    "content_type": [
+      "station",
+      "rs485bus2sensorconfig"
+    ],
+    "codename": "view_rs485bus2sensorconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add RS485 Bus 1 Sensor",
+    "content_type": [
+      "station",
+      "rs485bus1sensorconfig"
+    ],
+    "codename": "add_rs485bus1sensorconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change RS485 Bus 1 Sensor",
+    "content_type": [
+      "station",
+      "rs485bus1sensorconfig"
+    ],
+    "codename": "change_rs485bus1sensorconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete RS485 Bus 1 Sensor",
+    "content_type": [
+      "station",
+      "rs485bus1sensorconfig"
+    ],
+    "codename": "delete_rs485bus1sensorconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view RS485 Bus 1 Sensor",
+    "content_type": [
+      "station",
+      "rs485bus1sensorconfig"
+    ],
+    "codename": "view_rs485bus1sensorconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add Kênh Digital Input",
+    "content_type": [
+      "station",
+      "digitalinputconfig"
+    ],
+    "codename": "add_digitalinputconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change Kênh Digital Input",
+    "content_type": [
+      "station",
+      "digitalinputconfig"
+    ],
+    "codename": "change_digitalinputconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete Kênh Digital Input",
+    "content_type": [
+      "station",
+      "digitalinputconfig"
+    ],
+    "codename": "delete_digitalinputconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view Kênh Digital Input",
+    "content_type": [
+      "station",
+      "digitalinputconfig"
+    ],
+    "codename": "view_digitalinputconfig"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add interpolation row",
+    "content_type": [
+      "station",
+      "interpolationrow"
+    ],
+    "codename": "add_interpolationrow"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change interpolation row",
+    "content_type": [
+      "station",
+      "interpolationrow"
+    ],
+    "codename": "change_interpolationrow"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete interpolation row",
+    "content_type": [
+      "station",
+      "interpolationrow"
+    ],
+    "codename": "delete_interpolationrow"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view interpolation row",
+    "content_type": [
+      "station",
+      "interpolationrow"
+    ],
+    "codename": "view_interpolationrow"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add interpolation table",
+    "content_type": [
+      "station",
+      "interpolationtable"
+    ],
+    "codename": "add_interpolationtable"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change interpolation table",
+    "content_type": [
+      "station",
+      "interpolationtable"
+    ],
+    "codename": "change_interpolationtable"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete interpolation table",
+    "content_type": [
+      "station",
+      "interpolationtable"
+    ],
+    "codename": "delete_interpolationtable"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view interpolation table",
+    "content_type": [
+      "station",
+      "interpolationtable"
+    ],
+    "codename": "view_interpolationtable"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add station sensor",
+    "content_type": [
+      "station",
+      "stationsensor"
+    ],
+    "codename": "add_stationsensor"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change station sensor",
+    "content_type": [
+      "station",
+      "stationsensor"
+    ],
+    "codename": "change_stationsensor"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete station sensor",
+    "content_type": [
+      "station",
+      "stationsensor"
+    ],
+    "codename": "delete_stationsensor"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view station sensor",
+    "content_type": [
+      "station",
+      "stationsensor"
+    ],
+    "codename": "view_stationsensor"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add calculated reading",
+    "content_type": [
+      "station",
+      "calculatedreading"
+    ],
+    "codename": "add_calculatedreading"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change calculated reading",
+    "content_type": [
+      "station",
+      "calculatedreading"
+    ],
+    "codename": "change_calculatedreading"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete calculated reading",
+    "content_type": [
+      "station",
+      "calculatedreading"
+    ],
+    "codename": "delete_calculatedreading"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view calculated reading",
+    "content_type": [
+      "station",
+      "calculatedreading"
+    ],
+    "codename": "view_calculatedreading"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add calculated value",
+    "content_type": [
+      "station",
+      "calculatedvalue"
+    ],
+    "codename": "add_calculatedvalue"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change calculated value",
+    "content_type": [
+      "station",
+      "calculatedvalue"
+    ],
+    "codename": "change_calculatedvalue"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete calculated value",
+    "content_type": [
+      "station",
+      "calculatedvalue"
+    ],
+    "codename": "delete_calculatedvalue"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view calculated value",
+    "content_type": [
+      "station",
+      "calculatedvalue"
+    ],
+    "codename": "view_calculatedvalue"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add Log truyền dữ liệu",
+    "content_type": [
+      "station",
+      "datatransmissionlog"
+    ],
+    "codename": "add_datatransmissionlog"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change Log truyền dữ liệu",
+    "content_type": [
+      "station",
+      "datatransmissionlog"
+    ],
+    "codename": "change_datatransmissionlog"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete Log truyền dữ liệu",
+    "content_type": [
+      "station",
+      "datatransmissionlog"
+    ],
+    "codename": "delete_datatransmissionlog"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view Log truyền dữ liệu",
+    "content_type": [
+      "station",
+      "datatransmissionlog"
+    ],
+    "codename": "view_datatransmissionlog"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add Cấu hình truyền dữ liệu",
+    "content_type": [
+      "station",
+      "datatransmission"
+    ],
+    "codename": "add_datatransmission"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change Cấu hình truyền dữ liệu",
+    "content_type": [
+      "station",
+      "datatransmission"
+    ],
+    "codename": "change_datatransmission"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete Cấu hình truyền dữ liệu",
+    "content_type": [
+      "station",
+      "datatransmission"
+    ],
+    "codename": "delete_datatransmission"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view Cấu hình truyền dữ liệu",
+    "content_type": [
+      "station",
+      "datatransmission"
+    ],
+    "codename": "view_datatransmission"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add Yếu tố truyền",
+    "content_type": [
+      "station",
+      "datatransmissionfactor"
+    ],
+    "codename": "add_datatransmissionfactor"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change Yếu tố truyền",
+    "content_type": [
+      "station",
+      "datatransmissionfactor"
+    ],
+    "codename": "change_datatransmissionfactor"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete Yếu tố truyền",
+    "content_type": [
+      "station",
+      "datatransmissionfactor"
+    ],
+    "codename": "delete_datatransmissionfactor"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view Yếu tố truyền",
+    "content_type": [
+      "station",
+      "datatransmissionfactor"
+    ],
+    "codename": "view_datatransmissionfactor"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add Cài đặt chung",
+    "content_type": [
+      "station",
+      "sitesettings"
+    ],
+    "codename": "add_sitesettings"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change Cài đặt chung",
+    "content_type": [
+      "station",
+      "sitesettings"
+    ],
+    "codename": "change_sitesettings"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete Cài đặt chung",
+    "content_type": [
+      "station",
+      "sitesettings"
+    ],
+    "codename": "delete_sitesettings"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view Cài đặt chung",
+    "content_type": [
+      "station",
+      "sitesettings"
+    ],
+    "codename": "view_sitesettings"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add site",
+    "content_type": [
+      "sites",
+      "site"
+    ],
+    "codename": "add_site"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change site",
+    "content_type": [
+      "sites",
+      "site"
+    ],
+    "codename": "change_site"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete site",
+    "content_type": [
+      "sites",
+      "site"
+    ],
+    "codename": "delete_site"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view site",
+    "content_type": [
+      "sites",
+      "site"
+    ],
+    "codename": "view_site"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add Cấu hình site",
+    "content_type": [
+      "station",
+      "siteprofile"
+    ],
+    "codename": "add_siteprofile"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change Cấu hình site",
+    "content_type": [
+      "station",
+      "siteprofile"
+    ],
+    "codename": "change_siteprofile"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete Cấu hình site",
+    "content_type": [
+      "station",
+      "siteprofile"
+    ],
+    "codename": "delete_siteprofile"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view Cấu hình site",
+    "content_type": [
+      "station",
+      "siteprofile"
+    ],
+    "codename": "view_siteprofile"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add Đã đọc",
+    "content_type": [
+      "station",
+      "notificationread"
+    ],
+    "codename": "add_notificationread"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change Đã đọc",
+    "content_type": [
+      "station",
+      "notificationread"
+    ],
+    "codename": "change_notificationread"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete Đã đọc",
+    "content_type": [
+      "station",
+      "notificationread"
+    ],
+    "codename": "delete_notificationread"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view Đã đọc",
+    "content_type": [
+      "station",
+      "notificationread"
+    ],
+    "codename": "view_notificationread"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add Thông báo",
+    "content_type": [
+      "station",
+      "notification"
+    ],
+    "codename": "add_notification"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change Thông báo",
+    "content_type": [
+      "station",
+      "notification"
+    ],
+    "codename": "change_notification"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete Thông báo",
+    "content_type": [
+      "station",
+      "notification"
+    ],
+    "codename": "delete_notification"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view Thông báo",
+    "content_type": [
+      "station",
+      "notification"
+    ],
+    "codename": "view_notification"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add watershed zone",
+    "content_type": [
+      "station",
+      "watershedzone"
+    ],
+    "codename": "add_watershedzone"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change watershed zone",
+    "content_type": [
+      "station",
+      "watershedzone"
+    ],
+    "codename": "change_watershedzone"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete watershed zone",
+    "content_type": [
+      "station",
+      "watershedzone"
+    ],
+    "codename": "delete_watershedzone"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view watershed zone",
+    "content_type": [
+      "station",
+      "watershedzone"
+    ],
+    "codename": "view_watershedzone"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add weather forecast",
+    "content_type": [
+      "station",
+      "weatherforecast"
+    ],
+    "codename": "add_weatherforecast"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change weather forecast",
+    "content_type": [
+      "station",
+      "weatherforecast"
+    ],
+    "codename": "change_weatherforecast"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete weather forecast",
+    "content_type": [
+      "station",
+      "weatherforecast"
+    ],
+    "codename": "delete_weatherforecast"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view weather forecast",
+    "content_type": [
+      "station",
+      "weatherforecast"
+    ],
+    "codename": "view_weatherforecast"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add crontab",
+    "content_type": [
+      "django_celery_beat",
+      "crontabschedule"
+    ],
+    "codename": "add_crontabschedule"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change crontab",
+    "content_type": [
+      "django_celery_beat",
+      "crontabschedule"
+    ],
+    "codename": "change_crontabschedule"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete crontab",
+    "content_type": [
+      "django_celery_beat",
+      "crontabschedule"
+    ],
+    "codename": "delete_crontabschedule"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view crontab",
+    "content_type": [
+      "django_celery_beat",
+      "crontabschedule"
+    ],
+    "codename": "view_crontabschedule"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add interval",
+    "content_type": [
+      "django_celery_beat",
+      "intervalschedule"
+    ],
+    "codename": "add_intervalschedule"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change interval",
+    "content_type": [
+      "django_celery_beat",
+      "intervalschedule"
+    ],
+    "codename": "change_intervalschedule"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete interval",
+    "content_type": [
+      "django_celery_beat",
+      "intervalschedule"
+    ],
+    "codename": "delete_intervalschedule"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view interval",
+    "content_type": [
+      "django_celery_beat",
+      "intervalschedule"
+    ],
+    "codename": "view_intervalschedule"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add periodic task",
+    "content_type": [
+      "django_celery_beat",
+      "periodictask"
+    ],
+    "codename": "add_periodictask"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change periodic task",
+    "content_type": [
+      "django_celery_beat",
+      "periodictask"
+    ],
+    "codename": "change_periodictask"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete periodic task",
+    "content_type": [
+      "django_celery_beat",
+      "periodictask"
+    ],
+    "codename": "delete_periodictask"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view periodic task",
+    "content_type": [
+      "django_celery_beat",
+      "periodictask"
+    ],
+    "codename": "view_periodictask"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add periodic task track",
+    "content_type": [
+      "django_celery_beat",
+      "periodictasks"
+    ],
+    "codename": "add_periodictasks"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change periodic task track",
+    "content_type": [
+      "django_celery_beat",
+      "periodictasks"
+    ],
+    "codename": "change_periodictasks"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete periodic task track",
+    "content_type": [
+      "django_celery_beat",
+      "periodictasks"
+    ],
+    "codename": "delete_periodictasks"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view periodic task track",
+    "content_type": [
+      "django_celery_beat",
+      "periodictasks"
+    ],
+    "codename": "view_periodictasks"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add solar event",
+    "content_type": [
+      "django_celery_beat",
+      "solarschedule"
+    ],
+    "codename": "add_solarschedule"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change solar event",
+    "content_type": [
+      "django_celery_beat",
+      "solarschedule"
+    ],
+    "codename": "change_solarschedule"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete solar event",
+    "content_type": [
+      "django_celery_beat",
+      "solarschedule"
+    ],
+    "codename": "delete_solarschedule"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view solar event",
+    "content_type": [
+      "django_celery_beat",
+      "solarschedule"
+    ],
+    "codename": "view_solarschedule"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add clocked",
+    "content_type": [
+      "django_celery_beat",
+      "clockedschedule"
+    ],
+    "codename": "add_clockedschedule"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change clocked",
+    "content_type": [
+      "django_celery_beat",
+      "clockedschedule"
+    ],
+    "codename": "change_clockedschedule"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete clocked",
+    "content_type": [
+      "django_celery_beat",
+      "clockedschedule"
+    ],
+    "codename": "delete_clockedschedule"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view clocked",
+    "content_type": [
+      "django_celery_beat",
+      "clockedschedule"
+    ],
+    "codename": "view_clockedschedule"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add Log reset cảm biến mưa",
+    "content_type": [
+      "station",
+      "rainfallresetlog"
+    ],
+    "codename": "add_rainfallresetlog"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change Log reset cảm biến mưa",
+    "content_type": [
+      "station",
+      "rainfallresetlog"
+    ],
+    "codename": "change_rainfallresetlog"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete Log reset cảm biến mưa",
+    "content_type": [
+      "station",
+      "rainfallresetlog"
+    ],
+    "codename": "delete_rainfallresetlog"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view Log reset cảm biến mưa",
+    "content_type": [
+      "station",
+      "rainfallresetlog"
+    ],
+    "codename": "view_rainfallresetlog"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add Cấu hình tự động reset trạm",
+    "content_type": [
+      "station",
+      "stationautoreset"
+    ],
+    "codename": "add_stationautoreset"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change Cấu hình tự động reset trạm",
+    "content_type": [
+      "station",
+      "stationautoreset"
+    ],
+    "codename": "change_stationautoreset"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete Cấu hình tự động reset trạm",
+    "content_type": [
+      "station",
+      "stationautoreset"
+    ],
+    "codename": "delete_stationautoreset"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view Cấu hình tự động reset trạm",
+    "content_type": [
+      "station",
+      "stationautoreset"
+    ],
+    "codename": "view_stationautoreset"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add Log auto-reset ESP",
+    "content_type": [
+      "station",
+      "autoresetlog"
+    ],
+    "codename": "add_autoresetlog"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change Log auto-reset ESP",
+    "content_type": [
+      "station",
+      "autoresetlog"
+    ],
+    "codename": "change_autoresetlog"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete Log auto-reset ESP",
+    "content_type": [
+      "station",
+      "autoresetlog"
+    ],
+    "codename": "delete_autoresetlog"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view Log auto-reset ESP",
+    "content_type": [
+      "station",
+      "autoresetlog"
+    ],
+    "codename": "view_autoresetlog"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add precip forecast",
+    "content_type": [
+      "station",
+      "precipforecast"
+    ],
+    "codename": "add_precipforecast"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change precip forecast",
+    "content_type": [
+      "station",
+      "precipforecast"
+    ],
+    "codename": "change_precipforecast"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete precip forecast",
+    "content_type": [
+      "station",
+      "precipforecast"
+    ],
+    "codename": "delete_precipforecast"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view precip forecast",
+    "content_type": [
+      "station",
+      "precipforecast"
+    ],
+    "codename": "view_precipforecast"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add Tổ máy trong lịch",
+    "content_type": [
+      "station",
+      "schedulerowunit"
+    ],
+    "codename": "add_schedulerowunit"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change Tổ máy trong lịch",
+    "content_type": [
+      "station",
+      "schedulerowunit"
+    ],
+    "codename": "change_schedulerowunit"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete Tổ máy trong lịch",
+    "content_type": [
+      "station",
+      "schedulerowunit"
+    ],
+    "codename": "delete_schedulerowunit"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view Tổ máy trong lịch",
+    "content_type": [
+      "station",
+      "schedulerowunit"
+    ],
+    "codename": "view_schedulerowunit"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add Dòng lịch vận hành",
+    "content_type": [
+      "station",
+      "operationschedulerow"
+    ],
+    "codename": "add_operationschedulerow"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change Dòng lịch vận hành",
+    "content_type": [
+      "station",
+      "operationschedulerow"
+    ],
+    "codename": "change_operationschedulerow"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete Dòng lịch vận hành",
+    "content_type": [
+      "station",
+      "operationschedulerow"
+    ],
+    "codename": "delete_operationschedulerow"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view Dòng lịch vận hành",
+    "content_type": [
+      "station",
+      "operationschedulerow"
+    ],
+    "codename": "view_operationschedulerow"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add Kế hoạch vận hành",
+    "content_type": [
+      "station",
+      "operationplan"
+    ],
+    "codename": "add_operationplan"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change Kế hoạch vận hành",
+    "content_type": [
+      "station",
+      "operationplan"
+    ],
+    "codename": "change_operationplan"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete Kế hoạch vận hành",
+    "content_type": [
+      "station",
+      "operationplan"
+    ],
+    "codename": "delete_operationplan"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view Kế hoạch vận hành",
+    "content_type": [
+      "station",
+      "operationplan"
+    ],
+    "codename": "view_operationplan"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add Phiên truyền dữ liệu",
+    "content_type": [
+      "station",
+      "datatransmissionsession"
+    ],
+    "codename": "add_datatransmissionsession"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change Phiên truyền dữ liệu",
+    "content_type": [
+      "station",
+      "datatransmissionsession"
+    ],
+    "codename": "change_datatransmissionsession"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete Phiên truyền dữ liệu",
+    "content_type": [
+      "station",
+      "datatransmissionsession"
+    ],
+    "codename": "delete_datatransmissionsession"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view Phiên truyền dữ liệu",
+    "content_type": [
+      "station",
+      "datatransmissionsession"
+    ],
+    "codename": "view_datatransmissionsession"
+  }
+},
+{
+  "model": "sites.site",
+  "fields": {
+    "domain": "localhost:8000",
+    "name": "Thủy điện Nậm Xây Luông 3"
+  }
+},
+{
+  "model": "station.station",
+  "pk": 17,
+  "fields": {
+    "device_id": "FM6A91F8KG",
+    "province_code": "LCA",
+    "plant_code": "NXL3",
+    "name": "THUONGLUU",
+    "longitude": "104.152952",
+    "latitude": "21.942978",
+    "station_status": "online",
+    "last_seen_at": "2026-05-20T12:07:11.198Z",
+    "mqtt_password": "Om%!pB%UccnVcY1%",
+    "is_active": true,
+    "debug_mode": false,
+    "device_wifi_ssid": "",
+    "device_wifi_password": "",
+    "device_mqtt_host": "mqtt.potecovietnam.com",
+    "device_mqtt_port": 1883,
+    "device_firmware_version": "1.2.4",
+    "firmware_file": "",
+    "firmware_checksum": "0606fa7eceadd0a13902b328044414b58a4f7194a0224456040a7a903c969ae9",
+    "firmware_uploaded_at": "2026-05-01T15:22:14.086Z",
+    "ota_status": "done",
+    "ota_progress": 100,
+    "ota_message": "✓ Cập nhật thành công! FW: 1.2.4",
+    "created_at": "2026-05-10T02:19:11.343Z",
+    "updated_at": "2026-05-10T02:19:11.343Z"
+  }
+},
+{
+  "model": "station.station",
+  "pk": 18,
+  "fields": {
+    "device_id": "C5ZSY4GA0P",
+    "province_code": "LCA",
+    "plant_code": "NXL3",
+    "name": "NHAMAY",
+    "longitude": "104.137150",
+    "latitude": "21.952697",
+    "station_status": "online",
+    "last_seen_at": "2026-05-23T09:19:14.570Z",
+    "mqtt_password": "LKSexb5oLT@$dO31",
+    "is_active": true,
+    "debug_mode": false,
+    "device_wifi_ssid": "",
+    "device_wifi_password": "",
+    "device_mqtt_host": "mqtt.potecovietnam.com",
+    "device_mqtt_port": 1883,
+    "device_firmware_version": "1.2.3",
+    "firmware_file": "",
+    "firmware_checksum": "b0de107739aa4305454bcf6da19fdc43567682fe0b541592ee0f4b3b71cab683",
+    "firmware_uploaded_at": "2026-05-01T01:33:09.998Z",
+    "ota_status": "done",
+    "ota_progress": 100,
+    "ota_message": "✓ Cập nhật thành công! FW: 1.2.3",
+    "created_at": "2026-05-10T02:19:11.360Z",
+    "updated_at": "2026-05-10T02:19:11.360Z"
+  }
+},
+{
+  "model": "station.station",
+  "pk": 19,
+  "fields": {
+    "device_id": "IHMLFWTN3Q",
+    "province_code": "LCA",
+    "plant_code": "NXL3",
+    "name": "DOMUA01",
+    "longitude": null,
+    "latitude": null,
+    "station_status": "online",
+    "last_seen_at": "2026-05-08T08:29:15.959Z",
+    "mqtt_password": "tC8UVE9q3ThCkL12",
+    "is_active": true,
+    "debug_mode": false,
+    "device_wifi_ssid": "",
+    "device_wifi_password": "",
+    "device_mqtt_host": "mqtt.potecovietnam.com",
+    "device_mqtt_port": 1883,
+    "device_firmware_version": "1.1.1",
+    "firmware_file": "",
+    "firmware_checksum": "",
+    "firmware_uploaded_at": null,
+    "ota_status": "",
+    "ota_progress": 0,
+    "ota_message": "",
+    "created_at": "2026-05-10T02:19:11.362Z",
+    "updated_at": "2026-05-10T02:19:11.362Z"
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 113,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 17,
+    "channel_code": "A1",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 114,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 17,
+    "channel_code": "A2",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 115,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 17,
+    "channel_code": "A3",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 116,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 17,
+    "channel_code": "A4",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 117,
+  "fields": {
+    "unit": "m",
+    "calc_mode": "interpolation_2point",
+    "weight": "1.000000",
+    "x1": "2857.000000",
+    "y1": "959.408900",
+    "x2": "2090.000000",
+    "y2": "951.766000",
+    "is_active": true,
+    "station": 17,
+    "channel_code": "A5",
+    "display_name": "Z_Thuongluu"
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 118,
+  "fields": {
+    "unit": "o",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 17,
+    "channel_code": "A6",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 119,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 17,
+    "channel_code": "A7",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 120,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 17,
+    "channel_code": "A8",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 121,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 18,
+    "channel_code": "A1",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 122,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 18,
+    "channel_code": "A2",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 123,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 18,
+    "channel_code": "A3",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 124,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 18,
+    "channel_code": "A4",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 125,
+  "fields": {
+    "unit": "m",
+    "calc_mode": "interpolation_2point",
+    "weight": null,
+    "x1": "5000.000000",
+    "y1": "815.600000",
+    "x2": "0.000000",
+    "y2": "800.000000",
+    "is_active": true,
+    "station": 18,
+    "channel_code": "A5",
+    "display_name": "Z_Haluu"
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 126,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": "3.000000",
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 18,
+    "channel_code": "A6",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 127,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 18,
+    "channel_code": "A7",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 128,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 18,
+    "channel_code": "A8",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 129,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 19,
+    "channel_code": "A1",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 130,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 19,
+    "channel_code": "A2",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 131,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 19,
+    "channel_code": "A3",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 132,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 19,
+    "channel_code": "A4",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 133,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 19,
+    "channel_code": "A5",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 134,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 19,
+    "channel_code": "A6",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 135,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 19,
+    "channel_code": "A7",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.analogchannelconfig",
+  "pk": 136,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 19,
+    "channel_code": "A8",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.encoderchannelconfig",
+  "pk": 29,
+  "fields": {
+    "unit": "m",
+    "calc_mode": "interpolation_2point",
+    "weight": "1.000000",
+    "x1": "20000.000000",
+    "y1": "0.600000",
+    "x2": "0.000000",
+    "y2": "0.138000",
+    "is_active": true,
+    "station": 17,
+    "channel_code": "E1",
+    "display_name": "H_Cuaxa"
+  }
+},
+{
+  "model": "station.encoderchannelconfig",
+  "pk": 30,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 17,
+    "channel_code": "E2",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.encoderchannelconfig",
+  "pk": 31,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 18,
+    "channel_code": "E1",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.encoderchannelconfig",
+  "pk": 32,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 18,
+    "channel_code": "E2",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.encoderchannelconfig",
+  "pk": 33,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 19,
+    "channel_code": "E1",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.encoderchannelconfig",
+  "pk": 34,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 19,
+    "channel_code": "E2",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.digitalinputconfig",
+  "pk": 15,
+  "fields": {
+    "unit": "mm",
+    "calc_mode": "weight",
+    "weight": "0.200000",
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": true,
+    "station": 17,
+    "channel_code": "DI1",
+    "display_name": "Domua02"
+  }
+},
+{
+  "model": "station.digitalinputconfig",
+  "pk": 16,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "station": 18,
+    "channel_code": "DI1",
+    "display_name": ""
+  }
+},
+{
+  "model": "station.digitalinputconfig",
+  "pk": 17,
+  "fields": {
+    "unit": "mm",
+    "calc_mode": "weight",
+    "weight": "0.200000",
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": true,
+    "station": 19,
+    "channel_code": "DI1",
+    "display_name": "Domua01"
+  }
+},
+{
+  "model": "station.rs485bus1sensorconfig",
+  "pk": 11,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": "1.000000",
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "sensor_name": "rs485_1_V1",
+    "slave_id": 1,
+    "register_address": 0,
+    "function_code": "03",
+    "data_type": "int16",
+    "register_order": "BE",
+    "scale": null,
+    "poll_interval_sec": 60,
+    "station": 17,
+    "channel_code": "V1"
+  }
+},
+{
+  "model": "station.rs485bus1sensorconfig",
+  "pk": 12,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "sensor_name": "rs485_1_V1",
+    "slave_id": 1,
+    "register_address": 1,
+    "function_code": "03",
+    "data_type": "int16",
+    "register_order": "LE",
+    "scale": null,
+    "poll_interval_sec": 60,
+    "station": 18,
+    "channel_code": "V1"
+  }
+},
+{
+  "model": "station.modbustcpsensorconfig",
+  "pk": 18,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": null,
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": false,
+    "sensor_name": "tcp_V1",
+    "slave_id": 1,
+    "register_address": 0,
+    "function_code": "03",
+    "data_type": "float32",
+    "register_order": "BE",
+    "scale": null,
+    "poll_interval_sec": 60,
+    "station": 17,
+    "channel_code": "V1",
+    "host": "192.168.0.100",
+    "port": 502,
+    "timeout_ms": 3000
+  }
+},
+{
+  "model": "station.modbustcpsensorconfig",
+  "pk": 19,
+  "fields": {
+    "unit": "m",
+    "calc_mode": "weight",
+    "weight": "0.010000",
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": true,
+    "sensor_name": "P_H1",
+    "slave_id": 2,
+    "register_address": 0,
+    "function_code": "04",
+    "data_type": "int16",
+    "register_order": "LE",
+    "scale": null,
+    "poll_interval_sec": 60,
+    "station": 18,
+    "channel_code": "V1",
+    "host": "192.168.3.254",
+    "port": 5000,
+    "timeout_ms": 3000
+  }
+},
+{
+  "model": "station.modbustcpsensorconfig",
+  "pk": 20,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": "0.010000",
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": true,
+    "sensor_name": "Q_H1",
+    "slave_id": 2,
+    "register_address": 1,
+    "function_code": "04",
+    "data_type": "int16",
+    "register_order": "LE",
+    "scale": null,
+    "poll_interval_sec": 60,
+    "station": 18,
+    "channel_code": "V2",
+    "host": "192.168.3.254",
+    "port": 5000,
+    "timeout_ms": 3000
+  }
+},
+{
+  "model": "station.modbustcpsensorconfig",
+  "pk": 21,
+  "fields": {
+    "unit": "",
+    "calc_mode": "weight",
+    "weight": "0.010000",
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": true,
+    "sensor_name": "P_H2",
+    "slave_id": 2,
+    "register_address": 2,
+    "function_code": "04",
+    "data_type": "int16",
+    "register_order": "LE",
+    "scale": null,
+    "poll_interval_sec": 60,
+    "station": 18,
+    "channel_code": "V3",
+    "host": "192.168.3.254",
+    "port": 5000,
+    "timeout_ms": 3000
+  }
+},
+{
+  "model": "station.modbustcpsensorconfig",
+  "pk": 22,
+  "fields": {
+    "unit": "MW",
+    "calc_mode": "weight",
+    "weight": "0.010000",
+    "x1": null,
+    "y1": null,
+    "x2": null,
+    "y2": null,
+    "is_active": true,
+    "sensor_name": "Q_H2",
+    "slave_id": 2,
+    "register_address": 3,
+    "function_code": "04",
+    "data_type": "int16",
+    "register_order": "LE",
+    "scale": null,
+    "poll_interval_sec": 60,
+    "station": 18,
+    "channel_code": "V4",
+    "host": "192.168.3.254",
+    "port": 5000,
+    "timeout_ms": 3000
+  }
+},
+{
+  "model": "station.stationsensor",
+  "pk": 40,
+  "fields": {
+    "station": 17,
+    "channel_type": "analog",
+    "channel_code": "A5",
+    "sensor_code": "A5",
+    "name": "Z_Thuongluu",
+    "unit": "m",
+    "last_raw_value": "3784.000000",
+    "last_real_value": "968.642100",
+    "last_measured_at": "2026-05-20T12:07:11Z"
+  }
+},
+{
+  "model": "station.stationsensor",
+  "pk": 41,
+  "fields": {
+    "station": 18,
+    "channel_type": "analog",
+    "channel_code": "A5",
+    "sensor_code": "A5",
+    "name": "Z_Haluu",
+    "unit": "m",
+    "last_raw_value": "2106.000000",
+    "last_real_value": "806.571800",
+    "last_measured_at": "2026-05-23T09:19:16Z"
+  }
+},
+{
+  "model": "station.stationsensor",
+  "pk": 42,
+  "fields": {
+    "station": 17,
+    "channel_type": "encoder",
+    "channel_code": "E1",
+    "sensor_code": "E1",
+    "name": "H_Cuaxa",
+    "unit": "m",
+    "last_raw_value": "0.000000",
+    "last_real_value": "0.138000",
+    "last_measured_at": "2026-05-20T12:07:11Z"
+  }
+},
+{
+  "model": "station.stationsensor",
+  "pk": 43,
+  "fields": {
+    "station": 17,
+    "channel_type": "di",
+    "channel_code": "DI1",
+    "sensor_code": "DI1",
+    "name": "Domua02",
+    "unit": "mm",
+    "last_raw_value": "27.000000",
+    "last_real_value": "5.400000",
+    "last_measured_at": "2026-05-20T12:07:11Z"
+  }
+},
+{
+  "model": "station.stationsensor",
+  "pk": 44,
+  "fields": {
+    "station": 19,
+    "channel_type": "di",
+    "channel_code": "DI1",
+    "sensor_code": "DI1",
+    "name": "Domua01",
+    "unit": "mm",
+    "last_raw_value": null,
+    "last_real_value": null,
+    "last_measured_at": null
+  }
+},
+{
+  "model": "station.stationsensor",
+  "pk": 45,
+  "fields": {
+    "station": 18,
+    "channel_type": "tcp",
+    "channel_code": "V1",
+    "sensor_code": "V1",
+    "name": "P_H1",
+    "unit": "m",
+    "last_raw_value": "0.000000",
+    "last_real_value": "0.000000",
+    "last_measured_at": "2026-05-23T09:19:16Z"
+  }
+},
+{
+  "model": "station.stationsensor",
+  "pk": 46,
+  "fields": {
+    "station": 18,
+    "channel_type": "tcp",
+    "channel_code": "V2",
+    "sensor_code": "V2",
+    "name": "Q_H1",
+    "unit": "",
+    "last_raw_value": "0.000000",
+    "last_real_value": "0.000000",
+    "last_measured_at": "2026-05-23T09:19:16Z"
+  }
+},
+{
+  "model": "station.stationsensor",
+  "pk": 47,
+  "fields": {
+    "station": 18,
+    "channel_type": "tcp",
+    "channel_code": "V3",
+    "sensor_code": "V3",
+    "name": "P_H2",
+    "unit": "",
+    "last_raw_value": "0.000000",
+    "last_real_value": "0.000000",
+    "last_measured_at": "2026-05-23T09:19:16Z"
+  }
+},
+{
+  "model": "station.stationsensor",
+  "pk": 48,
+  "fields": {
+    "station": 18,
+    "channel_type": "tcp",
+    "channel_code": "V4",
+    "sensor_code": "V4",
+    "name": "Q_H2",
+    "unit": "MW",
+    "last_raw_value": "0.000000",
+    "last_real_value": "0.000000",
+    "last_measured_at": "2026-05-23T09:19:16Z"
+  }
+},
+{
+  "model": "station.interpolationtable",
+  "pk": 2,
+  "fields": {
+    "table_type": "ZAQ",
+    "version": "ver3_XTT_KH gửi MNC-973.25",
+    "name": "",
+    "description": "",
+    "valid_from": "2026-04-17",
+    "valid_to": "2036-04-17",
+    "source_file": "interpolation_tables/ZAQ_4.csv",
+    "uploaded_at": "2026-04-17T06:57:41.002Z",
+    "is_active": true,
+    "created_at": "2026-04-17T06:57:41.009Z",
+    "updated_at": "2026-04-17T06:57:41.009Z"
+  }
+},
+{
+  "model": "station.interpolationtable",
+  "pk": 3,
+  "fields": {
+    "table_type": "ZAQ",
+    "version": "ver2_XTT_KH gửi MNC-MNDBT",
+    "name": "",
+    "description": "",
+    "valid_from": "2026-04-17",
+    "valid_to": "2036-04-17",
+    "source_file": "interpolation_tables/ZAQ_5.csv",
+    "uploaded_at": "2026-04-17T06:58:06.899Z",
+    "is_active": true,
+    "created_at": "2026-04-17T06:58:06.915Z",
+    "updated_at": "2026-04-17T06:58:06.915Z"
+  }
+},
+{
+  "model": "station.interpolationtable",
+  "pk": 5,
+  "fields": {
+    "table_type": "ZV",
+    "version": "ver1",
+    "name": "",
+    "description": "",
+    "valid_from": "2026-04-17",
+    "valid_to": "2036-04-17",
+    "source_file": "interpolation_tables/ZV_3.csv",
+    "uploaded_at": "2026-04-17T06:58:49.368Z",
+    "is_active": true,
+    "created_at": "2026-04-17T06:58:49.375Z",
+    "updated_at": "2026-04-17T06:58:49.375Z"
+  }
+},
+{
+  "model": "station.interpolationtable",
+  "pk": 6,
+  "fields": {
+    "table_type": "FFZQ",
+    "version": "ver1",
+    "name": "",
+    "description": "",
+    "valid_from": "2026-04-17",
+    "valid_to": "2036-04-17",
+    "source_file": "interpolation_tables/FFZQ_1.csv",
+    "uploaded_at": "2026-04-17T06:59:07.009Z",
+    "is_active": true,
+    "created_at": "2026-04-17T06:59:07.017Z",
+    "updated_at": "2026-04-17T06:59:07.017Z"
+  }
+},
+{
+  "model": "station.interpolationtable",
+  "pk": 7,
+  "fields": {
+    "table_type": "ZAQ",
+    "version": "ver1_XTT",
+    "name": "",
+    "description": "",
+    "valid_from": "2026-04-17",
+    "valid_to": "2036-04-17",
+    "source_file": "interpolation_tables/ZAQ_6.csv",
+    "uploaded_at": "2026-04-17T06:59:46.901Z",
+    "is_active": true,
+    "created_at": "2026-04-17T06:59:46.912Z",
+    "updated_at": "2026-04-17T06:59:46.912Z"
+  }
+},
+{
+  "model": "station.interpolationtable",
+  "pk": 8,
+  "fields": {
+    "table_type": "HPQ",
+    "version": "HQP",
+    "name": "",
+    "description": "",
+    "valid_from": "2026-04-21",
+    "valid_to": "2036-04-21",
+    "source_file": "interpolation_tables/HPQ_ver1_2.csv",
+    "uploaded_at": "2026-04-21T09:58:39.427Z",
+    "is_active": true,
+    "created_at": "2026-04-21T09:58:39.446Z",
+    "updated_at": "2026-04-21T09:58:39.446Z"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 1,
+  "fields": {
+    "table": 6,
+    "x_value": "970.000000",
+    "y_value": null,
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 2,
+  "fields": {
+    "table": 6,
+    "x_value": "970.200000",
+    "y_value": null,
+    "z_value": "10.440000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 3,
+  "fields": {
+    "table": 6,
+    "x_value": "970.400000",
+    "y_value": null,
+    "z_value": "29.520000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 4,
+  "fields": {
+    "table": 6,
+    "x_value": "970.600000",
+    "y_value": null,
+    "z_value": "54.220000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 5,
+  "fields": {
+    "table": 6,
+    "x_value": "970.800000",
+    "y_value": null,
+    "z_value": "83.480000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 6,
+  "fields": {
+    "table": 6,
+    "x_value": "971.000000",
+    "y_value": null,
+    "z_value": "116.670000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 7,
+  "fields": {
+    "table": 6,
+    "x_value": "971.200000",
+    "y_value": null,
+    "z_value": "153.360000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 8,
+  "fields": {
+    "table": 6,
+    "x_value": "971.400000",
+    "y_value": null,
+    "z_value": "193.260000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 9,
+  "fields": {
+    "table": 6,
+    "x_value": "971.600000",
+    "y_value": null,
+    "z_value": "236.120000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 10,
+  "fields": {
+    "table": 6,
+    "x_value": "971.800000",
+    "y_value": null,
+    "z_value": "281.750000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 11,
+  "fields": {
+    "table": 6,
+    "x_value": "972.000000",
+    "y_value": null,
+    "z_value": "329.980000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 12,
+  "fields": {
+    "table": 6,
+    "x_value": "972.200000",
+    "y_value": null,
+    "z_value": "380.700000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 13,
+  "fields": {
+    "table": 6,
+    "x_value": "972.400000",
+    "y_value": null,
+    "z_value": "433.770000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 14,
+  "fields": {
+    "table": 6,
+    "x_value": "972.600000",
+    "y_value": null,
+    "z_value": "489.110000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 15,
+  "fields": {
+    "table": 6,
+    "x_value": "972.800000",
+    "y_value": null,
+    "z_value": "546.230000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 16,
+  "fields": {
+    "table": 6,
+    "x_value": "973.000000",
+    "y_value": null,
+    "z_value": "606.220000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 17,
+  "fields": {
+    "table": 6,
+    "x_value": "973.200000",
+    "y_value": null,
+    "z_value": "667.850000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 18,
+  "fields": {
+    "table": 6,
+    "x_value": "973.400000",
+    "y_value": null,
+    "z_value": "731.430000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 19,
+  "fields": {
+    "table": 6,
+    "x_value": "973.600000",
+    "y_value": null,
+    "z_value": "796.900000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 20,
+  "fields": {
+    "table": 6,
+    "x_value": "973.800000",
+    "y_value": null,
+    "z_value": "864.230000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 21,
+  "fields": {
+    "table": 6,
+    "x_value": "974.000000",
+    "y_value": null,
+    "z_value": "933.430000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 25,
+  "fields": {
+    "table": 2,
+    "x_value": "942.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 26,
+  "fields": {
+    "table": 2,
+    "x_value": "942.000000",
+    "y_value": "0.100000",
+    "z_value": "0.120000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 27,
+  "fields": {
+    "table": 2,
+    "x_value": "942.000000",
+    "y_value": "0.200000",
+    "z_value": "0.320000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 28,
+  "fields": {
+    "table": 2,
+    "x_value": "942.000000",
+    "y_value": "0.300000",
+    "z_value": "0.550000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 29,
+  "fields": {
+    "table": 2,
+    "x_value": "942.000000",
+    "y_value": "0.400000",
+    "z_value": "0.910000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 30,
+  "fields": {
+    "table": 2,
+    "x_value": "942.000000",
+    "y_value": "0.500000",
+    "z_value": "1.250000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 31,
+  "fields": {
+    "table": 2,
+    "x_value": "942.000000",
+    "y_value": "0.600000",
+    "z_value": "1.710000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 32,
+  "fields": {
+    "table": 2,
+    "x_value": "944.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 33,
+  "fields": {
+    "table": 2,
+    "x_value": "944.000000",
+    "y_value": "0.100000",
+    "z_value": "0.160000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 34,
+  "fields": {
+    "table": 2,
+    "x_value": "944.000000",
+    "y_value": "0.200000",
+    "z_value": "0.420000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 35,
+  "fields": {
+    "table": 2,
+    "x_value": "944.000000",
+    "y_value": "0.300000",
+    "z_value": "0.730000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 36,
+  "fields": {
+    "table": 2,
+    "x_value": "944.000000",
+    "y_value": "0.400000",
+    "z_value": "1.220000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 37,
+  "fields": {
+    "table": 2,
+    "x_value": "944.000000",
+    "y_value": "0.500000",
+    "z_value": "1.670000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 38,
+  "fields": {
+    "table": 2,
+    "x_value": "944.000000",
+    "y_value": "0.600000",
+    "z_value": "2.240000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 39,
+  "fields": {
+    "table": 2,
+    "x_value": "946.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 40,
+  "fields": {
+    "table": 2,
+    "x_value": "946.000000",
+    "y_value": "0.100000",
+    "z_value": "0.190000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 41,
+  "fields": {
+    "table": 2,
+    "x_value": "946.000000",
+    "y_value": "0.200000",
+    "z_value": "0.500000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 42,
+  "fields": {
+    "table": 2,
+    "x_value": "946.000000",
+    "y_value": "0.300000",
+    "z_value": "0.840000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 43,
+  "fields": {
+    "table": 2,
+    "x_value": "946.000000",
+    "y_value": "0.400000",
+    "z_value": "1.460000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 44,
+  "fields": {
+    "table": 2,
+    "x_value": "946.000000",
+    "y_value": "0.500000",
+    "z_value": "2.010000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 45,
+  "fields": {
+    "table": 2,
+    "x_value": "946.000000",
+    "y_value": "0.600000",
+    "z_value": "2.690000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 46,
+  "fields": {
+    "table": 2,
+    "x_value": "948.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 47,
+  "fields": {
+    "table": 2,
+    "x_value": "948.000000",
+    "y_value": "0.100000",
+    "z_value": "0.210000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 48,
+  "fields": {
+    "table": 2,
+    "x_value": "948.000000",
+    "y_value": "0.200000",
+    "z_value": "0.570000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 49,
+  "fields": {
+    "table": 2,
+    "x_value": "948.000000",
+    "y_value": "0.300000",
+    "z_value": "0.990000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 50,
+  "fields": {
+    "table": 2,
+    "x_value": "948.000000",
+    "y_value": "0.400000",
+    "z_value": "1.660000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 51,
+  "fields": {
+    "table": 2,
+    "x_value": "948.000000",
+    "y_value": "0.500000",
+    "z_value": "2.290000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 52,
+  "fields": {
+    "table": 2,
+    "x_value": "948.000000",
+    "y_value": "0.600000",
+    "z_value": "3.090000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 53,
+  "fields": {
+    "table": 2,
+    "x_value": "950.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 54,
+  "fields": {
+    "table": 2,
+    "x_value": "950.000000",
+    "y_value": "0.100000",
+    "z_value": "0.240000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 55,
+  "fields": {
+    "table": 2,
+    "x_value": "950.000000",
+    "y_value": "0.200000",
+    "z_value": "0.630000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 56,
+  "fields": {
+    "table": 2,
+    "x_value": "950.000000",
+    "y_value": "0.300000",
+    "z_value": "1.100000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 57,
+  "fields": {
+    "table": 2,
+    "x_value": "950.000000",
+    "y_value": "0.400000",
+    "z_value": "1.840000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 58,
+  "fields": {
+    "table": 2,
+    "x_value": "950.000000",
+    "y_value": "0.500000",
+    "z_value": "2.540000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 59,
+  "fields": {
+    "table": 2,
+    "x_value": "950.000000",
+    "y_value": "0.600000",
+    "z_value": "3.430000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 60,
+  "fields": {
+    "table": 2,
+    "x_value": "952.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 61,
+  "fields": {
+    "table": 2,
+    "x_value": "952.000000",
+    "y_value": "0.100000",
+    "z_value": "0.260000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 62,
+  "fields": {
+    "table": 2,
+    "x_value": "952.000000",
+    "y_value": "0.200000",
+    "z_value": "0.690000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 63,
+  "fields": {
+    "table": 2,
+    "x_value": "952.000000",
+    "y_value": "0.300000",
+    "z_value": "1.200000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 64,
+  "fields": {
+    "table": 2,
+    "x_value": "952.000000",
+    "y_value": "0.400000",
+    "z_value": "2.010000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 65,
+  "fields": {
+    "table": 2,
+    "x_value": "952.000000",
+    "y_value": "0.500000",
+    "z_value": "2.780000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 66,
+  "fields": {
+    "table": 2,
+    "x_value": "952.000000",
+    "y_value": "0.600000",
+    "z_value": "3.740000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 67,
+  "fields": {
+    "table": 2,
+    "x_value": "954.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 68,
+  "fields": {
+    "table": 2,
+    "x_value": "954.000000",
+    "y_value": "0.100000",
+    "z_value": "0.280000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 69,
+  "fields": {
+    "table": 2,
+    "x_value": "954.000000",
+    "y_value": "0.200000",
+    "z_value": "0.740000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 70,
+  "fields": {
+    "table": 2,
+    "x_value": "954.000000",
+    "y_value": "0.300000",
+    "z_value": "1.290000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 71,
+  "fields": {
+    "table": 2,
+    "x_value": "954.000000",
+    "y_value": "0.400000",
+    "z_value": "2.160000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 72,
+  "fields": {
+    "table": 2,
+    "x_value": "954.000000",
+    "y_value": "0.500000",
+    "z_value": "2.990000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 73,
+  "fields": {
+    "table": 2,
+    "x_value": "954.000000",
+    "y_value": "0.600000",
+    "z_value": "4.030000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 74,
+  "fields": {
+    "table": 2,
+    "x_value": "956.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 75,
+  "fields": {
+    "table": 2,
+    "x_value": "956.000000",
+    "y_value": "0.100000",
+    "z_value": "0.300000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 76,
+  "fields": {
+    "table": 2,
+    "x_value": "956.000000",
+    "y_value": "0.200000",
+    "z_value": "0.790000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 77,
+  "fields": {
+    "table": 2,
+    "x_value": "956.000000",
+    "y_value": "0.300000",
+    "z_value": "1.380000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 78,
+  "fields": {
+    "table": 2,
+    "x_value": "956.000000",
+    "y_value": "0.400000",
+    "z_value": "2.310000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 79,
+  "fields": {
+    "table": 2,
+    "x_value": "956.000000",
+    "y_value": "0.500000",
+    "z_value": "3.190000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 80,
+  "fields": {
+    "table": 2,
+    "x_value": "956.000000",
+    "y_value": "0.600000",
+    "z_value": "4.300000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 81,
+  "fields": {
+    "table": 2,
+    "x_value": "958.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 82,
+  "fields": {
+    "table": 2,
+    "x_value": "958.000000",
+    "y_value": "0.100000",
+    "z_value": "0.310000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 83,
+  "fields": {
+    "table": 2,
+    "x_value": "958.000000",
+    "y_value": "0.200000",
+    "z_value": "0.830000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 84,
+  "fields": {
+    "table": 2,
+    "x_value": "958.000000",
+    "y_value": "0.300000",
+    "z_value": "1.460000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 85,
+  "fields": {
+    "table": 2,
+    "x_value": "958.000000",
+    "y_value": "0.400000",
+    "z_value": "2.440000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 86,
+  "fields": {
+    "table": 2,
+    "x_value": "958.000000",
+    "y_value": "0.500000",
+    "z_value": "3.370000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 87,
+  "fields": {
+    "table": 2,
+    "x_value": "958.000000",
+    "y_value": "0.600000",
+    "z_value": "4.550000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 88,
+  "fields": {
+    "table": 2,
+    "x_value": "960.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 89,
+  "fields": {
+    "table": 2,
+    "x_value": "960.000000",
+    "y_value": "0.100000",
+    "z_value": "0.330000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 90,
+  "fields": {
+    "table": 2,
+    "x_value": "960.000000",
+    "y_value": "0.200000",
+    "z_value": "0.880000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 91,
+  "fields": {
+    "table": 2,
+    "x_value": "960.000000",
+    "y_value": "0.300000",
+    "z_value": "1.540000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 92,
+  "fields": {
+    "table": 2,
+    "x_value": "960.000000",
+    "y_value": "0.400000",
+    "z_value": "2.570000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 93,
+  "fields": {
+    "table": 2,
+    "x_value": "960.000000",
+    "y_value": "0.500000",
+    "z_value": "3.550000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 94,
+  "fields": {
+    "table": 2,
+    "x_value": "960.000000",
+    "y_value": "0.600000",
+    "z_value": "4.790000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 95,
+  "fields": {
+    "table": 2,
+    "x_value": "962.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 96,
+  "fields": {
+    "table": 2,
+    "x_value": "962.000000",
+    "y_value": "0.100000",
+    "z_value": "0.340000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 97,
+  "fields": {
+    "table": 2,
+    "x_value": "962.000000",
+    "y_value": "0.200000",
+    "z_value": "0.920000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 98,
+  "fields": {
+    "table": 2,
+    "x_value": "962.000000",
+    "y_value": "0.300000",
+    "z_value": "1.610000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 99,
+  "fields": {
+    "table": 2,
+    "x_value": "962.000000",
+    "y_value": "0.400000",
+    "z_value": "2.690000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 100,
+  "fields": {
+    "table": 2,
+    "x_value": "962.000000",
+    "y_value": "0.500000",
+    "z_value": "3.720000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 101,
+  "fields": {
+    "table": 2,
+    "x_value": "962.000000",
+    "y_value": "0.600000",
+    "z_value": "5.030000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 102,
+  "fields": {
+    "table": 2,
+    "x_value": "964.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 103,
+  "fields": {
+    "table": 2,
+    "x_value": "964.000000",
+    "y_value": "0.100000",
+    "z_value": "0.360000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 104,
+  "fields": {
+    "table": 2,
+    "x_value": "964.000000",
+    "y_value": "0.200000",
+    "z_value": "0.960000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 105,
+  "fields": {
+    "table": 2,
+    "x_value": "964.000000",
+    "y_value": "0.300000",
+    "z_value": "1.680000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 106,
+  "fields": {
+    "table": 2,
+    "x_value": "964.000000",
+    "y_value": "0.400000",
+    "z_value": "2.810000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 107,
+  "fields": {
+    "table": 2,
+    "x_value": "964.000000",
+    "y_value": "0.500000",
+    "z_value": "3.880000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 108,
+  "fields": {
+    "table": 2,
+    "x_value": "964.000000",
+    "y_value": "0.600000",
+    "z_value": "5.240000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 109,
+  "fields": {
+    "table": 2,
+    "x_value": "966.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 110,
+  "fields": {
+    "table": 2,
+    "x_value": "966.000000",
+    "y_value": "0.100000",
+    "z_value": "0.370000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 111,
+  "fields": {
+    "table": 2,
+    "x_value": "966.000000",
+    "y_value": "0.200000",
+    "z_value": "0.990000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 112,
+  "fields": {
+    "table": 2,
+    "x_value": "966.000000",
+    "y_value": "0.300000",
+    "z_value": "1.740000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 113,
+  "fields": {
+    "table": 2,
+    "x_value": "966.000000",
+    "y_value": "0.400000",
+    "z_value": "2.920000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 114,
+  "fields": {
+    "table": 2,
+    "x_value": "966.000000",
+    "y_value": "0.500000",
+    "z_value": "4.040000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 115,
+  "fields": {
+    "table": 2,
+    "x_value": "966.000000",
+    "y_value": "0.600000",
+    "z_value": "5.450000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 116,
+  "fields": {
+    "table": 2,
+    "x_value": "968.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 117,
+  "fields": {
+    "table": 2,
+    "x_value": "968.000000",
+    "y_value": "0.100000",
+    "z_value": "0.390000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 118,
+  "fields": {
+    "table": 2,
+    "x_value": "968.000000",
+    "y_value": "0.200000",
+    "z_value": "1.030000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 119,
+  "fields": {
+    "table": 2,
+    "x_value": "968.000000",
+    "y_value": "0.300000",
+    "z_value": "1.810000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 120,
+  "fields": {
+    "table": 2,
+    "x_value": "968.000000",
+    "y_value": "0.400000",
+    "z_value": "3.030000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 121,
+  "fields": {
+    "table": 2,
+    "x_value": "968.000000",
+    "y_value": "0.500000",
+    "z_value": "4.190000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 122,
+  "fields": {
+    "table": 2,
+    "x_value": "968.000000",
+    "y_value": "0.600000",
+    "z_value": "5.650000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 123,
+  "fields": {
+    "table": 2,
+    "x_value": "970.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 124,
+  "fields": {
+    "table": 2,
+    "x_value": "970.000000",
+    "y_value": "0.100000",
+    "z_value": "0.400000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 125,
+  "fields": {
+    "table": 2,
+    "x_value": "970.000000",
+    "y_value": "0.200000",
+    "z_value": "1.070000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 126,
+  "fields": {
+    "table": 2,
+    "x_value": "970.000000",
+    "y_value": "0.300000",
+    "z_value": "1.870000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 127,
+  "fields": {
+    "table": 2,
+    "x_value": "970.000000",
+    "y_value": "0.400000",
+    "z_value": "3.130000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 128,
+  "fields": {
+    "table": 2,
+    "x_value": "970.000000",
+    "y_value": "0.500000",
+    "z_value": "4.330000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 129,
+  "fields": {
+    "table": 2,
+    "x_value": "970.000000",
+    "y_value": "0.600000",
+    "z_value": "5.840000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 130,
+  "fields": {
+    "table": 2,
+    "x_value": "972.750000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 131,
+  "fields": {
+    "table": 2,
+    "x_value": "972.750000",
+    "y_value": "0.100000",
+    "z_value": "0.420000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 132,
+  "fields": {
+    "table": 2,
+    "x_value": "972.750000",
+    "y_value": "0.200000",
+    "z_value": "1.120000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 133,
+  "fields": {
+    "table": 2,
+    "x_value": "972.750000",
+    "y_value": "0.300000",
+    "z_value": "1.950000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 134,
+  "fields": {
+    "table": 2,
+    "x_value": "972.750000",
+    "y_value": "0.400000",
+    "z_value": "3.270000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 135,
+  "fields": {
+    "table": 2,
+    "x_value": "972.750000",
+    "y_value": "0.500000",
+    "z_value": "4.520000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 136,
+  "fields": {
+    "table": 2,
+    "x_value": "972.750000",
+    "y_value": "0.600000",
+    "z_value": "6.100000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 137,
+  "fields": {
+    "table": 2,
+    "x_value": "973.250000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 138,
+  "fields": {
+    "table": 2,
+    "x_value": "973.250000",
+    "y_value": "0.100000",
+    "z_value": "0.420000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 139,
+  "fields": {
+    "table": 2,
+    "x_value": "973.250000",
+    "y_value": "0.200000",
+    "z_value": "1.120000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 140,
+  "fields": {
+    "table": 2,
+    "x_value": "973.250000",
+    "y_value": "0.300000",
+    "z_value": "1.970000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 141,
+  "fields": {
+    "table": 2,
+    "x_value": "973.250000",
+    "y_value": "0.400000",
+    "z_value": "3.290000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 142,
+  "fields": {
+    "table": 2,
+    "x_value": "973.250000",
+    "y_value": "0.500000",
+    "z_value": "4.550000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 143,
+  "fields": {
+    "table": 2,
+    "x_value": "973.250000",
+    "y_value": "0.600000",
+    "z_value": "6.140000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 144,
+  "fields": {
+    "table": 3,
+    "x_value": "942.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 145,
+  "fields": {
+    "table": 3,
+    "x_value": "942.000000",
+    "y_value": "0.100000",
+    "z_value": "0.120000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 146,
+  "fields": {
+    "table": 3,
+    "x_value": "942.000000",
+    "y_value": "0.200000",
+    "z_value": "0.320000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 147,
+  "fields": {
+    "table": 3,
+    "x_value": "942.000000",
+    "y_value": "0.300000",
+    "z_value": "0.550000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 148,
+  "fields": {
+    "table": 3,
+    "x_value": "942.000000",
+    "y_value": "0.400000",
+    "z_value": "0.910000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 149,
+  "fields": {
+    "table": 3,
+    "x_value": "942.000000",
+    "y_value": "0.500000",
+    "z_value": "1.250000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 150,
+  "fields": {
+    "table": 3,
+    "x_value": "942.000000",
+    "y_value": "0.600000",
+    "z_value": "1.710000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 151,
+  "fields": {
+    "table": 3,
+    "x_value": "944.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 152,
+  "fields": {
+    "table": 3,
+    "x_value": "944.000000",
+    "y_value": "0.100000",
+    "z_value": "0.160000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 153,
+  "fields": {
+    "table": 3,
+    "x_value": "944.000000",
+    "y_value": "0.200000",
+    "z_value": "0.420000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 154,
+  "fields": {
+    "table": 3,
+    "x_value": "944.000000",
+    "y_value": "0.300000",
+    "z_value": "0.730000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 155,
+  "fields": {
+    "table": 3,
+    "x_value": "944.000000",
+    "y_value": "0.400000",
+    "z_value": "1.220000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 156,
+  "fields": {
+    "table": 3,
+    "x_value": "944.000000",
+    "y_value": "0.500000",
+    "z_value": "1.670000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 157,
+  "fields": {
+    "table": 3,
+    "x_value": "944.000000",
+    "y_value": "0.600000",
+    "z_value": "2.240000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 158,
+  "fields": {
+    "table": 3,
+    "x_value": "946.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 159,
+  "fields": {
+    "table": 3,
+    "x_value": "946.000000",
+    "y_value": "0.100000",
+    "z_value": "0.190000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 160,
+  "fields": {
+    "table": 3,
+    "x_value": "946.000000",
+    "y_value": "0.200000",
+    "z_value": "0.500000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 161,
+  "fields": {
+    "table": 3,
+    "x_value": "946.000000",
+    "y_value": "0.300000",
+    "z_value": "0.840000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 162,
+  "fields": {
+    "table": 3,
+    "x_value": "946.000000",
+    "y_value": "0.400000",
+    "z_value": "1.460000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 163,
+  "fields": {
+    "table": 3,
+    "x_value": "946.000000",
+    "y_value": "0.500000",
+    "z_value": "2.010000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 164,
+  "fields": {
+    "table": 3,
+    "x_value": "946.000000",
+    "y_value": "0.600000",
+    "z_value": "2.690000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 165,
+  "fields": {
+    "table": 3,
+    "x_value": "948.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 166,
+  "fields": {
+    "table": 3,
+    "x_value": "948.000000",
+    "y_value": "0.100000",
+    "z_value": "0.210000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 167,
+  "fields": {
+    "table": 3,
+    "x_value": "948.000000",
+    "y_value": "0.200000",
+    "z_value": "0.570000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 168,
+  "fields": {
+    "table": 3,
+    "x_value": "948.000000",
+    "y_value": "0.300000",
+    "z_value": "0.990000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 169,
+  "fields": {
+    "table": 3,
+    "x_value": "948.000000",
+    "y_value": "0.400000",
+    "z_value": "1.660000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 170,
+  "fields": {
+    "table": 3,
+    "x_value": "948.000000",
+    "y_value": "0.500000",
+    "z_value": "2.290000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 171,
+  "fields": {
+    "table": 3,
+    "x_value": "948.000000",
+    "y_value": "0.600000",
+    "z_value": "3.090000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 172,
+  "fields": {
+    "table": 3,
+    "x_value": "950.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 173,
+  "fields": {
+    "table": 3,
+    "x_value": "950.000000",
+    "y_value": "0.100000",
+    "z_value": "0.240000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 174,
+  "fields": {
+    "table": 3,
+    "x_value": "950.000000",
+    "y_value": "0.200000",
+    "z_value": "0.630000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 175,
+  "fields": {
+    "table": 3,
+    "x_value": "950.000000",
+    "y_value": "0.300000",
+    "z_value": "1.100000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 176,
+  "fields": {
+    "table": 3,
+    "x_value": "950.000000",
+    "y_value": "0.400000",
+    "z_value": "1.840000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 177,
+  "fields": {
+    "table": 3,
+    "x_value": "950.000000",
+    "y_value": "0.500000",
+    "z_value": "2.540000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 178,
+  "fields": {
+    "table": 3,
+    "x_value": "950.000000",
+    "y_value": "0.600000",
+    "z_value": "3.430000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 179,
+  "fields": {
+    "table": 3,
+    "x_value": "952.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 180,
+  "fields": {
+    "table": 3,
+    "x_value": "952.000000",
+    "y_value": "0.100000",
+    "z_value": "0.260000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 181,
+  "fields": {
+    "table": 3,
+    "x_value": "952.000000",
+    "y_value": "0.200000",
+    "z_value": "0.690000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 182,
+  "fields": {
+    "table": 3,
+    "x_value": "952.000000",
+    "y_value": "0.300000",
+    "z_value": "1.200000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 183,
+  "fields": {
+    "table": 3,
+    "x_value": "952.000000",
+    "y_value": "0.400000",
+    "z_value": "2.010000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 184,
+  "fields": {
+    "table": 3,
+    "x_value": "952.000000",
+    "y_value": "0.500000",
+    "z_value": "2.780000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 185,
+  "fields": {
+    "table": 3,
+    "x_value": "952.000000",
+    "y_value": "0.600000",
+    "z_value": "3.740000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 186,
+  "fields": {
+    "table": 3,
+    "x_value": "954.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 187,
+  "fields": {
+    "table": 3,
+    "x_value": "954.000000",
+    "y_value": "0.100000",
+    "z_value": "0.280000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 188,
+  "fields": {
+    "table": 3,
+    "x_value": "954.000000",
+    "y_value": "0.200000",
+    "z_value": "0.740000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 189,
+  "fields": {
+    "table": 3,
+    "x_value": "954.000000",
+    "y_value": "0.300000",
+    "z_value": "1.290000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 190,
+  "fields": {
+    "table": 3,
+    "x_value": "954.000000",
+    "y_value": "0.400000",
+    "z_value": "2.160000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 191,
+  "fields": {
+    "table": 3,
+    "x_value": "954.000000",
+    "y_value": "0.500000",
+    "z_value": "2.990000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 192,
+  "fields": {
+    "table": 3,
+    "x_value": "954.000000",
+    "y_value": "0.600000",
+    "z_value": "4.030000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 193,
+  "fields": {
+    "table": 3,
+    "x_value": "956.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 194,
+  "fields": {
+    "table": 3,
+    "x_value": "956.000000",
+    "y_value": "0.100000",
+    "z_value": "0.300000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 195,
+  "fields": {
+    "table": 3,
+    "x_value": "956.000000",
+    "y_value": "0.200000",
+    "z_value": "0.790000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 196,
+  "fields": {
+    "table": 3,
+    "x_value": "956.000000",
+    "y_value": "0.300000",
+    "z_value": "1.380000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 197,
+  "fields": {
+    "table": 3,
+    "x_value": "956.000000",
+    "y_value": "0.400000",
+    "z_value": "2.310000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 198,
+  "fields": {
+    "table": 3,
+    "x_value": "956.000000",
+    "y_value": "0.500000",
+    "z_value": "3.190000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 199,
+  "fields": {
+    "table": 3,
+    "x_value": "956.000000",
+    "y_value": "0.600000",
+    "z_value": "4.300000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 200,
+  "fields": {
+    "table": 3,
+    "x_value": "958.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 201,
+  "fields": {
+    "table": 3,
+    "x_value": "958.000000",
+    "y_value": "0.100000",
+    "z_value": "0.310000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 202,
+  "fields": {
+    "table": 3,
+    "x_value": "958.000000",
+    "y_value": "0.200000",
+    "z_value": "0.830000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 203,
+  "fields": {
+    "table": 3,
+    "x_value": "958.000000",
+    "y_value": "0.300000",
+    "z_value": "1.460000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 204,
+  "fields": {
+    "table": 3,
+    "x_value": "958.000000",
+    "y_value": "0.400000",
+    "z_value": "2.440000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 205,
+  "fields": {
+    "table": 3,
+    "x_value": "958.000000",
+    "y_value": "0.500000",
+    "z_value": "3.370000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 206,
+  "fields": {
+    "table": 3,
+    "x_value": "958.000000",
+    "y_value": "0.600000",
+    "z_value": "4.550000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 207,
+  "fields": {
+    "table": 3,
+    "x_value": "960.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 208,
+  "fields": {
+    "table": 3,
+    "x_value": "960.000000",
+    "y_value": "0.100000",
+    "z_value": "0.330000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 209,
+  "fields": {
+    "table": 3,
+    "x_value": "960.000000",
+    "y_value": "0.200000",
+    "z_value": "0.880000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 210,
+  "fields": {
+    "table": 3,
+    "x_value": "960.000000",
+    "y_value": "0.300000",
+    "z_value": "1.540000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 211,
+  "fields": {
+    "table": 3,
+    "x_value": "960.000000",
+    "y_value": "0.400000",
+    "z_value": "2.570000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 212,
+  "fields": {
+    "table": 3,
+    "x_value": "960.000000",
+    "y_value": "0.500000",
+    "z_value": "3.550000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 213,
+  "fields": {
+    "table": 3,
+    "x_value": "960.000000",
+    "y_value": "0.600000",
+    "z_value": "4.790000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 214,
+  "fields": {
+    "table": 3,
+    "x_value": "962.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 215,
+  "fields": {
+    "table": 3,
+    "x_value": "962.000000",
+    "y_value": "0.100000",
+    "z_value": "0.340000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 216,
+  "fields": {
+    "table": 3,
+    "x_value": "962.000000",
+    "y_value": "0.200000",
+    "z_value": "0.920000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 217,
+  "fields": {
+    "table": 3,
+    "x_value": "962.000000",
+    "y_value": "0.300000",
+    "z_value": "1.610000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 218,
+  "fields": {
+    "table": 3,
+    "x_value": "962.000000",
+    "y_value": "0.400000",
+    "z_value": "2.690000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 219,
+  "fields": {
+    "table": 3,
+    "x_value": "962.000000",
+    "y_value": "0.500000",
+    "z_value": "3.720000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 220,
+  "fields": {
+    "table": 3,
+    "x_value": "962.000000",
+    "y_value": "0.600000",
+    "z_value": "5.030000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 221,
+  "fields": {
+    "table": 3,
+    "x_value": "964.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 222,
+  "fields": {
+    "table": 3,
+    "x_value": "964.000000",
+    "y_value": "0.100000",
+    "z_value": "0.360000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 223,
+  "fields": {
+    "table": 3,
+    "x_value": "964.000000",
+    "y_value": "0.200000",
+    "z_value": "0.960000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 224,
+  "fields": {
+    "table": 3,
+    "x_value": "964.000000",
+    "y_value": "0.300000",
+    "z_value": "1.680000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 225,
+  "fields": {
+    "table": 3,
+    "x_value": "964.000000",
+    "y_value": "0.400000",
+    "z_value": "2.810000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 226,
+  "fields": {
+    "table": 3,
+    "x_value": "964.000000",
+    "y_value": "0.500000",
+    "z_value": "3.880000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 227,
+  "fields": {
+    "table": 3,
+    "x_value": "964.000000",
+    "y_value": "0.600000",
+    "z_value": "5.240000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 228,
+  "fields": {
+    "table": 3,
+    "x_value": "966.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 229,
+  "fields": {
+    "table": 3,
+    "x_value": "966.000000",
+    "y_value": "0.100000",
+    "z_value": "0.370000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 230,
+  "fields": {
+    "table": 3,
+    "x_value": "966.000000",
+    "y_value": "0.200000",
+    "z_value": "0.990000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 231,
+  "fields": {
+    "table": 3,
+    "x_value": "966.000000",
+    "y_value": "0.300000",
+    "z_value": "1.740000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 232,
+  "fields": {
+    "table": 3,
+    "x_value": "966.000000",
+    "y_value": "0.400000",
+    "z_value": "2.920000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 233,
+  "fields": {
+    "table": 3,
+    "x_value": "966.000000",
+    "y_value": "0.500000",
+    "z_value": "4.040000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 234,
+  "fields": {
+    "table": 3,
+    "x_value": "966.000000",
+    "y_value": "0.600000",
+    "z_value": "5.450000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 235,
+  "fields": {
+    "table": 3,
+    "x_value": "968.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 236,
+  "fields": {
+    "table": 3,
+    "x_value": "968.000000",
+    "y_value": "0.100000",
+    "z_value": "0.390000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 237,
+  "fields": {
+    "table": 3,
+    "x_value": "968.000000",
+    "y_value": "0.200000",
+    "z_value": "1.030000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 238,
+  "fields": {
+    "table": 3,
+    "x_value": "968.000000",
+    "y_value": "0.300000",
+    "z_value": "1.810000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 239,
+  "fields": {
+    "table": 3,
+    "x_value": "968.000000",
+    "y_value": "0.400000",
+    "z_value": "3.030000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 240,
+  "fields": {
+    "table": 3,
+    "x_value": "968.000000",
+    "y_value": "0.500000",
+    "z_value": "4.190000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 241,
+  "fields": {
+    "table": 3,
+    "x_value": "968.000000",
+    "y_value": "0.600000",
+    "z_value": "5.650000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 242,
+  "fields": {
+    "table": 3,
+    "x_value": "970.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 243,
+  "fields": {
+    "table": 3,
+    "x_value": "970.000000",
+    "y_value": "0.100000",
+    "z_value": "0.400000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 244,
+  "fields": {
+    "table": 3,
+    "x_value": "970.000000",
+    "y_value": "0.200000",
+    "z_value": "1.070000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 245,
+  "fields": {
+    "table": 3,
+    "x_value": "970.000000",
+    "y_value": "0.300000",
+    "z_value": "1.870000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 246,
+  "fields": {
+    "table": 3,
+    "x_value": "970.000000",
+    "y_value": "0.400000",
+    "z_value": "3.130000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 247,
+  "fields": {
+    "table": 3,
+    "x_value": "970.000000",
+    "y_value": "0.500000",
+    "z_value": "4.330000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 248,
+  "fields": {
+    "table": 3,
+    "x_value": "970.000000",
+    "y_value": "0.600000",
+    "z_value": "5.840000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 249,
+  "fields": {
+    "table": 7,
+    "x_value": "941.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 250,
+  "fields": {
+    "table": 7,
+    "x_value": "941.000000",
+    "y_value": "0.100000",
+    "z_value": "0.087000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 251,
+  "fields": {
+    "table": 7,
+    "x_value": "941.000000",
+    "y_value": "0.200000",
+    "z_value": "0.171000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 252,
+  "fields": {
+    "table": 7,
+    "x_value": "941.000000",
+    "y_value": "0.300000",
+    "z_value": "0.292000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 253,
+  "fields": {
+    "table": 7,
+    "x_value": "941.000000",
+    "y_value": "0.400000",
+    "z_value": "0.342000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 254,
+  "fields": {
+    "table": 7,
+    "x_value": "942.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 255,
+  "fields": {
+    "table": 7,
+    "x_value": "942.000000",
+    "y_value": "0.100000",
+    "z_value": "0.118000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 256,
+  "fields": {
+    "table": 7,
+    "x_value": "942.000000",
+    "y_value": "0.200000",
+    "z_value": "0.229000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 257,
+  "fields": {
+    "table": 7,
+    "x_value": "942.000000",
+    "y_value": "0.300000",
+    "z_value": "0.386000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 258,
+  "fields": {
+    "table": 7,
+    "x_value": "942.000000",
+    "y_value": "0.400000",
+    "z_value": "0.443000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 259,
+  "fields": {
+    "table": 7,
+    "x_value": "943.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 260,
+  "fields": {
+    "table": 7,
+    "x_value": "943.000000",
+    "y_value": "0.100000",
+    "z_value": "0.145000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 261,
+  "fields": {
+    "table": 7,
+    "x_value": "943.000000",
+    "y_value": "0.200000",
+    "z_value": "0.283000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 262,
+  "fields": {
+    "table": 7,
+    "x_value": "943.000000",
+    "y_value": "0.300000",
+    "z_value": "0.479000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 263,
+  "fields": {
+    "table": 7,
+    "x_value": "943.000000",
+    "y_value": "0.400000",
+    "z_value": "0.554000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 264,
+  "fields": {
+    "table": 7,
+    "x_value": "944.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 265,
+  "fields": {
+    "table": 7,
+    "x_value": "944.000000",
+    "y_value": "0.100000",
+    "z_value": "0.168000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 266,
+  "fields": {
+    "table": 7,
+    "x_value": "944.000000",
+    "y_value": "0.200000",
+    "z_value": "0.328000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 267,
+  "fields": {
+    "table": 7,
+    "x_value": "944.000000",
+    "y_value": "0.300000",
+    "z_value": "0.557000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 268,
+  "fields": {
+    "table": 7,
+    "x_value": "944.000000",
+    "y_value": "0.400000",
+    "z_value": "0.645000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 269,
+  "fields": {
+    "table": 7,
+    "x_value": "945.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 270,
+  "fields": {
+    "table": 7,
+    "x_value": "945.000000",
+    "y_value": "0.100000",
+    "z_value": "0.188000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 271,
+  "fields": {
+    "table": 7,
+    "x_value": "945.000000",
+    "y_value": "0.200000",
+    "z_value": "0.368000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 272,
+  "fields": {
+    "table": 7,
+    "x_value": "945.000000",
+    "y_value": "0.300000",
+    "z_value": "0.626000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 273,
+  "fields": {
+    "table": 7,
+    "x_value": "945.000000",
+    "y_value": "0.400000",
+    "z_value": "0.726000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 274,
+  "fields": {
+    "table": 7,
+    "x_value": "946.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 275,
+  "fields": {
+    "table": 7,
+    "x_value": "946.000000",
+    "y_value": "0.100000",
+    "z_value": "0.206000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 276,
+  "fields": {
+    "table": 7,
+    "x_value": "946.000000",
+    "y_value": "0.200000",
+    "z_value": "0.404000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 277,
+  "fields": {
+    "table": 7,
+    "x_value": "946.000000",
+    "y_value": "0.300000",
+    "z_value": "0.687000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 278,
+  "fields": {
+    "table": 7,
+    "x_value": "946.000000",
+    "y_value": "0.400000",
+    "z_value": "0.799000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 279,
+  "fields": {
+    "table": 7,
+    "x_value": "947.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 280,
+  "fields": {
+    "table": 7,
+    "x_value": "947.000000",
+    "y_value": "0.100000",
+    "z_value": "0.223000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 281,
+  "fields": {
+    "table": 7,
+    "x_value": "947.000000",
+    "y_value": "0.200000",
+    "z_value": "0.437000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 282,
+  "fields": {
+    "table": 7,
+    "x_value": "947.000000",
+    "y_value": "0.300000",
+    "z_value": "0.744000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 283,
+  "fields": {
+    "table": 7,
+    "x_value": "947.000000",
+    "y_value": "0.400000",
+    "z_value": "0.866000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 284,
+  "fields": {
+    "table": 7,
+    "x_value": "948.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 285,
+  "fields": {
+    "table": 7,
+    "x_value": "948.000000",
+    "y_value": "0.100000",
+    "z_value": "0.238000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 286,
+  "fields": {
+    "table": 7,
+    "x_value": "948.000000",
+    "y_value": "0.200000",
+    "z_value": "0.467000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 287,
+  "fields": {
+    "table": 7,
+    "x_value": "948.000000",
+    "y_value": "0.300000",
+    "z_value": "0.797000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 288,
+  "fields": {
+    "table": 7,
+    "x_value": "948.000000",
+    "y_value": "0.400000",
+    "z_value": "0.928000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 289,
+  "fields": {
+    "table": 7,
+    "x_value": "949.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 290,
+  "fields": {
+    "table": 7,
+    "x_value": "949.000000",
+    "y_value": "0.100000",
+    "z_value": "0.253000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 291,
+  "fields": {
+    "table": 7,
+    "x_value": "949.000000",
+    "y_value": "0.200000",
+    "z_value": "0.496000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 292,
+  "fields": {
+    "table": 7,
+    "x_value": "949.000000",
+    "y_value": "0.300000",
+    "z_value": "0.846000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 293,
+  "fields": {
+    "table": 7,
+    "x_value": "949.000000",
+    "y_value": "0.400000",
+    "z_value": "0.986000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 294,
+  "fields": {
+    "table": 7,
+    "x_value": "950.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 295,
+  "fields": {
+    "table": 7,
+    "x_value": "950.000000",
+    "y_value": "0.100000",
+    "z_value": "0.266000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 296,
+  "fields": {
+    "table": 7,
+    "x_value": "950.000000",
+    "y_value": "0.200000",
+    "z_value": "0.523000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 297,
+  "fields": {
+    "table": 7,
+    "x_value": "950.000000",
+    "y_value": "0.300000",
+    "z_value": "0.893000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 298,
+  "fields": {
+    "table": 7,
+    "x_value": "950.000000",
+    "y_value": "0.400000",
+    "z_value": "1.040000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 299,
+  "fields": {
+    "table": 7,
+    "x_value": "951.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 300,
+  "fields": {
+    "table": 7,
+    "x_value": "951.000000",
+    "y_value": "0.100000",
+    "z_value": "0.280000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 301,
+  "fields": {
+    "table": 7,
+    "x_value": "951.000000",
+    "y_value": "0.200000",
+    "z_value": "0.549000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 302,
+  "fields": {
+    "table": 7,
+    "x_value": "951.000000",
+    "y_value": "0.300000",
+    "z_value": "0.938000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 303,
+  "fields": {
+    "table": 7,
+    "x_value": "951.000000",
+    "y_value": "0.400000",
+    "z_value": "1.092000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 304,
+  "fields": {
+    "table": 7,
+    "x_value": "952.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 305,
+  "fields": {
+    "table": 7,
+    "x_value": "952.000000",
+    "y_value": "0.100000",
+    "z_value": "0.292000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 306,
+  "fields": {
+    "table": 7,
+    "x_value": "952.000000",
+    "y_value": "0.200000",
+    "z_value": "0.574000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 307,
+  "fields": {
+    "table": 7,
+    "x_value": "952.000000",
+    "y_value": "0.300000",
+    "z_value": "0.980000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 308,
+  "fields": {
+    "table": 7,
+    "x_value": "952.000000",
+    "y_value": "0.400000",
+    "z_value": "1.142000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 309,
+  "fields": {
+    "table": 7,
+    "x_value": "953.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 310,
+  "fields": {
+    "table": 7,
+    "x_value": "953.000000",
+    "y_value": "0.100000",
+    "z_value": "0.304000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 311,
+  "fields": {
+    "table": 7,
+    "x_value": "953.000000",
+    "y_value": "0.200000",
+    "z_value": "0.598000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 312,
+  "fields": {
+    "table": 7,
+    "x_value": "953.000000",
+    "y_value": "0.300000",
+    "z_value": "1.021000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 313,
+  "fields": {
+    "table": 7,
+    "x_value": "953.000000",
+    "y_value": "0.400000",
+    "z_value": "1.190000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 314,
+  "fields": {
+    "table": 7,
+    "x_value": "954.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 315,
+  "fields": {
+    "table": 7,
+    "x_value": "954.000000",
+    "y_value": "0.100000",
+    "z_value": "0.316000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 316,
+  "fields": {
+    "table": 7,
+    "x_value": "954.000000",
+    "y_value": "0.200000",
+    "z_value": "0.620000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 317,
+  "fields": {
+    "table": 7,
+    "x_value": "954.000000",
+    "y_value": "0.300000",
+    "z_value": "1.060000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 318,
+  "fields": {
+    "table": 7,
+    "x_value": "954.000000",
+    "y_value": "0.400000",
+    "z_value": "1.235000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 319,
+  "fields": {
+    "table": 7,
+    "x_value": "955.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 320,
+  "fields": {
+    "table": 7,
+    "x_value": "955.000000",
+    "y_value": "0.100000",
+    "z_value": "0.327000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 321,
+  "fields": {
+    "table": 7,
+    "x_value": "955.000000",
+    "y_value": "0.200000",
+    "z_value": "0.642000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 322,
+  "fields": {
+    "table": 7,
+    "x_value": "955.000000",
+    "y_value": "0.300000",
+    "z_value": "1.097000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 323,
+  "fields": {
+    "table": 7,
+    "x_value": "955.000000",
+    "y_value": "0.400000",
+    "z_value": "1.280000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 324,
+  "fields": {
+    "table": 7,
+    "x_value": "956.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 325,
+  "fields": {
+    "table": 7,
+    "x_value": "956.000000",
+    "y_value": "0.100000",
+    "z_value": "0.337000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 326,
+  "fields": {
+    "table": 7,
+    "x_value": "956.000000",
+    "y_value": "0.200000",
+    "z_value": "0.664000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 327,
+  "fields": {
+    "table": 7,
+    "x_value": "956.000000",
+    "y_value": "0.300000",
+    "z_value": "1.134000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 328,
+  "fields": {
+    "table": 7,
+    "x_value": "956.000000",
+    "y_value": "0.400000",
+    "z_value": "1.322000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 329,
+  "fields": {
+    "table": 7,
+    "x_value": "957.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 330,
+  "fields": {
+    "table": 7,
+    "x_value": "957.000000",
+    "y_value": "0.100000",
+    "z_value": "0.348000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 331,
+  "fields": {
+    "table": 7,
+    "x_value": "957.000000",
+    "y_value": "0.200000",
+    "z_value": "0.684000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 332,
+  "fields": {
+    "table": 7,
+    "x_value": "957.000000",
+    "y_value": "0.300000",
+    "z_value": "1.169000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 333,
+  "fields": {
+    "table": 7,
+    "x_value": "957.000000",
+    "y_value": "0.400000",
+    "z_value": "1.364000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 334,
+  "fields": {
+    "table": 7,
+    "x_value": "958.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 335,
+  "fields": {
+    "table": 7,
+    "x_value": "958.000000",
+    "y_value": "0.100000",
+    "z_value": "0.358000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 336,
+  "fields": {
+    "table": 7,
+    "x_value": "958.000000",
+    "y_value": "0.200000",
+    "z_value": "0.704000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 337,
+  "fields": {
+    "table": 7,
+    "x_value": "958.000000",
+    "y_value": "0.300000",
+    "z_value": "1.203000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 338,
+  "fields": {
+    "table": 7,
+    "x_value": "958.000000",
+    "y_value": "0.400000",
+    "z_value": "1.404000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 339,
+  "fields": {
+    "table": 7,
+    "x_value": "959.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 340,
+  "fields": {
+    "table": 7,
+    "x_value": "959.000000",
+    "y_value": "0.100000",
+    "z_value": "0.368000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 341,
+  "fields": {
+    "table": 7,
+    "x_value": "959.000000",
+    "y_value": "0.200000",
+    "z_value": "0.724000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 342,
+  "fields": {
+    "table": 7,
+    "x_value": "959.000000",
+    "y_value": "0.300000",
+    "z_value": "1.237000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 343,
+  "fields": {
+    "table": 7,
+    "x_value": "959.000000",
+    "y_value": "0.400000",
+    "z_value": "1.443000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 344,
+  "fields": {
+    "table": 7,
+    "x_value": "960.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 345,
+  "fields": {
+    "table": 7,
+    "x_value": "960.000000",
+    "y_value": "0.100000",
+    "z_value": "0.377000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 346,
+  "fields": {
+    "table": 7,
+    "x_value": "960.000000",
+    "y_value": "0.200000",
+    "z_value": "0.743000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 347,
+  "fields": {
+    "table": 7,
+    "x_value": "960.000000",
+    "y_value": "0.300000",
+    "z_value": "1.269000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 348,
+  "fields": {
+    "table": 7,
+    "x_value": "960.000000",
+    "y_value": "0.400000",
+    "z_value": "1.481000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 349,
+  "fields": {
+    "table": 7,
+    "x_value": "962.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 350,
+  "fields": {
+    "table": 7,
+    "x_value": "962.000000",
+    "y_value": "0.100000",
+    "z_value": "0.396000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 351,
+  "fields": {
+    "table": 7,
+    "x_value": "962.000000",
+    "y_value": "0.200000",
+    "z_value": "0.779000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 352,
+  "fields": {
+    "table": 7,
+    "x_value": "962.000000",
+    "y_value": "0.300000",
+    "z_value": "1.332000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 353,
+  "fields": {
+    "table": 7,
+    "x_value": "962.000000",
+    "y_value": "0.400000",
+    "z_value": "1.554000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 354,
+  "fields": {
+    "table": 7,
+    "x_value": "964.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 355,
+  "fields": {
+    "table": 7,
+    "x_value": "964.000000",
+    "y_value": "0.100000",
+    "z_value": "0.414000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 356,
+  "fields": {
+    "table": 7,
+    "x_value": "964.000000",
+    "y_value": "0.200000",
+    "z_value": "0.814000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 357,
+  "fields": {
+    "table": 7,
+    "x_value": "964.000000",
+    "y_value": "0.300000",
+    "z_value": "1.391000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 358,
+  "fields": {
+    "table": 7,
+    "x_value": "964.000000",
+    "y_value": "0.400000",
+    "z_value": "1.624000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 359,
+  "fields": {
+    "table": 7,
+    "x_value": "966.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 360,
+  "fields": {
+    "table": 7,
+    "x_value": "966.000000",
+    "y_value": "0.100000",
+    "z_value": "0.431000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 361,
+  "fields": {
+    "table": 7,
+    "x_value": "966.000000",
+    "y_value": "0.200000",
+    "z_value": "0.847000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 362,
+  "fields": {
+    "table": 7,
+    "x_value": "966.000000",
+    "y_value": "0.300000",
+    "z_value": "1.449000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 363,
+  "fields": {
+    "table": 7,
+    "x_value": "966.000000",
+    "y_value": "0.400000",
+    "z_value": "1.691000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 364,
+  "fields": {
+    "table": 7,
+    "x_value": "968.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 365,
+  "fields": {
+    "table": 7,
+    "x_value": "968.000000",
+    "y_value": "0.100000",
+    "z_value": "0.447000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 366,
+  "fields": {
+    "table": 7,
+    "x_value": "968.000000",
+    "y_value": "0.200000",
+    "z_value": "0.879000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 367,
+  "fields": {
+    "table": 7,
+    "x_value": "968.000000",
+    "y_value": "0.300000",
+    "z_value": "1.504000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 368,
+  "fields": {
+    "table": 7,
+    "x_value": "968.000000",
+    "y_value": "0.400000",
+    "z_value": "1.755000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 369,
+  "fields": {
+    "table": 7,
+    "x_value": "970.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 370,
+  "fields": {
+    "table": 7,
+    "x_value": "970.000000",
+    "y_value": "0.100000",
+    "z_value": "0.463000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 371,
+  "fields": {
+    "table": 7,
+    "x_value": "970.000000",
+    "y_value": "0.200000",
+    "z_value": "0.910000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 372,
+  "fields": {
+    "table": 7,
+    "x_value": "970.000000",
+    "y_value": "0.300000",
+    "z_value": "1.557000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 373,
+  "fields": {
+    "table": 7,
+    "x_value": "970.000000",
+    "y_value": "0.400000",
+    "z_value": "1.817000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 374,
+  "fields": {
+    "table": 7,
+    "x_value": "974.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 375,
+  "fields": {
+    "table": 7,
+    "x_value": "974.000000",
+    "y_value": "0.100000",
+    "z_value": "0.492000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 376,
+  "fields": {
+    "table": 7,
+    "x_value": "974.000000",
+    "y_value": "0.200000",
+    "z_value": "0.969000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 377,
+  "fields": {
+    "table": 7,
+    "x_value": "974.000000",
+    "y_value": "0.300000",
+    "z_value": "1.658000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 378,
+  "fields": {
+    "table": 7,
+    "x_value": "974.000000",
+    "y_value": "0.400000",
+    "z_value": "1.935000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 379,
+  "fields": {
+    "table": 7,
+    "x_value": "976.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 380,
+  "fields": {
+    "table": 7,
+    "x_value": "976.000000",
+    "y_value": "0.100000",
+    "z_value": "0.507000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 381,
+  "fields": {
+    "table": 7,
+    "x_value": "976.000000",
+    "y_value": "0.200000",
+    "z_value": "0.998000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 382,
+  "fields": {
+    "table": 7,
+    "x_value": "976.000000",
+    "y_value": "0.300000",
+    "z_value": "1.706000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 383,
+  "fields": {
+    "table": 7,
+    "x_value": "976.000000",
+    "y_value": "0.400000",
+    "z_value": "1.992000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 384,
+  "fields": {
+    "table": 5,
+    "x_value": "933.000000",
+    "y_value": null,
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 385,
+  "fields": {
+    "table": 5,
+    "x_value": "934.000000",
+    "y_value": null,
+    "z_value": "10000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 386,
+  "fields": {
+    "table": 5,
+    "x_value": "935.000000",
+    "y_value": null,
+    "z_value": "10000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 387,
+  "fields": {
+    "table": 5,
+    "x_value": "936.000000",
+    "y_value": null,
+    "z_value": "20000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 388,
+  "fields": {
+    "table": 5,
+    "x_value": "937.000000",
+    "y_value": null,
+    "z_value": "30000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 389,
+  "fields": {
+    "table": 5,
+    "x_value": "938.000000",
+    "y_value": null,
+    "z_value": "40000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 390,
+  "fields": {
+    "table": 5,
+    "x_value": "939.000000",
+    "y_value": null,
+    "z_value": "50000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 391,
+  "fields": {
+    "table": 5,
+    "x_value": "940.000000",
+    "y_value": null,
+    "z_value": "70000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 392,
+  "fields": {
+    "table": 5,
+    "x_value": "941.000000",
+    "y_value": null,
+    "z_value": "100000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 393,
+  "fields": {
+    "table": 5,
+    "x_value": "942.000000",
+    "y_value": null,
+    "z_value": "130000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 394,
+  "fields": {
+    "table": 5,
+    "x_value": "943.000000",
+    "y_value": null,
+    "z_value": "160000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 395,
+  "fields": {
+    "table": 5,
+    "x_value": "944.000000",
+    "y_value": null,
+    "z_value": "200000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 396,
+  "fields": {
+    "table": 5,
+    "x_value": "945.000000",
+    "y_value": null,
+    "z_value": "250000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 397,
+  "fields": {
+    "table": 5,
+    "x_value": "946.000000",
+    "y_value": null,
+    "z_value": "290000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 398,
+  "fields": {
+    "table": 5,
+    "x_value": "947.000000",
+    "y_value": null,
+    "z_value": "350000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 399,
+  "fields": {
+    "table": 5,
+    "x_value": "948.000000",
+    "y_value": null,
+    "z_value": "400000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 400,
+  "fields": {
+    "table": 5,
+    "x_value": "948.950000",
+    "y_value": null,
+    "z_value": "457000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 401,
+  "fields": {
+    "table": 5,
+    "x_value": "949.000000",
+    "y_value": null,
+    "z_value": "460000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 402,
+  "fields": {
+    "table": 5,
+    "x_value": "950.000000",
+    "y_value": null,
+    "z_value": "530000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 403,
+  "fields": {
+    "table": 5,
+    "x_value": "951.000000",
+    "y_value": null,
+    "z_value": "600000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 404,
+  "fields": {
+    "table": 5,
+    "x_value": "952.000000",
+    "y_value": null,
+    "z_value": "670000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 405,
+  "fields": {
+    "table": 5,
+    "x_value": "953.000000",
+    "y_value": null,
+    "z_value": "750000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 406,
+  "fields": {
+    "table": 5,
+    "x_value": "954.000000",
+    "y_value": null,
+    "z_value": "830000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 407,
+  "fields": {
+    "table": 5,
+    "x_value": "955.000000",
+    "y_value": null,
+    "z_value": "920000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 408,
+  "fields": {
+    "table": 5,
+    "x_value": "956.000000",
+    "y_value": null,
+    "z_value": "1010000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 409,
+  "fields": {
+    "table": 5,
+    "x_value": "957.000000",
+    "y_value": null,
+    "z_value": "1110000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 410,
+  "fields": {
+    "table": 5,
+    "x_value": "958.000000",
+    "y_value": null,
+    "z_value": "1210000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 411,
+  "fields": {
+    "table": 5,
+    "x_value": "959.000000",
+    "y_value": null,
+    "z_value": "1310000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 412,
+  "fields": {
+    "table": 5,
+    "x_value": "960.000000",
+    "y_value": null,
+    "z_value": "1423000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 413,
+  "fields": {
+    "table": 5,
+    "x_value": "961.000000",
+    "y_value": null,
+    "z_value": "1537000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 414,
+  "fields": {
+    "table": 5,
+    "x_value": "962.000000",
+    "y_value": null,
+    "z_value": "1660000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 415,
+  "fields": {
+    "table": 5,
+    "x_value": "963.000000",
+    "y_value": null,
+    "z_value": "1780000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 416,
+  "fields": {
+    "table": 5,
+    "x_value": "964.000000",
+    "y_value": null,
+    "z_value": "1910000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 417,
+  "fields": {
+    "table": 5,
+    "x_value": "965.000000",
+    "y_value": null,
+    "z_value": "2040000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 418,
+  "fields": {
+    "table": 5,
+    "x_value": "966.000000",
+    "y_value": null,
+    "z_value": "2180000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 419,
+  "fields": {
+    "table": 5,
+    "x_value": "967.000000",
+    "y_value": null,
+    "z_value": "2330000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 420,
+  "fields": {
+    "table": 5,
+    "x_value": "968.000000",
+    "y_value": null,
+    "z_value": "2480000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 421,
+  "fields": {
+    "table": 5,
+    "x_value": "969.000000",
+    "y_value": null,
+    "z_value": "2640000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 422,
+  "fields": {
+    "table": 5,
+    "x_value": "970.000000",
+    "y_value": null,
+    "z_value": "2800000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 423,
+  "fields": {
+    "table": 5,
+    "x_value": "971.000000",
+    "y_value": null,
+    "z_value": "2970000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 424,
+  "fields": {
+    "table": 5,
+    "x_value": "972.000000",
+    "y_value": null,
+    "z_value": "3140000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 425,
+  "fields": {
+    "table": 5,
+    "x_value": "973.000000",
+    "y_value": null,
+    "z_value": "3320000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 426,
+  "fields": {
+    "table": 5,
+    "x_value": "974.000000",
+    "y_value": null,
+    "z_value": "3510000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 427,
+  "fields": {
+    "table": 5,
+    "x_value": "975.000000",
+    "y_value": null,
+    "z_value": "3700000.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 431,
+  "fields": {
+    "table": 6,
+    "x_value": "0.000000",
+    "y_value": null,
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 432,
+  "fields": {
+    "table": 8,
+    "x_value": "0.000000",
+    "y_value": "0.000000",
+    "z_value": "0.000000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 433,
+  "fields": {
+    "table": 8,
+    "x_value": "0.000000",
+    "y_value": "6.750000",
+    "z_value": "5.570000"
+  }
+},
+{
+  "model": "station.interpolationrow",
+  "pk": 434,
+  "fields": {
+    "table": 8,
+    "x_value": "0.000000",
+    "y_value": "9.400000",
+    "z_value": "5.590000"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 1,
+  "fields": {
+    "code": "Q_vao_ho",
+    "name": "Q vào - Hồ chứa",
+    "unit": "m³/s",
+    "calc_group": "",
+    "display_group": "LƯU LƯỢNG VÀO",
+    "display_order": 1,
+    "calc_method": "balance",
+    "source_sensor": null,
+    "secondary_sensor": null,
+    "interpolation_table": null,
+    "source_calculated": 5,
+    "secondary_calculated": null,
+    "formula": "",
+    "color": "primary",
+    "latest_value": "0.000000",
+    "latest_measured_at": "2026-05-23T09:19:00Z",
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-03-30T04:07:42.686Z",
+    "updated_at": "2026-03-30T04:07:42.686Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 2,
+  "fields": {
+    "code": "Q_vao_tbt",
+    "name": "Q vào tbt - Hồ chứa",
+    "unit": "m³/s",
+    "calc_group": "",
+    "display_group": "LƯU LƯỢNG VÀO",
+    "display_order": 2,
+    "calc_method": "moving_avg",
+    "source_sensor": null,
+    "secondary_sensor": null,
+    "interpolation_table": 8,
+    "source_calculated": 1,
+    "secondary_calculated": null,
+    "formula": "",
+    "color": "primary",
+    "latest_value": "0.000000",
+    "latest_measured_at": "2026-05-23T09:19:00Z",
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-03-30T04:07:42.707Z",
+    "updated_at": "2026-04-28T10:21:46.039Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 3,
+  "fields": {
+    "code": "Q_vao_dubao",
+    "name": "Q vào dự báo - Hồ chứa",
+    "unit": "m³/s",
+    "calc_group": "",
+    "display_group": "LƯU LƯỢNG VÀO",
+    "display_order": 3,
+    "calc_method": "formula",
+    "source_sensor": null,
+    "secondary_sensor": null,
+    "interpolation_table": null,
+    "source_calculated": null,
+    "secondary_calculated": null,
+    "formula": "",
+    "color": "primary",
+    "latest_value": null,
+    "latest_measured_at": null,
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-03-30T04:07:42.708Z",
+    "updated_at": "2026-03-30T04:07:42.708Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 4,
+  "fields": {
+    "code": "Z_ho",
+    "name": "Hồ chứa",
+    "unit": "m",
+    "calc_group": "",
+    "display_group": "MỰC NƯỚC - DUNG TÍCH",
+    "display_order": 1,
+    "calc_method": "direct",
+    "source_sensor": 40,
+    "secondary_sensor": null,
+    "interpolation_table": null,
+    "source_calculated": null,
+    "secondary_calculated": null,
+    "formula": "",
+    "color": "success",
+    "latest_value": "968.642100",
+    "latest_measured_at": "2026-05-23T09:19:00Z",
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-03-30T04:07:42.709Z",
+    "updated_at": "2026-05-10T02:25:40.240Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 5,
+  "fields": {
+    "code": "V_ho",
+    "name": "V - Hồ chứa",
+    "unit": "m³",
+    "calc_group": "",
+    "display_group": "MỰC NƯỚC - DUNG TÍCH",
+    "display_order": 2,
+    "calc_method": "interpolation",
+    "source_sensor": 40,
+    "secondary_sensor": null,
+    "interpolation_table": 5,
+    "source_calculated": null,
+    "secondary_calculated": null,
+    "formula": "",
+    "color": "success",
+    "latest_value": "2582736.000000",
+    "latest_measured_at": "2026-05-23T09:19:00Z",
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-03-30T04:07:42.710Z",
+    "updated_at": "2026-05-10T02:25:57.439Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 6,
+  "fields": {
+    "code": "Z_haluu",
+    "name": "Hạ lưu",
+    "unit": "m",
+    "calc_group": "",
+    "display_group": "MỰC NƯỚC - DUNG TÍCH",
+    "display_order": 3,
+    "calc_method": "direct",
+    "source_sensor": 41,
+    "secondary_sensor": null,
+    "interpolation_table": null,
+    "source_calculated": null,
+    "secondary_calculated": null,
+    "formula": "",
+    "color": "success",
+    "latest_value": "806.574500",
+    "latest_measured_at": "2026-05-23T09:19:00Z",
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-03-30T04:07:42.711Z",
+    "updated_at": "2026-05-10T02:26:31.186Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 7,
+  "fields": {
+    "code": "Mua_1",
+    "name": "Mưa trạm 1",
+    "unit": "mm",
+    "calc_group": "rainfall",
+    "display_group": "MƯA LƯU VỰC 24H",
+    "display_order": 1,
+    "calc_method": "direct",
+    "source_sensor": 43,
+    "secondary_sensor": null,
+    "interpolation_table": null,
+    "source_calculated": null,
+    "secondary_calculated": null,
+    "formula": "",
+    "color": "warning",
+    "latest_value": "5.400000",
+    "latest_measured_at": "2026-05-23T09:15:00Z",
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-03-30T04:07:42.713Z",
+    "updated_at": "2026-05-10T02:24:59.866Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 8,
+  "fields": {
+    "code": "Mua_2",
+    "name": "Mưa trạm 2",
+    "unit": "mm",
+    "calc_group": "rainfall",
+    "display_group": "MƯA LƯU VỰC 24H",
+    "display_order": 2,
+    "calc_method": "direct",
+    "source_sensor": 44,
+    "secondary_sensor": null,
+    "interpolation_table": null,
+    "source_calculated": null,
+    "secondary_calculated": null,
+    "formula": "",
+    "color": "warning",
+    "latest_value": "0.000000",
+    "latest_measured_at": "2026-04-20T06:00:00Z",
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-03-30T04:07:42.714Z",
+    "updated_at": "2026-05-10T02:25:09.816Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 9,
+  "fields": {
+    "code": "Q_H1",
+    "name": "Q - H1",
+    "unit": "m³/s",
+    "calc_group": "",
+    "display_group": "LƯU LƯỢNG QUA NHÀ MÁY",
+    "display_order": 1,
+    "calc_method": "interpolation",
+    "source_sensor": 45,
+    "secondary_sensor": null,
+    "interpolation_table": 8,
+    "source_calculated": null,
+    "secondary_calculated": null,
+    "formula": "",
+    "color": "info",
+    "latest_value": "0.000000",
+    "latest_measured_at": "2026-05-23T09:19:00Z",
+    "is_turbine": true,
+    "is_active": true,
+    "created_at": "2026-03-30T04:07:42.715Z",
+    "updated_at": "2026-05-10T02:23:16.216Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 10,
+  "fields": {
+    "code": "Q_H2",
+    "name": "Q - H2",
+    "unit": "m³/s",
+    "calc_group": "",
+    "display_group": "LƯU LƯỢNG QUA NHÀ MÁY",
+    "display_order": 2,
+    "calc_method": "interpolation",
+    "source_sensor": 47,
+    "secondary_sensor": null,
+    "interpolation_table": 8,
+    "source_calculated": null,
+    "secondary_calculated": null,
+    "formula": "",
+    "color": "info",
+    "latest_value": "0.000000",
+    "latest_measured_at": "2026-05-23T09:19:00Z",
+    "is_turbine": true,
+    "is_active": true,
+    "created_at": "2026-03-30T04:07:42.716Z",
+    "updated_at": "2026-05-10T02:23:26.386Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 11,
+  "fields": {
+    "code": "Q_tran_td",
+    "name": "Tràn tự do",
+    "unit": "m³/s",
+    "calc_group": "",
+    "display_group": "LƯU LƯỢNG XẢ",
+    "display_order": 1,
+    "calc_method": "interpolation",
+    "source_sensor": 40,
+    "secondary_sensor": null,
+    "interpolation_table": 6,
+    "source_calculated": null,
+    "secondary_calculated": null,
+    "formula": "",
+    "color": "danger",
+    "latest_value": "0.000000",
+    "latest_measured_at": "2026-05-23T09:19:00Z",
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-03-30T04:07:42.717Z",
+    "updated_at": "2026-05-10T02:24:12.449Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 14,
+  "fields": {
+    "code": "A_XTT_tt",
+    "name": "Độ mở XTT",
+    "unit": "m",
+    "calc_group": "",
+    "display_group": "XẢ TỐI THIỂU",
+    "display_order": 1,
+    "calc_method": "direct",
+    "source_sensor": 42,
+    "secondary_sensor": null,
+    "interpolation_table": null,
+    "source_calculated": null,
+    "secondary_calculated": null,
+    "formula": "",
+    "color": "danger",
+    "latest_value": "0.138000",
+    "latest_measured_at": "2026-05-23T09:19:00Z",
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-03-30T04:07:42.720Z",
+    "updated_at": "2026-05-10T02:27:06.779Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 15,
+  "fields": {
+    "code": "Q_XTT_tt",
+    "name": "XTT",
+    "unit": "m³/s",
+    "calc_group": "",
+    "display_group": "XẢ TỐI THIỂU",
+    "display_order": 2,
+    "calc_method": "interpolation",
+    "source_sensor": 40,
+    "secondary_sensor": 42,
+    "interpolation_table": 2,
+    "source_calculated": null,
+    "secondary_calculated": null,
+    "formula": "",
+    "color": "danger",
+    "latest_value": "0.640070",
+    "latest_measured_at": "2026-05-23T09:19:00Z",
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-03-30T04:07:42.721Z",
+    "updated_at": "2026-05-10T02:27:35.437Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 16,
+  "fields": {
+    "code": "Q_phat",
+    "name": "Q phát",
+    "unit": "m³/s",
+    "calc_group": "",
+    "display_group": "LƯU LƯỢNG QUA NHÀ MÁY",
+    "display_order": 3,
+    "calc_method": "sum",
+    "source_sensor": null,
+    "secondary_sensor": null,
+    "interpolation_table": null,
+    "source_calculated": null,
+    "secondary_calculated": null,
+    "formula": "Q_H1,Q_H2",
+    "color": "info",
+    "latest_value": "0.000000",
+    "latest_measured_at": "2026-05-23T09:19:00Z",
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-04-17T06:32:08.152Z",
+    "updated_at": "2026-05-10T02:22:50.305Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 17,
+  "fields": {
+    "code": "Q_xa",
+    "name": "Q xả tổng",
+    "unit": "m³/s",
+    "calc_group": "",
+    "display_group": "LƯU LƯỢNG XẢ",
+    "display_order": 4,
+    "calc_method": "formula",
+    "source_sensor": null,
+    "secondary_sensor": null,
+    "interpolation_table": null,
+    "source_calculated": 11,
+    "secondary_calculated": 15,
+    "formula": "v1 + v2",
+    "color": "danger",
+    "latest_value": "0.640070",
+    "latest_measured_at": "2026-05-23T09:19:00Z",
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-04-17T06:32:08.156Z",
+    "updated_at": "2026-04-17T07:47:13.228Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 18,
+  "fields": {
+    "code": "Q_haluu",
+    "name": "Q hạ du",
+    "unit": "m³/s",
+    "calc_group": "",
+    "display_group": "LƯU LƯỢNG XẢ",
+    "display_order": 5,
+    "calc_method": "formula",
+    "source_sensor": null,
+    "secondary_sensor": null,
+    "interpolation_table": null,
+    "source_calculated": 16,
+    "secondary_calculated": 17,
+    "formula": "v1 + v2",
+    "color": "danger",
+    "latest_value": "0.640070",
+    "latest_measured_at": "2026-05-23T09:19:00Z",
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-04-17T06:32:08.157Z",
+    "updated_at": "2026-04-17T07:47:57.966Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 19,
+  "fields": {
+    "code": "Q_haluu_dubao",
+    "name": "Q hạ lưu dự báo",
+    "unit": "m³/s",
+    "calc_group": "",
+    "display_group": "LƯU LƯỢNG VÀO",
+    "display_order": 4,
+    "calc_method": "formula",
+    "source_sensor": null,
+    "secondary_sensor": null,
+    "interpolation_table": null,
+    "source_calculated": null,
+    "secondary_calculated": null,
+    "formula": "",
+    "color": "primary",
+    "latest_value": null,
+    "latest_measured_at": null,
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-04-20T04:16:40.025Z",
+    "updated_at": "2026-04-20T04:16:40.025Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 20,
+  "fields": {
+    "code": "Z_ho_dubao",
+    "name": "Mực nước hồ chứa dự báo",
+    "unit": "m",
+    "calc_group": "",
+    "display_group": "MỰC NƯỚC - DUNG TÍCH",
+    "display_order": 4,
+    "calc_method": "formula",
+    "source_sensor": null,
+    "secondary_sensor": null,
+    "interpolation_table": null,
+    "source_calculated": null,
+    "secondary_calculated": null,
+    "formula": "",
+    "color": "success",
+    "latest_value": null,
+    "latest_measured_at": null,
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-04-20T04:16:40.039Z",
+    "updated_at": "2026-04-20T04:16:40.039Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 21,
+  "fields": {
+    "code": "Z_haluu_dubao",
+    "name": "Mực nước hạ lưu dự báo",
+    "unit": "m",
+    "calc_group": "",
+    "display_group": "MỰC NƯỚC - DUNG TÍCH",
+    "display_order": 5,
+    "calc_method": "formula",
+    "source_sensor": null,
+    "secondary_sensor": null,
+    "interpolation_table": null,
+    "source_calculated": null,
+    "secondary_calculated": null,
+    "formula": "",
+    "color": "success",
+    "latest_value": null,
+    "latest_measured_at": null,
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-04-20T04:16:40.039Z",
+    "updated_at": "2026-04-20T04:16:40.039Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 22,
+  "fields": {
+    "code": "V_haluu",
+    "name": "Dung tích hạ lưu",
+    "unit": "m³",
+    "calc_group": "",
+    "display_group": "MỰC NƯỚC - DUNG TÍCH",
+    "display_order": 6,
+    "calc_method": "formula",
+    "source_sensor": null,
+    "secondary_sensor": null,
+    "interpolation_table": null,
+    "source_calculated": null,
+    "secondary_calculated": null,
+    "formula": "",
+    "color": "success",
+    "latest_value": null,
+    "latest_measured_at": null,
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-04-20T04:16:40.040Z",
+    "updated_at": "2026-04-20T04:16:40.040Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 28,
+  "fields": {
+    "code": "Mua_tong",
+    "name": "Tổng tích lũy mưa lưu vực",
+    "unit": "mm",
+    "calc_group": "rainfall",
+    "display_group": "MƯA LƯU VỰC 24H",
+    "display_order": 10,
+    "calc_method": "sum",
+    "source_sensor": null,
+    "secondary_sensor": null,
+    "interpolation_table": null,
+    "source_calculated": null,
+    "secondary_calculated": null,
+    "formula": "Mua_1,Mua_2",
+    "color": "info",
+    "latest_value": "5.400000",
+    "latest_measured_at": "2026-05-23T08:00:00Z",
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-05-08T05:48:33.143Z",
+    "updated_at": "2026-05-10T02:24:45.893Z"
+  }
+},
+{
+  "model": "station.calculatedvalue",
+  "pk": 29,
+  "fields": {
+    "code": "Mua_cv",
+    "name": "Mưa lưu vực",
+    "unit": "mm",
+    "calc_group": "rainfall",
+    "display_group": "MƯA LƯU VỰC 24H",
+    "display_order": 11,
+    "calc_method": "rainfall_avg",
+    "source_sensor": null,
+    "secondary_sensor": null,
+    "interpolation_table": null,
+    "source_calculated": null,
+    "secondary_calculated": null,
+    "formula": "Mua_1,Mua_2",
+    "color": "primary",
+    "latest_value": "0.000000",
+    "latest_measured_at": "2026-05-23T07:45:00Z",
+    "is_turbine": false,
+    "is_active": true,
+    "created_at": "2026-05-08T07:30:39.388Z",
+    "updated_at": "2026-05-08T07:30:39.388Z"
+  }
+},
+{
+  "model": "station.datatransmission",
+  "pk": 8,
+  "fields": {
+    "station": 19,
+    "name": "Thủy điện Nậm Xây Luông 3",
+    "receiver_type": "SO_TNMT",
+    "province_code": "LCa",
+    "plant_symbol": "THUYDIENNAMXAYLUONG3",
+    "protocol_type": "webservice_01",
+    "endpoint_url": "https://gstnn.monre.gov.vn:8443/input/TNN_REST_INPUT?DATA=",
+    "username": "thuydiennamxayluong3",
+    "password": "HIN1cXz6Tm",
+    "interval_minutes": 15,
+    "delay_minutes": 0,
+    "is_active": true,
+    "last_transmission_at": "2026-05-23T09:16:26.642Z",
+    "last_transmission_status": true,
+    "created_at": "2026-05-20T06:56:40.213Z",
+    "updated_at": "2026-05-23T09:12:46.234Z"
+  }
+},
+{
+  "model": "station.datatransmissionfactor",
+  "pk": 9,
+  "fields": {
+    "transmission": 8,
+    "factor_type": "",
+    "calculated_value": 15,
+    "station_sensor": null,
+    "data_type": "instant",
+    "status": "live",
+    "symbol": "DCTT",
+    "symbol_type": "LUULUONG",
+    "sub_symbol": "",
+    "unit": "m³/s",
+    "data_format": "calculation",
+    "transmission_objects": [
+      "XTT"
+    ],
+    "longitude": null,
+    "latitude": null,
+    "last_connected_at": "2026-05-23T09:16:26.229Z"
+  }
+},
+{
+  "model": "station.datatransmissionfactor",
+  "pk": 15,
+  "fields": {
+    "transmission": 8,
+    "factor_type": "",
+    "calculated_value": 4,
+    "station_sensor": null,
+    "data_type": "instant",
+    "status": "live",
+    "symbol": "THUONGLUU",
+    "symbol_type": "MUCNUOC",
+    "sub_symbol": "",
+    "unit": "m",
+    "data_format": "calculation",
+    "transmission_objects": [
+      "HO_CHUA"
+    ],
+    "longitude": null,
+    "latitude": null,
+    "last_connected_at": "2026-05-23T09:16:26.229Z"
+  }
+},
+{
+  "model": "station.datatransmissionfactor",
+  "pk": 16,
+  "fields": {
+    "transmission": 8,
+    "factor_type": "",
+    "calculated_value": 11,
+    "station_sensor": null,
+    "data_type": "instant",
+    "status": "live",
+    "symbol": "QUATRAN",
+    "symbol_type": "LUULUONG",
+    "sub_symbol": "",
+    "unit": "m³/s",
+    "data_format": "calculation",
+    "transmission_objects": [
+      "TRAN_TU_DO"
+    ],
+    "longitude": null,
+    "latitude": null,
+    "last_connected_at": "2026-05-23T09:16:26.229Z"
+  }
+},
+{
+  "model": "station.datatransmissionfactor",
+  "pk": 17,
+  "fields": {
+    "transmission": 8,
+    "factor_type": "",
+    "calculated_value": 16,
+    "station_sensor": null,
+    "data_type": "instant",
+    "status": "live",
+    "symbol": "NHAMAY",
+    "symbol_type": "LUULUONG",
+    "sub_symbol": "",
+    "unit": "m³/s",
+    "data_format": "calculation",
+    "transmission_objects": [
+      "Q"
+    ],
+    "longitude": null,
+    "latitude": null,
+    "last_connected_at": "2026-05-23T09:16:26.229Z"
+  }
+},
+{
+  "model": "station.siteprofile",
+  "pk": 1,
+  "fields": {
+    "site": [
+      "localhost:8000"
+    ],
+    "default_station": null,
+    "delta_t_seconds": 900,
+    "moving_avg_points": 5,
+    "negative_flow_handling": "approximate",
+    "calc_interval_minutes": 1,
+    "auto_reset_interval_minutes": 60,
+    "nwl": "970.000",
+    "dwl": "942.000",
+    "dfwl": "974.000",
+    "z_dam_crest": "977.000",
+    "z_tailwater": "805.759",
+    "turbine_count": 2,
+    "q_max_total": "12.000",
+    "p_rated": "12.00",
+    "p_overload": "13.50",
+    "turbine_eta": "0.9000",
+    "q_spill_design": "0.502",
+    "watershed_area_km2": "84.450",
+    "curve_number": "75.00",
+    "rainfall_stations": [],
+    "auto_reset_stations": []
+  }
+},
+{
+  "model": "station.watershedzone",
+  "pk": 5,
+  "fields": {
+    "name": "Lưu vực 1",
+    "color": "#ef4444",
+    "coordinates": [
+      [
+        104.10078894140725,
+        22.020451807881287
+      ],
+      [
+        104.30540930273509,
+        22.04591170987173
+      ],
+      [
+        104.35347448828253,
+        21.958055715563873
+      ],
+      [
+        104.37132727148537,
+        21.820432944333646
+      ],
+      [
+        104.21065222265764,
+        21.780905611477138
+      ],
+      [
+        104.08430944921935,
+        21.81150837107907
+      ],
+      [
+        103.96895300390798,
+        21.881615015779957
+      ],
+      [
+        103.98543249609463,
+        21.98989388500671
+      ],
+      [
+        103.98543249609463,
+        21.98989388500671
+      ],
+      [
+        104.10078894140725,
+        22.020451807881287
+      ]
+    ],
+    "forecast_lat": "21.94649500000000",
+    "forecast_lon": "104.13043300000000",
+    "created_at": "2026-04-09T14:06:31.438Z",
+    "updated_at": "2026-04-09T14:06:44.758Z"
+  }
+},
+{
+  "model": "django_celery_beat.intervalschedule",
+  "pk": 1,
+  "fields": {
+    "every": 10,
+    "period": "seconds"
+  }
+},
+{
+  "model": "django_celery_beat.intervalschedule",
+  "pk": 2,
+  "fields": {
+    "every": 5,
+    "period": "seconds"
+  }
+},
+{
+  "model": "django_celery_beat.crontabschedule",
+  "pk": 1,
+  "fields": {
+    "minute": "0",
+    "hour": "4",
+    "day_of_month": "*",
+    "month_of_year": "*",
+    "day_of_week": "*",
+    "timezone": "Asia/Ho_Chi_Minh"
+  }
+},
+{
+  "model": "django_celery_beat.crontabschedule",
+  "pk": 2,
+  "fields": {
+    "minute": "5",
+    "hour": "0",
+    "day_of_month": "*",
+    "month_of_year": "*",
+    "day_of_week": "*",
+    "timezone": "Asia/Ho_Chi_Minh"
+  }
+},
+{
+  "model": "django_celery_beat.crontabschedule",
+  "pk": 3,
+  "fields": {
+    "minute": "*/15",
+    "hour": "*",
+    "day_of_month": "*",
+    "month_of_year": "*",
+    "day_of_week": "*",
+    "timezone": "Asia/Ho_Chi_Minh"
+  }
+},
+{
+  "model": "django_celery_beat.crontabschedule",
+  "pk": 4,
+  "fields": {
+    "minute": "*/1",
+    "hour": "*",
+    "day_of_month": "*",
+    "month_of_year": "*",
+    "day_of_week": "*",
+    "timezone": "Asia/Ho_Chi_Minh"
+  }
+},
+{
+  "model": "django_celery_beat.crontabschedule",
+  "pk": 5,
+  "fields": {
+    "minute": "*/60",
+    "hour": "*",
+    "day_of_month": "*",
+    "month_of_year": "*",
+    "day_of_week": "*",
+    "timezone": "Asia/Ho_Chi_Minh"
+  }
+},
+{
+  "model": "django_celery_beat.crontabschedule",
+  "pk": 6,
+  "fields": {
+    "minute": "0",
+    "hour": "0",
+    "day_of_month": "*",
+    "month_of_year": "*",
+    "day_of_week": "*",
+    "timezone": "Asia/Ho_Chi_Minh"
+  }
+},
+{
+  "model": "django_celery_beat.periodictasks",
+  "pk": 1,
+  "fields": {
+    "last_update": "2026-05-24T10:47:53.175Z"
+  }
+},
+{
+  "model": "django_celery_beat.periodictask",
+  "pk": 1,
+  "fields": {
+    "name": "celery.backend_cleanup",
+    "task": "celery.backend_cleanup",
+    "interval": null,
+    "crontab": 1,
+    "solar": null,
+    "clocked": null,
+    "args": "[]",
+    "kwargs": "{}",
+    "queue": null,
+    "exchange": null,
+    "routing_key": null,
+    "headers": "{}",
+    "priority": null,
+    "expires": null,
+    "expire_seconds": 43200,
+    "one_off": false,
+    "start_time": null,
+    "enabled": true,
+    "last_run_at": "2026-05-23T06:19:31.442Z",
+    "total_run_count": 6,
+    "date_changed": "2026-05-23T06:19:31.479Z",
+    "description": ""
+  }
+},
+{
+  "model": "django_celery_beat.periodictask",
+  "pk": 2,
+  "fields": {
+    "name": "fetch-weather-daily",
+    "task": "station.tasks.fetch_weather_all_zones",
+    "interval": null,
+    "crontab": 2,
+    "solar": null,
+    "clocked": null,
+    "args": "[]",
+    "kwargs": "{}",
+    "queue": null,
+    "exchange": null,
+    "routing_key": null,
+    "headers": "{}",
+    "priority": null,
+    "expires": null,
+    "expire_seconds": null,
+    "one_off": false,
+    "start_time": null,
+    "enabled": true,
+    "last_run_at": null,
+    "total_run_count": 0,
+    "date_changed": "2026-05-23T06:19:31.274Z",
+    "description": ""
+  }
+},
+{
+  "model": "django_celery_beat.periodictask",
+  "pk": 4,
+  "fields": {
+    "name": "run-rainfall-task",
+    "task": "station.tasks.run_rainfall_task",
+    "interval": null,
+    "crontab": 3,
+    "solar": null,
+    "clocked": null,
+    "args": "[]",
+    "kwargs": "{}",
+    "queue": null,
+    "exchange": null,
+    "routing_key": null,
+    "headers": "{}",
+    "priority": null,
+    "expires": null,
+    "expire_seconds": null,
+    "one_off": false,
+    "start_time": null,
+    "enabled": true,
+    "last_run_at": "2026-05-23T09:15:00.030Z",
+    "total_run_count": 139,
+    "date_changed": "2026-05-23T09:15:51.996Z",
+    "description": ""
+  }
+},
+{
+  "model": "django_celery_beat.periodictask",
+  "pk": 5,
+  "fields": {
+    "name": "run-calculation-engine",
+    "task": "station.tasks.run_calculation_engine",
+    "interval": null,
+    "crontab": 4,
+    "solar": null,
+    "clocked": null,
+    "args": "[]",
+    "kwargs": "{}",
+    "queue": null,
+    "exchange": null,
+    "routing_key": null,
+    "headers": "{}",
+    "priority": null,
+    "expires": null,
+    "expire_seconds": null,
+    "one_off": false,
+    "start_time": null,
+    "enabled": true,
+    "last_run_at": "2026-05-23T09:19:00.009Z",
+    "total_run_count": 1940,
+    "date_changed": "2026-05-23T09:19:05.035Z",
+    "description": ""
+  }
+},
+{
+  "model": "django_celery_beat.periodictask",
+  "pk": 6,
+  "fields": {
+    "name": "auto-reset-stations",
+    "task": "station.tasks.auto_reset_stations",
+    "interval": null,
+    "crontab": 5,
+    "solar": null,
+    "clocked": null,
+    "args": "[]",
+    "kwargs": "{}",
+    "queue": null,
+    "exchange": null,
+    "routing_key": null,
+    "headers": "{}",
+    "priority": null,
+    "expires": null,
+    "expire_seconds": null,
+    "one_off": false,
+    "start_time": null,
+    "enabled": false,
+    "last_run_at": null,
+    "total_run_count": 0,
+    "date_changed": "2026-05-14T03:03:29.833Z",
+    "description": ""
+  }
+},
+{
+  "model": "django_celery_beat.periodictask",
+  "pk": 7,
+  "fields": {
+    "name": "reset-rainfall-sensors",
+    "task": "station.tasks.reset_rainfall_sensors",
+    "interval": null,
+    "crontab": 6,
+    "solar": null,
+    "clocked": null,
+    "args": "[]",
+    "kwargs": "{}",
+    "queue": null,
+    "exchange": null,
+    "routing_key": null,
+    "headers": "{}",
+    "priority": null,
+    "expires": null,
+    "expire_seconds": null,
+    "one_off": false,
+    "start_time": null,
+    "enabled": true,
+    "last_run_at": null,
+    "total_run_count": 0,
+    "date_changed": "2026-05-23T06:19:31.347Z",
+    "description": ""
+  }
+},
+{
+  "model": "django_celery_beat.periodictask",
+  "pk": 8,
+  "fields": {
+    "name": "retry-rainfall-reset",
+    "task": "station.tasks.retry_rainfall_reset",
+    "interval": null,
+    "crontab": 4,
+    "solar": null,
+    "clocked": null,
+    "args": "[]",
+    "kwargs": "{}",
+    "queue": null,
+    "exchange": null,
+    "routing_key": null,
+    "headers": "{}",
+    "priority": null,
+    "expires": null,
+    "expire_seconds": null,
+    "one_off": false,
+    "start_time": null,
+    "enabled": true,
+    "last_run_at": "2026-05-23T09:19:00.002Z",
+    "total_run_count": 917,
+    "date_changed": "2026-05-23T09:19:05.064Z",
+    "description": ""
+  }
+},
+{
+  "model": "django_celery_beat.periodictask",
+  "pk": 9,
+  "fields": {
+    "name": "data-transmission-8",
+    "task": "station.tasks.transmit_one_transmission",
+    "interval": null,
+    "crontab": 3,
+    "solar": null,
+    "clocked": null,
+    "args": "[]",
+    "kwargs": "{\"trans_id\": 8}",
+    "queue": null,
+    "exchange": null,
+    "routing_key": null,
+    "headers": "{}",
+    "priority": null,
+    "expires": null,
+    "expire_seconds": null,
+    "one_off": false,
+    "start_time": null,
+    "enabled": true,
+    "last_run_at": "2026-05-23T09:15:00.004Z",
+    "total_run_count": 1,
+    "date_changed": "2026-05-24T10:47:53.171Z",
+    "description": ""
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$600000$zCtlBu3SUxA1YHQYkFOmzp$rBrOC9ykTcTTvZjHwq2iTl0RjOzsquM0ZVagQTb2IUI=",
+    "last_login": "2026-05-20T11:56:15.082Z",
+    "is_superuser": true,
+    "username": "pcthuoc",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-03-29T16:08:17.635Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$600000$lt17CS4CDgQYzniG6FaALe$GTlaLo0lxnL1tJzCSs3MBXfjcHYxZDE1XKAyGUsoIcU=",
+    "last_login": "2026-03-29T18:39:31.359Z",
+    "is_superuser": false,
+    "username": "pcthuoc1",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-03-29T18:39:01.878Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "station.profile",
+  "pk": 1,
+  "fields": {
+    "user": [
+      "pcthuoc"
+    ],
+    "role": "viewer",
+    "display_name": "thước",
+    "phone": "098258333",
+    "organization": "nhân viên",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "created_at": "2026-03-29T18:19:03.040Z",
+    "updated_at": "2026-03-29T18:19:17.531Z"
+  }
+},
+{
+  "model": "station.profile",
+  "pk": 2,
+  "fields": {
+    "user": [
+      "pcthuoc1"
+    ],
+    "role": "viewer",
+    "display_name": "",
+    "phone": "",
+    "organization": "",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "created_at": "2026-03-29T18:42:55.603Z",
+    "updated_at": "2026-03-29T18:42:55.603Z"
+  }
+}
+]

@@ -1,0 +1,407 @@
+{% extends "layouts/base.html" %}
+
+{% block title %} Danh sách trạm (Copy) {% endblock %}
+
+{% block stylesheets %}
+<style>
+@media (min-width: 768px) {
+    .col-sticky-actions {
+        position: sticky;
+        right: 0;
+        background: inherit;
+        z-index: 2;
+        box-shadow: -2px 0 4px rgba(0,0,0,0.06);
+    }
+    .col-sticky-status {
+        position: sticky;
+        right: 108px; /* width of actions column */
+        background: inherit;
+        z-index: 2;
+    }
+    thead .col-sticky-actions,
+    thead .col-sticky-status {
+        background: #f5f8fb;
+    }
+}
+
+/* ═══ WORKBENCH DRAWER ═══════════════════════════════ */
+#wb-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 1040;
+    transition: opacity 0.25s;
+    opacity: 0;
+}
+#wb-backdrop.show { opacity: 1; }
+
+#wb-drawer {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: 50vw;
+    max-width: 800px;
+    height: auto;
+    background: #fff;
+    z-index: 1050;
+    box-shadow: -4px 0 24px rgba(0,0,0,0.18);
+    transform: translateX(calc(100% + 20px));
+    transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+    overflow: hidden;
+}
+#wb-drawer.open { transform: translateX(0); }
+
+#wb-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    border-bottom: 1px solid #eaedf2;
+    background: #f5f8fb;
+    flex-shrink: 0;
+}
+#wb-drawer-header .wb-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #262B40;
+}
+#wb-iframe {
+    flex: 1;
+    border: none;
+    width: 100%;
+    background: #f5f8fb;
+}
+#wb-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    z-index: 5;
+    flex-direction: column;
+    gap: 12px;
+    color: #4A5073;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 767px) {
+    #wb-drawer { width: 100vw; }
+}
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+<main class="content">
+    {% include 'includes/navigation.html' %}
+
+    <div class="py-4">
+        <div class="d-flex justify-content-between align-items-center w-100 flex-wrap gap-2">
+            <div class="mb-2 mb-sm-0">
+                <h1 class="h5 mb-0">Danh sách trạm quan trắc</h1>
+            </div>
+            <div>
+                <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#modal-add-station">
+                    <span class="fas fa-plus mr-1"></span><span class="d-none d-sm-inline">Thêm trạm</span><span class="d-inline d-sm-none">Thêm</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'success' %}alert-success{% elif message.tags == 'warning' %}alert-warning{% else %}alert-info{% endif %}" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="modal fade" id="modal-add-station" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="h6 modal-title">Thêm trạm mới</h2>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="post" action="{% url 'station-add' %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <div class="form-group mb-3">
+                            <label for="add-name">Tên trạm</label>
+                            <input type="text" name="name" id="add-name" class="form-control" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="add-plant-code">Ký hiệu công trình</label>
+                            <input type="text" name="plant_code" id="add-plant-code" class="form-control" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="add-province">Tỉnh/Thành</label>
+                            <select name="province_code" id="add-province" class="form-control" required>
+                                <option value="">-- Chọn tỉnh/thành --</option>
+                                {% for code, label in province_choices %}
+                                    <option value="{{ code }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6 mb-3">
+                                <label for="add-latitude">Vĩ độ</label>
+                                <input type="number" step="any" name="latitude" id="add-latitude" class="form-control">
+                            </div>
+                            <div class="form-group col-md-6 mb-3">
+                                <label for="add-longitude">Kinh độ</label>
+                                <input type="number" step="any" name="longitude" id="add-longitude" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Lưu trạm</button>
+                        <button type="button" class="btn btn-link text-gray ml-auto" data-dismiss="modal">Đóng</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-light shadow-sm mb-4">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-centered table-nowrap mb-0 rounded">
+                    <thead class="thead-light">
+                        <tr>
+                            <th class="border-0">#</th>
+                            <th class="border-0">Mã trạm</th>
+                            <th class="border-0">Tên trạm</th>
+                            <th class="border-0 d-none d-md-table-cell">Tỉnh/Thành</th>
+                            <th class="border-0 col-sticky-status">Trạng thái</th>
+                            <th class="border-0 text-center col-sticky-actions">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for station in stations %}
+                        <tr>
+                            <td class="border-0 text-primary font-weight-bold">{{ forloop.counter }}</td>
+                            <td class="border-0 font-weight-bold">{{ station.device_id }}</td>
+                            <td class="border-0">{{ station.name }}</td>
+                            <td class="border-0 d-none d-md-table-cell">{{ station.get_province_code_display }}</td>
+                            <td class="border-0 col-sticky-status">
+                                {% if station.is_online %}
+                                    <span class="badge bg-success text-white">Online</span>
+                                {% else %}
+                                    <span class="badge bg-danger text-white">Offline</span>
+                                {% endif %}
+                                <br><small class="text-muted d-none d-sm-inline">{{ station.last_seen_at|date:"d/m H:i"|default:"—" }}</small>
+                            </td>
+                            <td class="border-0 text-center col-sticky-actions">
+                                <button type="button" class="btn btn-sm btn-outline-primary mr-1"
+                                        title="Chỉnh sửa"
+                                        data-toggle="modal" data-target="#modal-edit-station-{{ station.id }}">
+                                    <span class="fas fa-edit"></span>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-success mr-1"
+                                        title="Workbench"
+                                        onclick="openWorkbenchDrawer('{% url 'station-workbench-embed' pk=station.pk %}', '{{ station.name|escapejs }}', {{ station.is_online|yesno:'true,false' }}, '{{ station.last_seen_at|date:"d/m H:i"|default:"—"|escapejs }}')">
+                                    <span class="fas fa-tools"></span>
+                                </button>
+                                <a href="{% url 'station-sensor-config' station.pk %}" class="btn btn-sm btn-outline-secondary mr-1" title="Cấu hình cảm biến">
+                                    <span class="fas fa-sliders-h"></span>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-danger" title="Xóa trạm" data-toggle="modal" data-target="#modal-delete-station-{{ station.id }}">
+                                    <span class="fas fa-trash-alt"></span>
+                                </button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">Chưa có trạm nào.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% for station in stations %}
+    <div class="modal fade" id="modal-delete-station-{{ station.id }}" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="h6 modal-title">Xác nhận xóa trạm</h2>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Bạn có chắc chắn muốn xóa trạm <strong>{{ station.name }}</strong> ({{ station.device_id }}) không?</p>
+                    <p class="text-danger mb-0"><small>Thao tác này không thể hoàn tác.</small></p>
+                </div>
+                <div class="modal-footer">
+                    <form method="post" action="{% url 'station-delete' station.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Xóa trạm</button>
+                    </form>
+                    <button type="button" class="btn btn-link text-gray ml-auto" data-dismiss="modal">Hủy</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="modal-edit-station-{{ station.id }}" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="h6 modal-title">Sửa trạm: {{ station.device_id }}</h2>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="post" action="{% url 'station-edit' station.id %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <div class="form-group mb-3">
+                            <label>Tên trạm</label>
+                            <input type="text" name="name" class="form-control" value="{{ station.name }}" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>Ký hiệu công trình</label>
+                            <input type="text" name="plant_code" class="form-control" value="{{ station.plant_code }}" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>Tỉnh/Thành</label>
+                            <select name="province_code" class="form-control" required>
+                                {% for code, label in province_choices %}
+                                    <option value="{{ code }}" {% if station.province_code == code %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6 mb-3">
+                                <label>Vĩ độ</label>
+                                <input type="number" step="any" name="latitude" class="form-control" value="{{ station.latitude|default:'' }}">
+                            </div>
+                            <div class="form-group col-md-6 mb-3">
+                                <label>Kinh độ</label>
+                                <input type="number" step="any" name="longitude" class="form-control" value="{{ station.longitude|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>Trạng thái thủ công</label>
+                            <select name="station_status" class="form-control">
+                                <option value="online" {% if station.station_status == 'online' %}selected{% endif %}>Online</option>
+                                <option value="offline" {% if station.station_status == 'offline' %}selected{% endif %}>Offline</option>
+                                <option value="maintenance" {% if station.station_status == 'maintenance' %}selected{% endif %}>Bảo trì</option>
+                            </select>
+                        </div>
+                        <div class="d-flex gap-3 flex-wrap mb-2">
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" class="custom-control-input" id="edit-is-active-{{ station.id }}" name="is_active" {% if station.is_active %}checked{% endif %}>
+                                <label class="custom-control-label" for="edit-is-active-{{ station.id }}">Kích hoạt</label>
+                            </div>
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" class="custom-control-input" id="edit-debug-mode-{{ station.id }}" name="debug_mode" {% if station.debug_mode %}checked{% endif %}>
+                                <label class="custom-control-label" for="edit-debug-mode-{{ station.id }}">Chế độ debug</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                        <button type="button" class="btn btn-link text-gray ml-auto" data-dismiss="modal">Đóng</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% include 'includes/footer.html' %}
+
+    <!-- ═══ WORKBENCH DRAWER ═══ -->
+    <div id="wb-backdrop" onclick="closeWorkbenchDrawer()"></div>
+    <div id="wb-drawer">
+        <div id="wb-drawer-header">
+            <span class="wb-title d-flex align-items-center flex-wrap" style="gap:10px;">
+                <span><i class="fas fa-tools mr-2 text-success"></i><span id="wb-drawer-title">Workbench</span></span>
+                <span id="wb-drawer-status" class="badge bg-secondary" style="font-size:0.72rem; padding:4px 10px; display:none;"></span>
+                <small class="text-muted" id="wb-drawer-lastseen" style="font-size:0.72rem;"></small>
+            </span>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="closeWorkbenchDrawer()" title="Đóng">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div style="position:relative; flex:1; display:flex; flex-direction:column;">
+            <div id="wb-loading">
+                <div class="spinner-border text-primary" role="status" style="width:2rem;height:2rem;"></div>
+                <span>Đang tải Workbench...</span>
+            </div>
+            <iframe id="wb-iframe" src="" onload="if(typeof onWbIframeLoad==='function') onWbIframeLoad();"></iframe>
+        </div>
+    </div>
+
+</main>
+{% endblock content %}
+
+{% block javascripts %}
+<script>
+(function() {
+    var backdrop = document.getElementById('wb-backdrop');
+    var drawer   = document.getElementById('wb-drawer');
+    var iframe   = document.getElementById('wb-iframe');
+    var loading  = document.getElementById('wb-loading');
+    var titleEl  = document.getElementById('wb-drawer-title');
+    var statusEl = document.getElementById('wb-drawer-status');
+    var lastSeenEl = document.getElementById('wb-drawer-lastseen');
+
+    window.openWorkbenchDrawer = function(url, stationName, isOnline, lastSeen) {
+        titleEl.textContent = stationName || 'Workbench';
+        if (statusEl) {
+            if (typeof isOnline !== 'undefined') {
+                statusEl.style.display = '';
+                statusEl.textContent = isOnline ? 'Online' : 'Offline';
+                statusEl.className = 'badge ' + (isOnline ? 'bg-success' : 'bg-danger');
+                statusEl.style.fontSize = '0.72rem';
+                statusEl.style.padding = '4px 10px';
+            } else {
+                statusEl.style.display = 'none';
+            }
+        }
+        if (lastSeenEl) {
+            lastSeenEl.textContent = lastSeen ? ('⏱ ' + lastSeen) : '';
+        }
+        loading.style.display = 'flex';
+        iframe.src = url;
+
+        backdrop.style.display = 'block';
+        document.body.style.overflow = 'hidden';
+
+        // Trigger transition
+        requestAnimationFrame(function() {
+            requestAnimationFrame(function() {
+                backdrop.classList.add('show');
+                drawer.classList.add('open');
+            });
+        });
+    };
+
+    window.closeWorkbenchDrawer = function() {
+        backdrop.classList.remove('show');
+        drawer.classList.remove('open');
+        document.body.style.overflow = '';
+
+        setTimeout(function() {
+            backdrop.style.display = 'none';
+            iframe.src = '';
+        }, 300);
+    };
+
+    window.onWbIframeLoad = function() {
+        loading.style.display = 'none';
+    };
+
+    // ESC để đóng
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeWorkbenchDrawer();
+    });
+})();
+</script>
+{% endblock javascripts %}

@@ -1,0 +1,84 @@
+{% extends "layouts/base.html" %}
+
+{% block title %} {{ page_title }} {% endblock %}
+
+{% block stylesheets %}{% endblock stylesheets %}
+
+{% block content %}
+<main class="content">
+    {% include 'includes/navigation.html' %}
+
+    <div class="py-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb breadcrumb-dark breadcrumb-transparent">
+                <li class="breadcrumb-item"><a href="/"><span class="fas fa-home"></span></a></li>
+                <li class="breadcrumb-item"><a href="{% url 'station-list-page' %}">Quản lý trạm</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ page_title }}</li>
+            </ol>
+        </nav>
+        <h1 class="h4">{{ page_title }}</h1>
+    </div>
+
+    <div class="card border-light shadow-sm mb-4">
+        <div class="card-body">
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="id_name">Tên trạm</label>
+                        {{ form.name }}
+                        {{ form.name.errors }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="id_plant_code">Ký hiệu công trình</label>
+                        {{ form.plant_code }}
+                        {{ form.plant_code.errors }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="id_province_code">Tỉnh/Thành</label>
+                        {{ form.province_code }}
+                        {{ form.province_code.errors }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="id_station_status">Trạng thái trạm</label>
+                        {{ form.station_status }}
+                        {{ form.station_status.errors }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="id_latitude">Vĩ độ</label>
+                        {{ form.latitude }}
+                        {{ form.latitude.errors }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="id_longitude">Kinh độ</label>
+                        {{ form.longitude }}
+                        {{ form.longitude.errors }}
+                    </div>
+                </div>
+
+                <div class="d-flex">
+                    <button type="submit" class="btn btn-primary mr-2">{{ submit_label }}</button>
+                    <a href="{% url 'station-list-page' %}" class="btn btn-outline-gray">Hủy</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% include 'includes/footer.html' %}
+</main>
+{% endblock content %}
+
+{% block javascripts %}{% endblock javascripts %}

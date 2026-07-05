@@ -1,0 +1,345 @@
+{% extends "layouts/base.html" %}
+
+{% block title %} Bản đồ trạm {% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl/dist/maplibre-gl.css" />
+<style>
+    #map {
+        width: 100%;
+        height: calc(100vh - 120px);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    .station-popup h6 { margin: 0 0 6px; font-weight: 700; }
+    .station-popup .info-row { font-size: 13px; margin-bottom: 3px; }
+    .station-popup .status-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #fff;
+    }
+    .status-badge.online { background: #10b981; }
+    .status-badge.warning { background: #f59e0b; }
+    .status-badge.offline { background: #ef4444; }
+
+    .station-marker {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+    }
+    .station-marker__label {
+        background: #fff;
+        border-radius: 6px;
+        padding: 2px 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #1a1a2e;
+        white-space: nowrap;
+        max-width: 130px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.22);
+        margin-bottom: 4px;
+        pointer-events: none;
+    }
+    .station-marker__dot {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 3px solid #fff;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        position: relative;
+    }
+    /* Vùng click ẩn rộng 44px quanh dot */
+    .station-marker__dot::before {
+        content: '';
+        position: absolute;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+    }
+    .station-marker.online .station-marker__dot  { background: #10b981; }
+    .station-marker.warning .station-marker__dot { background: #ffcc00; }
+    .station-marker.offline .station-marker__dot { background: #888888; }
+
+    .station-marker.online .station-marker__dot {
+        animation: marker-pulse 2s infinite;
+    }
+    @keyframes marker-pulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.6); }
+        50%       { box-shadow: 0 0 0 14px rgba(16,185,129,0); }
+    }
+    .station-marker.warning .station-marker__dot {
+        animation: marker-pulse-warn 2s infinite;
+    }
+    @keyframes marker-pulse-warn {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(255,204,0,0.6); }
+        50%       { box-shadow: 0 0 0 14px rgba(255,204,0,0); }
+    }
+    .station-marker.offline .station-marker__dot {
+        animation: none;
+        box-shadow: 0 0 6px rgba(255,68,68,0.7);
+    }
+
+    .map-legend {
+        position: absolute;
+        bottom: 30px;
+        left: 15px;
+        background: rgba(255,255,255,0.95);
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 13px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        z-index: 10;
+    }
+    .map-legend .legend-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 4px;
+    }
+    .map-legend .legend-item:last-child { margin-bottom: 0; }
+    .map-legend .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 8px;
+    }
+    .map-style-switcher {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        z-index: 10;
+    }
+    .map-style-switcher select {
+        padding: 6px 12px;
+        border-radius: 6px;
+        border: none;
+        background: rgba(255,255,255,0.95);
+        font-size: 13px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        cursor: pointer;
+    }
+    /* ── Watershed panel ── */
+    .ws-panel {
+        position: absolute;
+        top: 55px;
+        right: 15px;
+        z-index: 10;
+        background: rgba(255,255,255,0.97);
+        border-radius: 8px;
+        padding: 10px 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+        min-width: 175px;
+        max-width: 205px;
+    }
+    .ws-panel h6 { font-size: 12px; font-weight: 700; color: #333; margin: 0 0 7px; padding-bottom: 5px; border-bottom: 1px solid #e5e5e5; }
+    .ws-zone-item { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 2px 0; }
+    .ws-color-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .ws-zone-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ws-del-btn { background: none; border: none; color: #ef4444; font-size: 15px; cursor: pointer; padding: 0; line-height: 1; }
+    .ws-btn { width: 100%; padding: 5px 8px; border: none; border-radius: 5px; font-size: 12px; cursor: pointer; margin-top: 5px; }
+    .ws-btn-draw { background: #3b82f6; color: #fff; }
+    .ws-btn-draw:hover { background: #2563eb; }
+    .ws-btn-finish { background: #10b981; color: #fff; }
+    .ws-btn-cancel { background: #6b7280; color: #fff; }
+    .ws-hint { font-size: 11px; color: #6b7280; text-align: center; line-height: 1.5; margin-top: 5px; }
+    .ws-colors { display: flex; gap: 5px; justify-content: center; margin: 7px 0 2px; }
+    .ws-color-opt { width: 18px; height: 18px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+    .ws-color-opt:hover, .ws-color-opt.sel { border-color: #111; }
+
+    /* ── Weather forecast panel ── */
+    .weather-panel {
+        position: absolute;
+        bottom: 0; left: 0; right: 0;
+        background: rgba(255,255,255,0.98);
+        border-radius: 12px 12px 0 0;
+        box-shadow: 0 -4px 20px rgba(0,0,0,0.18);
+        z-index: 20;
+        max-height: 85%;
+        display: flex;
+        flex-direction: column;
+    }
+    .wp-header {
+        display: flex; align-items: flex-start; justify-content: space-between;
+        padding: 10px 16px 8px;
+        border-bottom: 1px solid #e5e5e5;
+        flex-shrink: 0;
+    }
+    .wp-title { font-size: 14px; font-weight: 700; color: #1f2937; }
+    .wp-coords { font-size: 11px; color: #6b7280; margin-top: 2px; display: block; }
+    .wp-header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-left: 12px; }
+    .wp-btn-pin { background: #3b82f6; color: #fff; border: none; border-radius: 5px; font-size: 11px; padding: 4px 9px; cursor: pointer; white-space: nowrap; }
+    .wp-btn-pin:hover { background: #2563eb; }
+    .wp-btn-close { background: none; border: none; font-size: 20px; line-height: 1; color: #6b7280; cursor: pointer; padding: 0 4px; }
+    .wp-tabs {
+        display: flex; gap: 3px; padding: 6px 14px 0;
+        border-bottom: 1px solid #e5e5e5; flex-shrink: 0;
+        overflow-x: auto;
+    }
+    .wp-tab {
+        font-size: 11px; padding: 4px 11px; border: none; border-radius: 5px 5px 0 0;
+        cursor: pointer; background: #f3f4f6; color: #374151;
+        border-bottom: 2px solid transparent; white-space: nowrap; flex-shrink: 0;
+    }
+    .wp-tab.active { background: #fff; border-bottom-color: #3b82f6; color: #1d4ed8; font-weight: 700; }
+    .wp-body { overflow-x: auto; overflow-y: auto; padding: 8px 14px 12px; flex: 1; min-height: 0; }
+    .wp-loading { font-size: 13px; color: #6b7280; text-align: center; padding: 22px 0; }
+    .wp-table { border-collapse: collapse; font-size: 11px; min-width: max-content; }
+    .wp-table thead th {
+        position: sticky; top: 0; background: #f9fafb;
+        font-weight: 600; color: #374151;
+        padding: 4px 3px; white-space: nowrap; z-index: 2;
+    }
+    .wp-table thead th.wp-col-model { left: 0; z-index: 3; min-width: 72px; text-align: left; padding-left: 6px; }
+    .wp-table td { padding: 2px 1px; }
+    .wp-row-label {
+        position: sticky; left: 0; background: #f9fafb; z-index: 1;
+        padding: 2px 8px 2px 6px; font-weight: 500; white-space: nowrap;
+        border-right: 1px solid #e5e7eb;
+    }
+    .wp-cell {
+        width: 26px; height: 20px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 10px; font-weight: 600; border-radius: 2px; cursor: default;
+        margin: 0 1px;
+    }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+
+<main class="content">
+
+    {% include 'includes/navigation.html' %}
+    <div class="py-4">
+    </div>
+    <div style="position: relative;">
+        <div id="map"></div>
+        <div class="map-style-switcher">
+            <select id="style-switcher">
+                <option value="Vệ tinh" selected>🛰️ Vệ tinh</option>
+                <option value="Bản đồ">🗺️ Bản đồ</option>
+                <option value="Tối giản">📍 Tối giản</option>
+            </select>
+        </div>
+        <div class="map-legend">
+            <div class="legend-item"><div class="dot" style="background:#10b981"></div> Online</div>
+            <div class="legend-item"><div class="dot" style="background:#ffcc00"></div> Cảnh báo</div>
+            <div class="legend-item"><div class="dot" style="background:#888888"></div> Offline</div>
+        </div>
+
+        <!-- Watershed panel -->
+        <div class="ws-panel" id="ws-panel">
+            <h6>🗺 Vùng lưu vực</h6>
+            <div id="ws-zones-list"></div>
+
+            <!-- Normal mode -->
+            <div id="ws-normal-mode">
+                <button class="ws-btn ws-btn-draw" onclick="startDrawWs()">✏️ Vẽ lưu vực mới</button>
+            </div>
+
+            <!-- Draw mode (hidden by default) -->
+            <div id="ws-draw-mode" style="display:none">
+                <div class="ws-hint">Click để thêm điểm<br>Double-click để kết thúc</div>
+                <div class="ws-colors">
+                    <div class="ws-color-opt sel" style="background:#ef4444" data-color="#ef4444" onclick="pickWsColor(this)"></div>
+                    <div class="ws-color-opt" style="background:#3b82f6" data-color="#3b82f6" onclick="pickWsColor(this)"></div>
+                    <div class="ws-color-opt" style="background:#10b981" data-color="#10b981" onclick="pickWsColor(this)"></div>
+                    <div class="ws-color-opt" style="background:#f59e0b" data-color="#f59e0b" onclick="pickWsColor(this)"></div>
+                    <div class="ws-color-opt" style="background:#8b5cf6" data-color="#8b5cf6" onclick="pickWsColor(this)"></div>
+                </div>
+                <button class="ws-btn ws-btn-finish" onclick="finishDrawWs()">✓ Hoàn thành</button>
+                <button class="ws-btn ws-btn-cancel" onclick="cancelDrawWs()">✕ Hủy</button>
+            </div>
+        </div>
+
+        <!-- Weather forecast panel (bottom sheet) -->
+        <div class="weather-panel" id="weather-panel" style="display:none">
+            <div class="wp-header">
+                <div>
+                    <span class="wp-title" id="wp-zone-name">—</span>
+                    <span class="wp-coords" id="wp-coords"></span>
+                </div>
+                <div class="wp-header-actions" style="flex:1;justify-content:flex-end;flex-wrap:wrap;gap:10px">
+                    <!-- Legend -->
+                    <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:#374151">
+                        <span style="white-space:nowrap;font-weight:600">Lượng mưa (mm)</span>
+                        <div style="display:flex;align-items:center;gap:2px">
+                            <div style="width:22px;height:14px;background:#b3d9ff;border-radius:2px"></div><span>0.5</span>
+                            <div style="width:22px;height:14px;background:#70b8ff;border-radius:2px"></div><span>1</span>
+                            <div style="width:22px;height:14px;background:#40c0c8;border-radius:2px"></div><span>2</span>
+                            <div style="width:22px;height:14px;background:#36b37e;border-radius:2px"></div><span>5</span>
+                            <div style="width:22px;height:14px;background:#abcc46;border-radius:2px"></div><span>10</span>
+                            <div style="width:22px;height:14px;background:#ffe818;border-radius:2px"></div><span>20</span>
+                            <div style="width:22px;height:14px;background:#ff8c00;border-radius:2px"></div><span>50</span>
+                            <div style="width:22px;height:14px;background:#e8001e;border-radius:2px"></div><span>100</span>
+                        </div>
+                    </div>
+                    <button class="wp-btn-pin" id="wp-btn-pin" onclick="startForecastPointMode()">✎ Chấm điểm dự báo</button>
+                    <button class="wp-btn-close" onclick="closeWeatherPanel()" title="Đóng">×</button>
+                </div>
+            </div>
+            <div class="wp-tabs" id="wp-tabs"></div>
+            <div class="wp-body" id="wp-body">
+                <div class="wp-loading" id="wp-loading">Đang tải dữ liệu dự báo...</div>
+                <div id="wp-table-container" style="display:none;overflow-x:auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal nhập tên lưu vực -->
+    <div class="modal fade" id="wsNameModal" tabindex="-1" aria-labelledby="wsNameModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width:380px">
+            <div class="modal-content">
+                <div class="modal-header py-2 px-3">
+                    <h6 class="modal-title mb-0" id="wsNameModalLabel">🗺 Đặt tên vùng lưu vực</h6>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body py-3 px-3">
+                    <label for="ws-name-input" class="form-label" style="font-size:13px">Tên vùng</label>
+                    <input type="text" id="ws-name-input" class="form-control" placeholder="VD: Lưu vực sông Đà">
+                </div>
+                <div class="modal-footer py-2 px-3">
+                    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal" onclick="_wsCancelModal()">Hủy</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="_wsConfirmModal()">Lưu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal xác nhận xóa lưu vực -->
+    <div class="modal fade" id="wsDeleteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width:360px">
+            <div class="modal-content">
+                <div class="modal-header py-2 px-3">
+                    <h6 class="modal-title mb-0">⚠️ Xác nhận xóa</h6>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body py-3 px-3">
+                    <p class="mb-0" style="font-size:14px">Xóa vùng "<strong id="ws-del-name"></strong>"?</p>
+                </div>
+                <div class="modal-footer py-2 px-3">
+                    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="_wsConfirmDelete()">Xóa</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+{% endblock content %}
+
+{% load static %}
+{% block javascripts %}
+<script src="https://unpkg.com/maplibre-gl/dist/maplibre-gl.js"></script>
+{{ stations_data|json_script:"stations-data" }}
+<script>window.__MAP_CFG={k:"{{ goong_maptiles_key }}"};</script>
+<script src="{% static 'assets/js/stations-map.js' %}"></script>
+{% endblock %}

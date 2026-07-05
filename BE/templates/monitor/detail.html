@@ -1,0 +1,353 @@
+{% extends "layouts/base.html" %}
+
+{% block title %} Quan trắc {% endblock %}
+
+{% block stylesheets %}
+<style>
+    /* ── Monitor Detail — Command Center style ── */
+    .mdx-wrap { padding: 16px 0 24px; }
+
+    /* Header */
+    .mdx-header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:28px; }
+    .mdx-title { font-size:2.25rem; font-weight:700; color:#11162a; margin:0; letter-spacing:-.02em; line-height:1.05; }
+    .mdx-subtitle { color:#46464d; font-size:.95rem; margin:6px 0 0; }
+    .mdx-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .mdx-btn { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:10px; font-size:.78rem; font-weight:600; cursor:pointer; transition:all .15s; border:1px solid #c7c6cd; background:#fff; color:#11162a; text-decoration:none; }
+    .mdx-btn:hover { background:#f2f4f7; color:#11162a; text-decoration:none; }
+    .mdx-btn-primary { background:#11162a; color:#fff; border-color:#11162a; box-shadow:0 4px 12px rgba(17,22,42,.2); }
+    .mdx-btn-primary:hover { background:#262b40; color:#fff; }
+    .mdx-update-pill { display:inline-flex; align-items:center; gap:8px; background:#f2f4f7; border:1px solid #E2E8F0; padding:6px 12px; border-radius:999px; font-size:.72rem; font-weight:600; color:#46464d; }
+
+    /* Card */
+    .mdx-card { background:rgba(255,255,255,.92); backdrop-filter:blur(10px); border:1px solid #E2E8F0; border-radius:20px; overflow:hidden; box-shadow:0 4px 20px rgba(38,43,64,.06); transition:transform .25s, box-shadow .25s; display:flex; flex-direction:column; height:100%; }
+    .mdx-card:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(38,43,64,.10); }
+    .mdx-card-head { padding:18px 20px; display:flex; justify-content:space-between; align-items:center; gap:12px; color:#fff !important; }
+    .mdx-card-head, .mdx-card-head *, .mdx-card-head .mdx-card-title, .mdx-card-head i, .mdx-card-head span { color:#fff !important; }
+    .mdx-card-head .mdx-card-title { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin:0; display:flex; align-items:center; gap:10px; }
+    .mdx-card-head .mdx-card-title i { font-size:1.1rem; }
+    .mdx-card-head.bg-secondary { background:#0058be !important; color:#fff; }
+    .mdx-card-head.bg-success   { background:#10B981 !important; color:#fff; }
+    .mdx-card-head.bg-warning   { background:#F59E0B !important; color:#fff; }
+    .mdx-card-head.bg-primary   { background:#11162a !important; color:#fff; }
+    .mdx-card-head.bg-tertiary  { background:#7a5a14 !important; color:#fff; }
+    .mdx-card-head.bg-danger    { background:#ba1a1a !important; color:#fff; }
+
+    .mdx-card-body { padding:20px; flex:1; }
+    .mdx-bigval { display:flex; align-items:baseline; gap:8px; margin-bottom:20px; line-height:1; }
+    .mdx-bigval .num { font-size:2.6rem; font-weight:700; letter-spacing:-.02em; line-height:1; }
+    .mdx-bigval .unit { font-size:.78rem; font-weight:600; color:#46464d; text-transform:uppercase; letter-spacing:.04em; }
+    .num.tx-secondary { color:#0058be; }
+    .num.tx-success   { color:#10B981; }
+    .num.tx-warning   { color:#F59E0B; }
+    .num.tx-primary   { color:#11162a; }
+    .num.tx-danger    { color:#ba1a1a; }
+
+    .mdx-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #E2E8F0; }
+    .mdx-row:last-child { border-bottom:none; padding-bottom:0; }
+    .mdx-row-label { font-size:.72rem; font-weight:600; color:#46464d; letter-spacing:.02em; }
+    .mdx-row-time  { font-size:.66rem; color:#77767d; margin-top:2px; }
+    .mdx-row-val   { font-family:'Be Vietnam Pro', monospace; font-size:.92rem; font-weight:700; color:#11162a; letter-spacing:.01em; text-align:right; }
+    .mdx-row-val .u { font-size:.65rem; font-weight:500; color:#77767d; margin-left:3px; }
+    .mdx-row-val.muted { color:#77767d; }
+
+    /* Generation cards (unit boxes) */
+    .mdx-units { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .mdx-unit-box { background:#f2f4f7; border:1px solid #E2E8F0; border-radius:14px; padding:14px; }
+    .mdx-unit-head { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
+    .mdx-unit-head .mdx-row-label { font-size:.72rem; }
+    .mdx-unit-head .ok { color:#10B981; font-size:1rem; }
+    .mdx-unit-val { font-size:1.35rem; font-weight:700; color:#11162a; line-height:1.1; }
+    .mdx-unit-unit { font-size:.7rem; color:#77767d; display:block; margin-top:2px; }
+    .mdx-unit-time { font-size:.62rem; color:#77767d; margin-top:4px; }
+
+    /* Status pill bottom */
+    .mdx-status-bar { height:24px; border-radius:999px; display:flex; align-items:center; justify-content:center; gap:6px; padding:0 12px; margin-top:14px; font-size:.62rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
+    .mdx-status-bar.compliant { background:rgba(16,185,129,.12); color:#10B981; }
+    .mdx-status-bar.alert     { background:rgba(186,26,26,.12); color:#ba1a1a; }
+
+    .mdx-head-side { display:flex; align-items:center; gap:8px; font-size:.62rem; font-weight:700; letter-spacing:.04em; }
+    .mdx-status-dot { width:8px; height:8px; border-radius:50%; background:#10B981; position:relative; }
+    .mdx-status-dot::after { content:''; position:absolute; inset:0; border-radius:50%; background:currentColor; opacity:.5; animation:mdx-pulse 1.6s ease-out infinite; }
+    @keyframes mdx-pulse { 0% { transform:scale(1); opacity:.5; } 100% { transform:scale(2.5); opacity:0; } }
+
+    /* Generation card horizontal layout (col-lg-6) */
+    .mdx-gen-body { display:flex; gap:24px; align-items:center; padding:20px; flex-wrap:wrap; }
+    .mdx-gen-total { flex:0 0 auto; min-width:140px; }
+    .mdx-gen-total .num { font-size:2.4rem; font-weight:700; color:#11162a; letter-spacing:-.02em; }
+    .mdx-gen-total .lab { font-size:.66rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#46464d; display:block; margin-top:2px; }
+    .mdx-gen-units { flex:1 1 280px; display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+
+    /* WS live dot */
+    #ws-live-dot { width:10px; height:10px; border-radius:50%; background:#6c757d; display:inline-block; transition:background .3s; }
+    .live-pulse { animation: ws-blink 0.6s ease 2; }
+    @keyframes ws-blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    /* Nháy đỏ cho giá trị chưa tính */
+    @keyframes val-blink { 0%,100% { color:#dc3545; opacity:1; } 50% { color:#dc3545; opacity:.15; } }
+    .val-null { animation: val-blink 1s ease-in-out infinite; font-weight:700; color:#dc3545 !important; }
+
+    @media (max-width: 575.98px) {
+        .mdx-title { font-size:1.6rem; }
+        .mdx-bigval .num { font-size:2rem; }
+        .mdx-units, .mdx-gen-units { grid-template-columns:1fr; }
+    }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+<main class="content">
+    {% include 'includes/navigation.html' %}
+
+    <div class="mdx-wrap">
+
+        <!-- Header -->
+        <div class="mdx-header">
+            <div>
+                <h2 class="mdx-title">Quan trắc hệ thống</h2>
+            </div>
+            <div class="mdx-actions">
+                <span class="mdx-update-pill">
+                    <span id="ws-live-dot" title="Realtime: đang kết nối..."></span>
+                    Cập nhật: {% now "d/m/Y H:i" %}
+                </span>
+                <a href="{% url 'calculated-values' %}" class="mdx-btn mdx-btn-primary">
+                    <i class="fas fa-cog"></i> Cấu hình
+                </a>
+            </div>
+        </div>
+
+        <!-- Data Grid Row 1: Inflow / Levels / Rain -->
+        <div class="row">
+            <!-- LƯU LƯỢNG VÀO -->
+            <div class="col-12 col-lg-4 mb-4">
+                <div class="mdx-card">
+                    <div class="mdx-card-head bg-secondary">
+                        <h3 class="mdx-card-title"><i class="fas fa-water"></i> LƯU LƯỢNG VÀO</h3>
+                        <i class="fas fa-ellipsis-v" style="opacity:.5;"></i>
+                    </div>
+                    <div class="mdx-card-body">
+                        <div class="mdx-bigval">
+                            <span class="num tx-secondary summary-qvao">{% if data.Q_vao %}{{ data.Q_vao.value|floatformat:2 }}{% else %}--{% endif %}</span>
+                            <span class="unit">m³/s</span>
+                        </div>
+                        <div class="mdx-row">
+                            <div>
+                                <div class="mdx-row-label">Q vào - Hồ chứa</div>
+                                <div class="mdx-row-time row-qvao-time">{% if data.Q_vao %}{{ data.Q_vao.time|date:"d/m/Y H:i" }}{% else %}--{% endif %}</div>
+                            </div>
+                            <div class="mdx-row-val"><span class="row-qvao-val">{% if data.Q_vao %}{{ data.Q_vao.value|floatformat:2 }}{% else %}--{% endif %}</span><span class="u">m³/s</span></div>
+                        </div>
+                        <div class="mdx-row">
+                            <div>
+                                <div class="mdx-row-label">Q vào tbt - Hồ chứa</div>
+                                <div class="mdx-row-time row-qvaotbt-time">{% if data.Q_vao_tbt %}{{ data.Q_vao_tbt.time|date:"d/m/Y H:i" }}{% else %}--{% endif %}</div>
+                            </div>
+                            <div class="mdx-row-val"><span class="row-qvaotbt-val">{% if data.Q_vao_tbt %}{{ data.Q_vao_tbt.value|floatformat:2 }}{% else %}--{% endif %}</span><span class="u">m³/s</span></div>
+                        </div>
+                        <div class="mdx-row">
+                            <div>
+                                <div class="mdx-row-label">Q vào dự báo</div>
+                                <div class="mdx-row-time row-qvaodb-time">{% if data.Q_vao_db %}{{ data.Q_vao_db.time|date:"d/m/Y H:i" }}{% else %}--{% endif %}</div>
+                            </div>
+                            <div class="mdx-row-val"><span class="row-qvaodb-val">{% if data.Q_vao_db %}{{ data.Q_vao_db.value|floatformat:3 }}{% else %}--{% endif %}</span><span class="u">m³/s</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MỰC NƯỚC - DUNG TÍCH -->
+            <div class="col-12 col-lg-4 mb-4">
+                <div class="mdx-card">
+                    <div class="mdx-card-head bg-success">
+                        <h3 class="mdx-card-title"><i class="fas fa-ruler-vertical"></i> MỰC NƯỚC - DUNG TÍCH</h3>
+                        <i class="fas fa-chart-area" style="opacity:.5;"></i>
+                    </div>
+                    <div class="mdx-card-body">
+                        <div class="mdx-bigval">
+                            <span class="num tx-success summary-zho">{% if data.Z_ho %}{{ data.Z_ho.value|floatformat:3 }}{% else %}--{% endif %}</span>
+                            <span class="unit">m</span>
+                        </div>
+                        <div class="mdx-row">
+                            <div>
+                                <div class="mdx-row-label">Hồ chứa</div>
+                                <div class="mdx-row-time row-zho-time">{% if data.Z_ho %}{{ data.Z_ho.time|date:"d/m/Y H:i" }}{% else %}--{% endif %}</div>
+                            </div>
+                            <div class="mdx-row-val"><span class="row-zho-val">{% if data.Z_ho %}{{ data.Z_ho.value|floatformat:3 }}{% else %}--{% endif %}</span><span class="u">m</span></div>
+                        </div>
+                        <div class="mdx-row">
+                            <div>
+                                <div class="mdx-row-label">V - Hồ chứa</div>
+                                <div class="mdx-row-time row-vho-time">{% if data.V %}{{ data.V.time|date:"d/m/Y H:i" }}{% else %}--{% endif %}</div>
+                            </div>
+                            <div class="mdx-row-val"><span class="row-vho-val">{% if data.V %}{{ data.V.value|floatformat:0 }}{% else %}--{% endif %}</span><span class="u">m³</span></div>
+                        </div>
+                        <div class="mdx-row">
+                            <div>
+                                <div class="mdx-row-label">Hạ lưu</div>
+                                <div class="mdx-row-time row-zhaluu-time">{% if data.Z_ha_luu %}{{ data.Z_ha_luu.time|date:"d/m/Y H:i" }}{% else %}--{% endif %}</div>
+                            </div>
+                            <div class="mdx-row-val"><span class="row-zhaluu-val">{% if data.Z_ha_luu %}{{ data.Z_ha_luu.value|floatformat:3 }}{% else %}--{% endif %}</span><span class="u">m</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MƯA LƯU VỰC 24H -->
+            <div class="col-12 col-lg-4 mb-4">
+                <div class="mdx-card">
+                    <div class="mdx-card-head bg-warning">
+                        <h3 class="mdx-card-title"><i class="fas fa-cloud-rain"></i> MƯA LƯU VỰC 24H</h3>
+                        <i class="fas fa-broadcast-tower" style="opacity:.5;"></i>
+                    </div>
+                    <div class="mdx-card-body">
+                        <div class="mdx-bigval">
+                            <span class="num tx-warning">{% if data.rain_24h %}{{ data.rain_24h.value|floatformat:1 }}{% else %}0{% endif %}</span>
+                            <span class="unit">mm</span>
+                        </div>
+                        {% for rain in rain_stations %}
+                        <div class="mdx-row">
+                            <div>
+                                <div class="mdx-row-label">{{ rain.name }}</div>
+                                <div class="mdx-row-time">{{ rain.time|date:"d/m/Y H:i"|default:"--" }}</div>
+                            </div>
+                            <div class="mdx-row-val"><span>{{ rain.value|floatformat:0|default:"0" }}</span><span class="u">mm</span></div>
+                        </div>
+                        {% empty %}
+                        <div class="mdx-row">
+                            <div>
+                                <div class="mdx-row-label">Chưa có trạm mưa</div>
+                                <div class="mdx-row-time">--</div>
+                            </div>
+                            <div class="mdx-row-val muted"><span>0</span><span class="u">mm</span></div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Grid Row 2: Generation (6) / Discharges (3+3) -->
+        <div class="row">
+            <!-- LƯU LƯỢNG QUA NHÀ MÁY -->
+            <div class="col-12 col-lg-6 mb-4">
+                <div class="mdx-card">
+                    <div class="mdx-card-head bg-primary">
+                        <h3 class="mdx-card-title"><i class="fas fa-bolt"></i> LƯU LƯỢNG QUA NHÀ MÁY</h3>
+                        <div class="mdx-head-side">
+                            <span class="mdx-status-dot"></span>
+                            <span>POWERING GRID</span>
+                        </div>
+                    </div>
+                    <div class="mdx-gen-body">
+                        <div class="mdx-gen-total">
+                            <span class="num summary-qphat">{% if data.Q_phat %}{{ data.Q_phat.value|floatformat:3 }}{% else %}0{% endif %}</span>
+                            <span class="lab">Tổng m³/s</span>
+                        </div>
+                        <div class="mdx-gen-units">
+                            <div class="mdx-unit-box">
+                                <div class="mdx-unit-head">
+                                    <span class="mdx-row-label">Unit H1</span>
+                                    <i class="fas fa-check-circle ok"></i>
+                                </div>
+                                <div class="mdx-unit-val row-qh1-val">{% if data.Q_H1 %}{{ data.Q_H1.value|floatformat:3 }}{% else %}0{% endif %}</div>
+                                <span class="mdx-unit-unit">m³/s</span>
+                                <div class="mdx-unit-time row-qh1-time">{% if data.Q_H1 %}{{ data.Q_H1.time|date:"d/m/Y H:i" }}{% else %}--{% endif %}</div>
+                            </div>
+                            <div class="mdx-unit-box">
+                                <div class="mdx-unit-head">
+                                    <span class="mdx-row-label">Unit H2</span>
+                                    <i class="fas fa-check-circle ok"></i>
+                                </div>
+                                <div class="mdx-unit-val row-qh2-val">{% if data.Q_H2 %}{{ data.Q_H2.value|floatformat:3 }}{% else %}0{% endif %}</div>
+                                <span class="mdx-unit-unit">m³/s</span>
+                                <div class="mdx-unit-time row-qh2-time">{% if data.Q_H2 %}{{ data.Q_H2.time|date:"d/m/Y H:i" }}{% else %}--{% endif %}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DISCHARGE GROUP -->
+            <div class="col-12 col-lg-6 mb-4">
+                <div class="row">
+                    <!-- LƯU LƯỢNG XẢ -->
+                    <div class="col-12 col-md-6 mb-4 mb-md-0">
+                        <div class="mdx-card">
+                            <div class="mdx-card-head bg-tertiary">
+                                <h3 class="mdx-card-title"><i class="fas fa-tint"></i> LƯU LƯỢNG XẢ</h3>
+                            </div>
+                            <div class="mdx-card-body">
+                                <div class="mdx-bigval">
+                                    <span class="num tx-primary summary-qxa">{% if data.Q_xa %}{{ data.Q_xa.value|floatformat:3 }}{% else %}0{% endif %}</span>
+                                    <span class="unit">m³/s</span>
+                                </div>
+                                <div class="mdx-row">
+                                    <div>
+                                        <div class="mdx-row-label">Tràn tự do</div>
+                                        <div class="mdx-row-time row-qtd-time">{% if data.Q_Tran %}{{ data.Q_Tran.time|date:"d/m/Y H:i" }}{% else %}--{% endif %}</div>
+                                    </div>
+                                    <div class="mdx-row-val"><span class="row-qtd-val">{% if data.Q_Tran %}{{ data.Q_Tran.value|floatformat:0 }}{% else %}0{% endif %}</span><span class="u">m³/s</span></div>
+                                </div>
+                                <div class="mdx-row">
+                                    <div>
+                                        <div class="mdx-row-label">Độ mở XTT</div>
+                                        <div class="mdx-row-time row-axtt-time">{% if data.A_XTT %}{{ data.A_XTT.time|date:"d/m/Y H:i" }}{% else %}--{% endif %}</div>
+                                    </div>
+                                    <div class="mdx-row-val"><span class="row-axtt-val">{% if data.A_XTT %}{{ data.A_XTT.value|floatformat:3 }}{% else %}0{% endif %}</span><span class="u">m</span></div>
+                                </div>
+                                <div class="mdx-row">
+                                    <div>
+                                        <div class="mdx-row-label">XTT</div>
+                                        <div class="mdx-row-time row-qxtt-time">{% if data.Q_XTT %}{{ data.Q_XTT.time|date:"d/m/Y H:i" }}{% else %}--{% endif %}</div>
+                                    </div>
+                                    <div class="mdx-row-val"><span class="row-qxtt-val">{% if data.Q_XTT %}{{ data.Q_XTT.value|floatformat:3 }}{% else %}0{% endif %}</span><span class="u">m³/s</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- XẢ TỐI THIỂU -->
+                    <div class="col-12 col-md-6">
+                        <div class="mdx-card">
+                            <div class="mdx-card-head bg-danger">
+                                <h3 class="mdx-card-title"><i class="fas fa-tachometer-alt"></i> XẢ TỐI THIỂU</h3>
+                            </div>
+                            <div class="mdx-card-body">
+                                <div class="mdx-bigval">
+                                    <span class="num tx-danger summary-qxtttt">{% if data.Q_XTT_tt %}{{ data.Q_XTT_tt.value|floatformat:3 }}{% else %}0{% endif %}</span>
+                                    <span class="unit">m³/s</span>
+                                </div>
+                                <div class="mdx-row">
+                                    <div>
+                                        <div class="mdx-row-label">Độ mở XTT</div>
+                                        <div class="mdx-row-time row-axtttt-time">{% if data.A_XTT_tt %}{{ data.A_XTT_tt.time|date:"d/m/Y H:i" }}{% else %}--{% endif %}</div>
+                                    </div>
+                                    <div class="mdx-row-val"><span class="row-axtttt-val">{% if data.A_XTT_tt %}{{ data.A_XTT_tt.value|floatformat:3 }}{% else %}0{% endif %}</span><span class="u">m</span></div>
+                                </div>
+                                <div class="mdx-row">
+                                    <div>
+                                        <div class="mdx-row-label">XTT</div>
+                                        <div class="mdx-row-time row-qxtttt-time">{% if data.Q_XTT_tt %}{{ data.Q_XTT_tt.time|date:"d/m/Y H:i" }}{% else %}--{% endif %}</div>
+                                    </div>
+                                    <div class="mdx-row-val"><span class="row-qxtttt-val">{% if data.Q_XTT_tt %}{{ data.Q_XTT_tt.value|floatformat:3 }}{% else %}0{% endif %}</span><span class="u">m³/s</span></div>
+                                </div>
+                                <div class="mdx-status-bar compliant">
+                                    <i class="fas fa-shield-alt"></i> Status: Compliant
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</main>
+{% endblock content %}
+
+{% block javascripts %}
+{% load static %}
+<script src="{% static 'assets/js/monitor-detail.js' %}"></script>
+{% endblock javascripts %}
+

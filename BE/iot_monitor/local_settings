@@ -1,0 +1,56 @@
+# iot_monitor/local_settings.py
+# Ghi đè settings.py cho môi trường local development.
+# File này KHÔNG được commit lên git.
+
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+# ── Bảo mật ─────────────────────────────────────────────
+SECRET_KEY = 'qgc2jmdva)u_5o)++5ik=#2keg!g=0vo5t)fiid02v78#qeg5h'
+DEBUG = True
+ALLOWED_HOSTS = ['*']
+CSRF_TRUSTED_ORIGINS = [
+    'http://localhost',
+    'http://127.0.0.1',
+    'https://*.ngrok-free.app',
+]
+
+# ── Database (SQLite cho local) ──────────────────────────
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    }
+}
+
+# ── Redis ────────────────────────────────────────────────
+REDIS_BROKER_URL = 'redis://127.0.0.1:6379/1'
+REDIS_CACHE_URL  = 'redis://127.0.0.1:6379/2'
+
+# ── Django Channels ──────────────────────────────────────
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels_redis.core.RedisChannelLayer',
+        'CONFIG': {
+            'hosts': [('127.0.0.1', 6379)],
+        },
+    },
+}
+
+# ── MQTT Broker ──────────────────────────────────────────
+MQTT_BROKER = 'mqtt.potecovietnam.com'
+MQTT_PORT   = 1883
+MQTT_USER   = 'Admin'
+MQTT_PASS   = 'Admin@Mqtt2026'
+
+# ── Maps / API keys ──────────────────────────────────────
+GOONG_MAPTILES_KEY = 'F36U8fZsPfW2yr97XHISwvib2TdJIyq4LLaGwYQ4'
+METEOBLUE_API_KEY  = '3LsfAgiZKodBXp52'
+
+# ── Email (console backend cho local) ────────────────────
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+# ── Locale ───────────────────────────────────────────────
+LANGUAGE_CODE = 'vi'
+TIME_ZONE     = 'Asia/Ho_Chi_Minh'

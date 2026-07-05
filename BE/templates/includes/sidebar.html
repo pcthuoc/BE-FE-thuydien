@@ -1,0 +1,189 @@
+{% load static %}
+    <nav id="sidebarMenu" class="sidebar d-md-block bg-primary text-white collapse px-4">
+        <div class="sidebar-sticky pt-3 mx-auto d-flex flex-column" style="height: calc(100vh - 1rem);">
+            <!-- Logo luôn hiển thị ở đầu sidebar -->
+            <div class="sidebar-brand text-center pb-3 mb-2" style="border-bottom: 1px solid rgba(255,255,255,0.15);">
+                <a href="{% url 'dashboard' %}">
+                    <img src="{% static 'assets/img/brand/poteco-logo.png' %}" height="40" alt="Logo" style="max-width:100%; object-fit:contain;">
+                </a>
+            </div>
+            <div class="user-card d-flex d-md-none align-items-center justify-content-between justify-content-md-center pb-4">
+            <div class="d-flex align-items-center">
+                <div class="user-avatar lg-avatar mr-4">
+                    <i class="fas fa-user-circle text-white" style="font-size:2.8rem;"></i>
+                </div>
+                <div class="d-block">
+                <h2 class="h6">
+                    {{ request.user.username }}
+                </h2>
+                <a href="{% url 'logout' %}" class="btn btn-secondary text-dark btn-xs">
+                    <span class="mr-2"><span class="fas fa-sign-out-alt"></span></span>Đăng xuất</a>
+                </div>
+            </div>
+            <div class="collapse-close d-md-none">
+                <a href="#sidebarMenu" class="fas fa-times" data-toggle="collapse"
+                    data-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="true"
+                    aria-label="Toggle navigation"></a>
+            </div>
+            </div>
+            <ul class="nav flex-column">
+            <li class="nav-item {% if segment == 'dashboard' %} active {% endif %}">
+                <a href="{% url 'dashboard' %}" class="nav-link">
+                    <span class="sidebar-icon"><span class="fas fa-home"></span></span>
+                    <span>Trang chủ</span>
+                </a>
+            </li>
+            <li class="nav-item {% if segment == 'monitor' %} active {% endif %}">
+                <a href="{% url 'monitor' %}" class="nav-link">
+                    <span class="sidebar-icon"><span class="fas fa-tv"></span></span>
+                    <span>Quan trắc</span>
+                </a>
+            </li>
+            <li class="nav-item {% if segment == 'operation-plan' %} active {% endif %}">
+                <a href="{% url 'operation-plan' %}" class="nav-link">
+                    <span class="sidebar-icon"><span class="fas fa-water"></span></span>
+                    <span>Vận hành</span>
+                </a>
+            </li>
+            <li class="nav-item {% if segment == 'data-transmission' %} active {% endif %}">
+                <a href="{% url 'data-transmission' %}" class="nav-link">
+                    <span class="sidebar-icon"><span class="fas fa-exchange-alt"></span></span>
+                    <span>Truyền dữ liệu</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <span class="nav-link {% if segment == 'stations-dashboard' or segment == 'stations-map' or segment == 'station-list' or segment == 'station-workbench' or segment == 'readings' or segment == 'sensor-config' %}{% else %}collapsed{% endif %} d-flex justify-content-between align-items-center" data-toggle="collapse" data-target="#submenu-tram">
+                <span>
+                    <span class="sidebar-icon"><span class="fas fa-broadcast-tower"></span></span>
+                    Trạm
+                </span>
+                <span class="link-arrow"><span class="fas fa-chevron-right"></span></span>
+                </span>
+                <div class="multi-level collapse {% if segment == 'stations-dashboard' or segment == 'stations-map' or segment == 'station-list' or segment == 'station-workbench' or segment == 'readings' or segment == 'sensor-config' %}show{% endif %}" role="list" id="submenu-tram" aria-expanded="false">
+                    <ul class="flex-column nav">
+                        <li class="nav-item {% if segment == 'stations-dashboard' %} active {% endif %}">
+                            <a class="nav-link" href="{% url 'stations-dashboard' %}">
+                                <span class="sidebar-icon"><span class="fas fa-tachometer-alt"></span></span>
+                                <span>Tổng quan trạm</span>
+                            </a>
+                        </li>
+                        <li class="nav-item {% if segment == 'stations-map' %} active {% endif %}">
+                            <a class="nav-link" href="{% url 'stations-map' %}">
+                                <span class="sidebar-icon"><span class="fas fa-map-marked-alt"></span></span>
+                                <span>Bản đồ trạm</span>
+                            </a>
+                        </li>
+                        <li class="nav-item {% if segment == 'station-list' or segment == 'station-workbench' or segment == 'readings' or segment == 'sensor-config' %} active {% endif %}">
+                            <a class="nav-link" href="{% url 'station-list-page' %}">
+                                <span class="sidebar-icon"><span class="fas fa-list"></span></span>
+                                <span>Quản lý trạm</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+
+            <li class="nav-item">
+                <span class="nav-link {% if segment != 'reports-legal' and segment != 'reports-data-table' and segment != 'reports-sensor-data' %}collapsed{% endif %} d-flex justify-content-between align-items-center" data-toggle="collapse" data-target="#submenu-baocao">
+                <span>
+                    <span class="sidebar-icon"><span class="fas fa-file-alt"></span></span>
+                    Báo cáo
+                </span>
+                <span class="link-arrow"><span class="fas fa-chevron-right"></span></span>
+                </span>
+                <div class="multi-level collapse {% if segment == 'reports-legal' or segment == 'reports-data-table' or segment == 'reports-sensor-data' %}show{% endif %}" role="list" id="submenu-baocao" aria-expanded="false">
+                    <ul class="flex-column nav">
+                        <li class="nav-item {% if segment == 'reports-legal' %} active {% endif %}">
+                            <a class="nav-link" href="{% url 'reports-legal' %}">
+                                <span class="sidebar-icon"><span class="fas fa-balance-scale"></span></span>
+                                <span>Báo cáo pháp lý</span>
+                            </a>
+                        </li>
+                        <li class="nav-item {% if segment == 'reports-data-table' %} active {% endif %}">
+                            <a class="nav-link" href="{% url 'reports-data-table' %}">
+                                <span class="sidebar-icon"><span class="fas fa-bolt"></span></span>
+                                <span>Báo cáo phát điện</span>
+                            </a>
+                        </li>
+                        <li class="nav-item {% if segment == 'reports-sensor-data' %} active {% endif %}">
+                            <a class="nav-link" href="{% url 'reports-sensor-data' %}">
+                                <span class="sidebar-icon"><span class="fas fa-table"></span></span>
+                                <span>Số liệu quan trắc</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+
+            <li class="nav-item">
+                <span class="nav-link {% if segment == 'station-list' or segment == 'station-workbench' or segment == 'readings' or segment == 'sensor-config' or segment == 'interpolation-tables' or segment == 'calculated-values' or segment == 'project-settings' or segment == 'alert-rules' %}{% else %}collapsed{% endif %} d-flex justify-content-between align-items-center" data-toggle="collapse" data-target="#submenu-cauhinh">
+                <span>
+                    <span class="sidebar-icon"><span class="fas fa-cogs"></span></span>
+                    Cấu hình
+                </span>
+                <span class="link-arrow"><span class="fas fa-chevron-right"></span></span>
+                </span>
+                <div class="multi-level collapse {% if segment == 'station-list' or segment == 'station-workbench' or segment == 'readings' or segment == 'sensor-config' or segment == 'interpolation-tables' or segment == 'calculated-values' or segment == 'project-settings' or segment == 'alert-rules' %}show{% endif %}" role="list" id="submenu-cauhinh" aria-expanded="false">
+                    <ul class="flex-column nav">
+                        <li class="nav-item {% if segment == 'interpolation-tables' %} active {% endif %}">
+                            <a class="nav-link" href="{% url 'interpolation-tables' %}">
+                                <span class="sidebar-icon"><span class="fas fa-table"></span></span>
+                                <span>Bảng nội suy</span>
+                            </a>
+                        </li>
+                        <li class="nav-item {% if segment == 'calculated-values' %} active {% endif %}">
+                            <a class="nav-link" href="{% url 'calculated-values' %}">
+                                <span class="sidebar-icon"><span class="fas fa-calculator"></span></span>
+                                <span>Cấu hình quan trắc</span>
+                            </a>
+                        </li>
+                        <li class="nav-item {% if segment == 'project-settings' %} active {% endif %}">
+                            <a class="nav-link" href="{% url 'project-settings' %}">
+                                <span class="sidebar-icon"><span class="fas fa-sliders-h"></span></span>
+                                <span>Cài đặt dự án</span>
+                            </a>
+                        </li>
+                        <li class="nav-item {% if segment == 'alert-rules' %} active {% endif %}">
+                            <a class="nav-link" href="{% url 'alert-rules' %}">
+                                <span class="sidebar-icon"><span class="fas fa-bell"></span></span>
+                                <span>Quy tắc cảnh báo</span>
+                            </a>
+                        </li>
+
+                    </ul>
+                </div>
+            </li>
+
+            <li class="nav-item">
+                <span class="nav-link {% if segment != 'profile' %}collapsed{% endif %} d-flex justify-content-between align-items-center" data-toggle="collapse" data-target="#submenu-taikhoan">
+                <span>
+                    <span class="sidebar-icon"><span class="fas fa-user"></span></span>
+                    Tài khoản
+                </span>
+                <span class="link-arrow"><span class="fas fa-chevron-right"></span></span>
+                </span>
+                <div class="multi-level collapse {% if segment == 'profile' %}show{% endif %}" role="list" id="submenu-taikhoan" aria-expanded="false">
+                    <ul class="flex-column nav">
+                        <li class="nav-item {% if segment == 'profile' %} active {% endif %}">
+                            <a class="nav-link" href="{% url 'profile' %}">
+                                <span class="sidebar-icon"><span class="fas fa-user-cog"></span></span>
+                                <span>Hồ sơ tài khoản</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+
+            </ul>
+            <ul class="nav flex-column mt-auto">
+            <li role="separator" class="dropdown-divider mb-3 border-black"></li>
+            <li class="nav-item">
+                <a href="{% url 'logout' %}" class="nav-link">
+                    <span class="sidebar-icon"><span class="fas fa-sign-out-alt text-danger"></span></span>
+                    <span>Đăng xuất</span>
+                </a>
+            </li>
+            </ul>
+        </div>
+    </nav>
+

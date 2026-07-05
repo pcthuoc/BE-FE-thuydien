@@ -1,0 +1,637 @@
+{% extends "layouts/base.html" %}
+{% load dict_filters %}
+
+{% block title %} Cài đặt dự án {% endblock %}
+
+{% block stylesheets %}
+<style>
+    /* af-multisel */
+    .af-multisel { user-select: none; }
+    .af-tag { display:inline-flex; align-items:center; background:#e9ecef; border-radius:3px; padding:1px 6px; margin:1px 3px 1px 0; font-size:.8rem; }
+    .af-tag .af-tag-x { margin-left:4px; cursor:pointer; color:#666; font-weight:700; }
+    .af-tag .af-tag-x:hover { color:#dc3545; }
+    .af-dropdown-item { padding:7px 12px; cursor:pointer; font-size:.875rem; }
+    .af-dropdown-item:hover { background:#f0f4ff; }
+    .af-dropdown-item.selected { color:#1d4ed8; font-weight:600; }
+    /* Badge màu cho bảng reset */
+    .badge { font-size:.8rem; padding:4px 8px; border-radius:4px; }
+    .badge-secondary { background:#6c757d; color:#fff; }
+    .badge-success   { background:#05a677; color:#fff; }
+    .badge-danger    { background:#fa5252; color:#fff; }
+    .badge-warning   { background:#f5a623; color:#000; }
+    .badge-info      { background:#0dcaf0; color:#000; }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+<main class="content">
+    {% include 'includes/navigation.html' %}
+
+    <div class="py-4">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Cài đặt dự án</li>
+                    </ol>
+                </nav>
+                <h2 class="h4 mb-0 mt-2">
+                    <i class="fas fa-sliders-h mr-2 text-primary"></i>Cài đặt dự án
+                </h2>
+                <small class="text-muted">Cấu hình các tham số tính toán áp dụng cho toàn dự án</small>
+            </div>
+        </div>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+
+                <!-- ── Cột trái: Cài đặt hệ thống ─────────────────── -->
+                <div class="col-12 col-lg-6">
+                    <div class="card card-body bg-white border-light shadow-sm mb-4">
+
+                        <h2 class="h5 mb-4">
+                            <i class="fas fa-calculator mr-2"></i>Tính toán lưu lượng vào hồ (Q vào)
+                        </h2>
+
+                        <div class="mb-3">
+                            <label>Δt trong công thức cân bằng nước (giây)</label>
+                            <input type="number" name="delta_t_seconds" class="form-control"
+                                   min="60" max="86400" step="60" value="{{ profile.delta_t_seconds }}">
+                            <small class="text-muted">
+                                Khoảng thời gian giữa V(t) và V(t-1) trong công thức:
+                                <code>Q vào = (V(t) − V(t-1)) / Δt + Q phát + Q XTT</code>.
+                                Ví dụ: 900 = 15 phút, 60 = 1 phút.
+                            </small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Số điểm tính lưu lượng trung bình trượt</label>
+                            <input type="number" name="moving_avg_points" class="form-control"
+                                   min="1" max="100" value="{{ profile.moving_avg_points }}">
+                            <small class="text-muted">Số điểm Q vào dùng để tính trung bình trượt (Q vào tbt). Giá trị = 1 nghĩa là không làm trơn.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Phương pháp xử lý lưu lượng vào sau khi tính toán</label>
+                            <select name="negative_flow_handling" class="form-control">
+                                {% for value, label in negative_flow_choices %}
+                                <option value="{{ value }}" {% if profile.negative_flow_handling == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Xử lý khi Q vào tính ra giá trị âm (do dao động mực nước).</small>
+                        </div>
+
+                        <hr>
+                        <h2 class="h5 mb-4">
+                            <i class="fas fa-clock mr-2"></i>Engine tính toán
+                        </h2>
+
+                        <div class="mb-3">
+                            <label>Chu kỳ chạy engine tính toán</label>
+                            <select name="calc_interval_minutes" class="form-control">
+                                {% for value, label in calc_interval_choices %}
+                                <option value="{{ value }}" {% if profile.calc_interval_minutes == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Tần suất tính toán các giá trị dẫn xuất. Khuyến nghị đặt bằng chu kỳ gửi dữ liệu của thiết bị.</small>
+                        </div>
+
+                        <hr>
+                        <h2 class="h5 mb-4">
+                            <i class="fas fa-cloud-rain mr-2"></i>Cảm biến mưa — Reset lúc 0h
+                        </h2>
+
+                        <div class="mb-3">
+                            <label>Trạm có cảm biến mưa (DI1) cần reset về 0 lúc 00:00</label>
+                            <div id="rs-multisel" class="af-multisel border rounded"
+                                 style="position:relative; min-height:36px; padding:4px 32px 4px 6px; cursor:pointer; background:#fff;">
+                                <span id="rs-tags"></span>
+                                <span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);pointer-events:none;">▾</span>
+                                <div id="rs-dropdown"
+                                     style="display:none;position:absolute;left:0;right:0;top:100%;z-index:999;background:#fff;border:1px solid #ced4da;border-radius:0 0 4px 4px;max-height:200px;overflow-y:auto;">
+                                    {% for station in all_stations %}
+                                    <div class="af-dropdown-item {% if station.id in rainfall_station_ids %}selected{% endif %}"
+                                         data-val="{{ station.id }}"
+                                         data-label="{{ station.device_id }}{% if station.name %} — {{ station.name }}{% endif %}">
+                                        {{ station.device_id }}{% if station.name %} — {{ station.name }}{% endif %}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <small class="text-muted">Click để mở danh sách, click lại để bỏ chọn trạm.</small>
+                        </div>
+
+                        {% if rainfall_reset_rows %}
+                        <div class="mb-3">
+                            <label>Trạng thái reset hôm nay</label>
+                            <table class="table table-sm table-bordered mb-0" id="reset-status-table">
+                                <thead class="thead-light">
+                                    <tr><th>Trạm</th><th>Trạng thái</th><th>Lần thử</th><th>Thao tác</th></tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in rainfall_reset_rows %}
+                                    <tr id="reset-row-{{ row.station.id }}">
+                                        <td>
+                                            <strong>{{ row.station.device_id }}</strong>
+                                            {% if row.station.name %}<br><small class="text-muted">{{ row.station.name }}</small>{% endif %}
+                                        </td>
+                                        <td id="reset-status-{{ row.station.id }}">
+                                            {% if not row.log %}
+                                                <span class="badge badge-secondary">Chưa gửi</span>
+                                            {% elif row.log.status == 'acked' %}
+                                                <span class="badge badge-success"><i class="fas fa-check mr-1"></i>Đã xác nhận</span>
+                                            {% elif row.log.status == 'failed' %}
+                                                <span class="badge badge-danger"><i class="fas fa-times mr-1"></i>Thất bại</span>
+                                            {% else %}
+                                                <span class="badge badge-warning"><i class="fas fa-clock mr-1"></i>Đang chờ ack</span>
+                                            {% endif %}
+                                        </td>
+                                        <td id="reset-retry-{{ row.station.id }}">
+                                            {% if row.log %}{{ row.log.retry_count }}{% else %}—{% endif %}
+                                        </td>
+                                        <td>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-primary btn-manual-reset"
+                                                    data-station-id="{{ row.station.id }}"
+                                                    data-url="{% url 'rainfall-reset-manual' row.station.id %}">
+                                                <i class="fas fa-redo-alt mr-1"></i>Reset thủ công
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% endif %}
+
+                        <hr>
+                        <h2 class="h5 mb-4">
+                            <i class="fas fa-power-off mr-2"></i>Tự động reset ESP theo chu kỳ
+                        </h2>
+                        <small class="text-muted d-block mb-3">
+                            Chọn trạm cần reset định kỳ và chu kỳ chung.
+                            Hệ thống gửi lệnh <code>reset</code> qua MQTT đúng lịch.
+                        </small>
+
+                        <div class="mb-3">
+                            <label>Trạm cần tự động reset ESP</label>
+                            <div id="ar-multisel" class="af-multisel border rounded"
+                                 style="position:relative; min-height:36px; padding:4px 32px 4px 6px; cursor:pointer; background:#fff;">
+                                <span id="ar-tags"></span>
+                                <span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);pointer-events:none;">▾</span>
+                                <div id="ar-dropdown"
+                                     style="display:none;position:absolute;left:0;right:0;top:100%;z-index:999;background:#fff;border:1px solid #ced4da;border-radius:0 0 4px 4px;max-height:200px;overflow-y:auto;">
+                                    {% for station in all_stations %}
+                                    <div class="af-dropdown-item {% if station.id in auto_reset_station_ids %}selected{% endif %}"
+                                         data-val="{{ station.id }}"
+                                         data-label="{{ station.device_id }}{% if station.name %} — {{ station.name }}{% endif %}"
+                                         data-target="auto_reset_stations">
+                                        {{ station.device_id }}{% if station.name %} — {{ station.name }}{% endif %}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <small class="text-muted">Click để mở danh sách, click lại để bỏ chọn.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Chu kỳ reset (áp dụng cho tất cả trạm đã chọn)</label>
+                            <select name="auto_reset_interval_minutes" class="form-control" style="max-width:220px;">
+                                {% for val, label in auto_reset_interval_choices %}
+                                <option value="{{ val }}" {% if profile.auto_reset_interval_minutes == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Hệ thống tự cập nhật lịch Celery Beat khi bấm Cập nhật.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Trạng thái reset hôm nay</label>
+                            <table class="table table-sm table-bordered mb-0" id="ar-status-table">
+                                <thead class="thead-light">
+                                    <tr><th>Trạm</th><th>Reset lần cuối</th><th>Nguồn</th><th style="width:120px;"></th></tr>
+                                </thead>
+                                <tbody>
+                                    {% for station in all_stations %}
+                                    {% if station.id in auto_reset_station_ids %}
+                                    {% with log=auto_reset_last_sent|get_item:station.id %}
+                                    <tr id="ar-row-{{ station.id }}">
+                                        <td>
+                                            <strong>{{ station.device_id }}</strong>
+                                            {% if station.name %}<br><small class="text-muted">{{ station.name }}</small>{% endif %}
+                                        </td>
+                                        <td class="ar-last-sent" data-sid="{{ station.id }}">
+                                            {% if log %}
+                                                {{ log.sent_at|date:"H:i d/m/Y" }}
+                                                {% if not log.success %}<span class="badge badge-danger ml-1">Thất bại</span>{% endif %}
+                                            {% else %}
+                                                <span class="text-muted">—</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if log %}
+                                                {% if log.source == 'manual' %}<span class="badge badge-secondary">Thủ công</span>
+                                                {% else %}<span class="badge badge-info">Tự động</span>{% endif %}
+                                            {% else %}—{% endif %}
+                                        </td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-sm btn-warning ar-manual-btn"
+                                                    data-sid="{{ station.id }}"
+                                                    data-url="{% url 'auto-reset-manual' station.id %}">
+                                                <i class="fas fa-power-off mr-1"></i>Reset ngay
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endwith %}
+                                    {% endif %}
+                                    {% endfor %}
+                                    {% if not auto_reset_station_ids %}
+                                    <tr><td colspan="4" class="text-center text-muted">Chưa chọn trạm nào.</td></tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <hr>
+                        <div class="mt-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save mr-1"></i>Cập nhật
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Cột phải: Thông số kỹ thuật nhà máy ─────────── -->
+                <div class="col-12 col-lg-6">
+                    <div class="card card-body bg-white border-light shadow-sm mb-4">
+
+                        <h2 class="h5 mb-4">
+                            <i class="fas fa-industry mr-2"></i>Thông số kỹ thuật nhà máy thủy điện
+                        </h2>
+
+                        <h6 class="text-uppercase text-muted small font-weight-bold mb-3">Cao trình vận hành (m)</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>NWL <small class="text-muted">— Mực nước bình thường</small></label>
+                                <input type="number" step="0.001" name="nwl" class="form-control"
+                                       placeholder="VD: 970" value="{{ profile.nwl|default:'' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>DWL <small class="text-muted">— Mực nước chết</small></label>
+                                <input type="number" step="0.001" name="dwl" class="form-control"
+                                       placeholder="VD: 942" value="{{ profile.dwl|default:'' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>DFWL <small class="text-muted">— Mực nước lũ thiết kế</small></label>
+                                <input type="number" step="0.001" name="dfwl" class="form-control"
+                                       placeholder="VD: 974" value="{{ profile.dfwl|default:'' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Đỉnh đập (m)</label>
+                                <input type="number" step="0.001" name="z_dam_crest" class="form-control"
+                                       placeholder="VD: 977" value="{{ profile.z_dam_crest|default:'' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Mực nước hạ lưu (m)</label>
+                                <input type="number" step="0.001" name="z_tailwater" class="form-control"
+                                       placeholder="VD: 805.759" value="{{ profile.z_tailwater|default:'' }}">
+                                <small class="text-muted">H = NWL − Z_hạlưu</small>
+                            </div>
+                        </div>
+
+                        <hr>
+                        <h6 class="text-uppercase text-muted small font-weight-bold mb-3">Tua-bin &amp; phát điện</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Số tổ máy</label>
+                                <input type="number" min="1" max="10" name="turbine_count" class="form-control"
+                                       value="{{ profile.turbine_count|default:2 }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Q<sub>max</sub> tổng (m³/s)</label>
+                                <input type="number" step="0.001" name="q_max_total" class="form-control"
+                                       placeholder="VD: 10" value="{{ profile.q_max_total|default:'' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Công suất định mức (MW)</label>
+                                <input type="number" step="0.01" name="p_rated" class="form-control"
+                                       placeholder="VD: 12" value="{{ profile.p_rated|default:'' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Công suất vượt tải (MW)</label>
+                                <input type="number" step="0.01" name="p_overload" class="form-control"
+                                       placeholder="VD: 13.2" value="{{ profile.p_overload|default:'' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Hiệu suất η</label>
+                                <input type="number" step="0.0001" min="0.1" max="1" name="turbine_eta" class="form-control"
+                                       placeholder="VD: 0.9" value="{{ profile.turbine_eta|default:'0.9' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Q xả đập thiết kế (m³/s)</label>
+                                <input type="number" step="0.001" name="q_spill_design" class="form-control"
+                                       placeholder="VD: 0.502" value="{{ profile.q_spill_design|default:'' }}">
+                            </div>
+                        </div>
+
+                        <hr>
+                        <h6 class="text-uppercase text-muted small font-weight-bold mb-3">Lưu vực — Dự báo dòng chảy (SCS-CN)</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Diện tích lưu vực (km²)</label>
+                                <input type="number" step="0.001" name="watershed_area_km2" class="form-control"
+                                       placeholder="VD: 185.5" value="{{ profile.watershed_area_km2|default:'' }}">
+                                <small class="text-muted">Dùng để tính Q_runoff từ mưa dự báo</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Curve Number (CN)</label>
+                                <input type="number" step="0.01" min="40" max="98" name="curve_number" class="form-control"
+                                       placeholder="VD: 75" value="{{ profile.curve_number|default:'' }}">
+                                <small class="text-muted">SCS-CN: 40–98 theo loại đất/thảm phủ</small>
+                            </div>
+                        </div>
+
+                        <hr>
+                        <div class="mt-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save mr-1"></i>Cập nhật
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</main>
+{% endblock content %}
+
+{% block javascripts %}
+<script>
+// ── Manual Reset ────────────────────────────────────────
+document.querySelectorAll('.btn-manual-reset').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        var stationId = this.dataset.stationId;
+        var url = this.dataset.url;
+        var btnEl = this;
+
+        btnEl.disabled = true;
+        btnEl.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Đang gửi...';
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            var statusEl = document.getElementById('reset-status-' + stationId);
+            var retryEl  = document.getElementById('reset-retry-' + stationId);
+            if (data.ok) {
+                statusEl.innerHTML = '<span class="badge badge-warning"><i class="fas fa-clock mr-1"></i>Đang chờ ack</span>';
+                retryEl.textContent = '0';
+                btnEl.innerHTML = '<i class="fas fa-redo-alt mr-1"></i>Reset thủ công';
+                btnEl.disabled = false;
+            } else {
+                statusEl.innerHTML = '<span class="badge badge-danger"><i class="fas fa-times mr-1"></i>Gửi thất bại</span>';
+                btnEl.innerHTML = '<i class="fas fa-redo-alt mr-1"></i>Thử lại';
+                btnEl.disabled = false;
+            }
+        })
+        .catch(function() {
+            btnEl.innerHTML = '<i class="fas fa-redo-alt mr-1"></i>Lỗi kết nối';
+            btnEl.disabled = false;
+        });
+    });
+});
+
+// ── WebSocket: cập nhật trạng thái reset realtime ───────
+document.addEventListener('ws:rainfall_reset', function(e) {
+    var d = e.detail;
+    var statusEl = document.getElementById('reset-status-' + d.station_id);
+    var retryEl  = document.getElementById('reset-retry-'  + d.station_id);
+    var btnEl    = document.querySelector('.btn-manual-reset[data-station-id="' + d.station_id + '"]');
+    if (!statusEl) return;
+
+    if (d.status === 'acked') {
+        statusEl.innerHTML = '<span class="badge badge-success"><i class="fas fa-check mr-1"></i>Đã xác nhận</span>';
+        if (retryEl) retryEl.textContent = d.retry_count;
+        if (btnEl) btnEl.disabled = true;
+    } else if (d.status === 'failed') {
+        statusEl.innerHTML = '<span class="badge badge-danger"><i class="fas fa-times mr-1"></i>Thất bại</span>';
+        if (retryEl) retryEl.textContent = d.retry_count;
+        if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = '<i class="fas fa-redo-alt mr-1"></i>Reset thủ công'; }
+    } else if (d.status === 'pending') {
+        statusEl.innerHTML = '<span class="badge badge-warning"><i class="fas fa-clock mr-1"></i>Đang chờ ack</span>';
+        if (retryEl) retryEl.textContent = d.retry_count;
+    }
+});
+</script>
+<script>
+(function() {
+    var multisel  = document.getElementById('rs-multisel');
+    var tagsEl    = document.getElementById('rs-tags');
+    var dropdown  = document.getElementById('rs-dropdown');
+    if (!multisel) return;
+
+    // Khởi tạo selected từ các item đã được đánh dấu selected trong Django template
+    var selected = [];
+    dropdown.querySelectorAll('.af-dropdown-item.selected').forEach(function(el) {
+        selected.push({ val: el.dataset.val, label: el.dataset.label });
+    });
+
+    function renderTags() {
+        tagsEl.innerHTML = '';
+        selected.forEach(function(s) {
+            var tag = document.createElement('span');
+            tag.className = 'af-tag';
+            tag.innerHTML = s.label + '<span class="af-tag-x" data-val="' + s.val + '">&times;</span>';
+            tagsEl.appendChild(tag);
+        });
+        // sync hidden inputs
+        multisel.querySelectorAll('input[name="rainfall_stations"]').forEach(function(el){ el.remove(); });
+        selected.forEach(function(s) {
+            var inp = document.createElement('input');
+            inp.type = 'hidden'; inp.name = 'rainfall_stations'; inp.value = s.val;
+            multisel.appendChild(inp);
+        });
+    }
+
+    // Click lên multisel: toggle dropdown hoặc xử lý xoá tag
+    multisel.addEventListener('click', function(e) {
+        if (e.target.classList.contains('af-tag-x')) {
+            var v = e.target.dataset.val;
+            selected = selected.filter(function(s){ return s.val !== v; });
+            renderTags();
+            dropdown.querySelectorAll('.af-dropdown-item').forEach(function(el){
+                el.classList.toggle('selected', selected.some(function(s){ return s.val === el.dataset.val; }));
+            });
+            return;
+        }
+        dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+    });
+
+    // Click vào item trong dropdown
+    dropdown.querySelectorAll('.af-dropdown-item').forEach(function(item) {
+        item.addEventListener('click', function(e) {
+            e.stopPropagation();
+            var v   = this.dataset.val;
+            var lbl = this.dataset.label;
+            var exists = selected.some(function(s){ return s.val === v; });
+            if (exists) {
+                selected = selected.filter(function(s){ return s.val !== v; });
+                this.classList.remove('selected');
+            } else {
+                selected.push({ val: v, label: lbl });
+                this.classList.add('selected');
+            }
+            renderTags();
+        });
+    });
+
+    // Click ngoài thì đóng dropdown
+    document.addEventListener('click', function(e) {
+        if (!multisel.contains(e.target)) dropdown.style.display = 'none';
+    });
+
+    // Render tags lúc load (từ dữ liệu đã chọn)
+    renderTags();
+})();
+</script>
+<script>
+// ── Multi-select: Trạm auto-reset ESP ────────────────────
+(function() {
+    var multisel  = document.getElementById('ar-multisel');
+    var tagsEl    = document.getElementById('ar-tags');
+    var dropdown  = document.getElementById('ar-dropdown');
+    if (!multisel) return;
+
+    var selected = [];
+    dropdown.querySelectorAll('.af-dropdown-item.selected').forEach(function(el) {
+        selected.push({ val: el.dataset.val, label: el.dataset.label });
+    });
+
+    function renderTags() {
+        tagsEl.innerHTML = '';
+        selected.forEach(function(s) {
+            var tag = document.createElement('span');
+            tag.className = 'af-tag';
+            tag.innerHTML = s.label + '<span class="af-tag-x" data-val="' + s.val + '">×</span>';
+            tag.querySelector('.af-tag-x').addEventListener('click', function(e) {
+                e.stopPropagation();
+                selected = selected.filter(function(x) { return x.val !== s.val; });
+                var item = dropdown.querySelector('[data-val="' + s.val + '"]');
+                if (item) item.classList.remove('selected');
+                renderTags();
+                syncHidden();
+            });
+            tagsEl.appendChild(tag);
+        });
+        if (!selected.length) tagsEl.innerHTML = '<span class="text-muted" style="font-size:.85rem;">Chọn trạm...</span>';
+    }
+
+    function syncHidden() {
+        multisel.querySelectorAll('input[name="auto_reset_stations"]').forEach(function(el) { el.remove(); });
+        selected.forEach(function(s) {
+            var inp = document.createElement('input');
+            inp.type = 'hidden';
+            inp.name = 'auto_reset_stations';
+            inp.value = s.val;
+            multisel.appendChild(inp);
+        });
+    }
+
+    multisel.addEventListener('click', function(e) {
+        if (e.target.classList.contains('af-tag-x')) return;
+        dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+    });
+
+    dropdown.querySelectorAll('.af-dropdown-item').forEach(function(item) {
+        item.addEventListener('click', function(e) {
+            e.stopPropagation();
+            var val = item.dataset.val, label = item.dataset.label;
+            if (item.classList.contains('selected')) {
+                item.classList.remove('selected');
+                selected = selected.filter(function(x) { return x.val !== val; });
+            } else {
+                item.classList.add('selected');
+                selected.push({ val: val, label: label });
+            }
+            renderTags();
+            syncHidden();
+        });
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!multisel.contains(e.target)) dropdown.style.display = 'none';
+    });
+
+    renderTags();
+    syncHidden();
+})();
+</script>
+<script>
+// ── Nút Reset ngay (auto-reset thủ công) ─────────────────
+document.querySelectorAll('.ar-manual-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        var sid = btn.dataset.sid;
+        var url = btn.dataset.url;
+        var csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Đang gửi...';
+
+        fetch(url, {
+            method: 'POST',
+            headers: {'X-CSRFToken': csrfToken, 'Content-Type': 'application/json'},
+            body: JSON.stringify({}),
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.ok) {
+                // Cập nhật cột "Reset lần cuối"
+                var cell = document.querySelector('.ar-last-sent[data-sid="' + sid + '"]');
+                if (cell) {
+                    var d = new Date(data.sent_at);
+                    var fmt = d.getHours().toString().padStart(2,'0') + ':' +
+                              d.getMinutes().toString().padStart(2,'0') + ' ' +
+                              d.getDate().toString().padStart(2,'0') + '/' +
+                              (d.getMonth()+1).toString().padStart(2,'0') + '/' +
+                              d.getFullYear();
+                    cell.innerHTML = fmt + ' <span class="badge badge-secondary ml-1">Thủ công</span>';
+                }
+                btn.innerHTML = '<i class="fas fa-check mr-1"></i>Đã gửi';
+                btn.classList.replace('btn-warning', 'btn-success');
+                setTimeout(function() {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-power-off mr-1"></i>Reset ngay';
+                    btn.classList.replace('btn-success', 'btn-warning');
+                }, 3000);
+            } else {
+                btn.innerHTML = '<i class="fas fa-times mr-1"></i>Thất bại';
+                btn.classList.replace('btn-warning', 'btn-danger');
+                setTimeout(function() {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-power-off mr-1"></i>Reset ngay';
+                    btn.classList.replace('btn-danger', 'btn-warning');
+                }, 3000);
+            }
+        })
+        .catch(function() {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-power-off mr-1"></i>Reset ngay';
+        });
+    });
+});
+</script>
+{% endblock javascripts %}
